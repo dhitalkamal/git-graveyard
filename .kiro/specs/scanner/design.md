@@ -4,15 +4,17 @@ Covers requirements.md. Numbers like R1.6 point at a requirement criterion.
 
 ## Pipeline
 
-scan(dir, { now = Date.now(), ghosts = true }) runs these steps in order:
+scan(dir, { now = Date.now(), ghosts = true, remotes = false }) runs these steps in
+order:
 
 1. Open the repo: paths, object format, gc settings (repo.js, gc-time.js).
 2. Collect live refs: refs/, peeled tags, HEAD, worktree HEADs (refs.js).
 3. Read every reflog entry (reflog.js).
 4. List unreachable objects with one fsck run (fsck.js).
 5. Start one cat-file --batch-check and one cat-file --batch process (batch.js).
-   Drop reflog commits whose objects are gone. Read every unreachable commit and
-   tree, and the blobs the seance needs.
+   Drop reflog commits whose objects are gone. Read every unreachable commit.
+   Only when ghosts is on, read the unreachable trees and the blobs the seance
+   needs (R4.9).
 6. Compute the lost set L: commits reachable from reflog commits but not from live
    refs, with parents (lost.js).
 7. Build graves, in this priority, so a commit lands in one grave only:
@@ -46,8 +48,9 @@ One job each. Pure modules take data and return data; they never run git.
 | src/ghosts.js | pick ghost blobs, apply limits, call the seance | no |
 | src/wards.js | ward refs and ward message parsing | parser yes |
 | src/gc-time.js | parse gc expiry values, time left, state | yes |
-| src/object-time.js | loose object mtime, pack lookup, pack mtime | no |
-| src/pack-index.js | find a sha in a .idx v2 file | yes |
+| src/object-time.js | clock start for an object: loose mtime, cruft mtime, pack mtime | no |
+| src/pack-index.js | find a sha in a .idx v2 file and return its position | yes |
+| src/pack-mtimes.js | read the mtime at a position from a pack-*.mtimes file | yes |
 | src/changes.js | parse --raw --numstat, stats per grave, full diff | parser yes |
 | src/ids.js | assign unique ids, resolve an id or sha prefix | yes |
 | src/scan.js | run the pipeline, nothing else | no |
@@ -76,7 +79,7 @@ bin/graveyard.js only calls cli.run(process.argv.slice(2)) and exits with its co
             added, removed, binary }],
   totals: { files, added, removed },
   timeLeft: { ms: number | null,     // null means never
-              clock: 'reflog' | 'object' | 'pack' | 'never',
+              clock: 'reflog' | 'object' | 'cruft' | 'pack' | 'never',
               rough: boolean, estimate: true },
   state: 'fresh' | 'fading' | 'dying',
   guess: { path, score } | null,     // ghosts only, score is a whole percent
@@ -90,8 +93,10 @@ bin/graveyard.js only calls cli.run(process.argv.slice(2)) and exits with its co
 
 Every call goes through git.js with cwd set to the repo and this env: LC_ALL=C,
 GIT_OPTIONAL_LOCKS=0 (R10.2), GIT_TERMINAL_PROMPT=0, GIT_PAGER=cat,
-GIT_NO_REPLACE_OBJECTS=1 (replace refs would hide the real objects). Output is
-parsed with -z or %x1f and %x1e separators, never with spaces.
+GIT_NO_REPLACE_OBJECTS=1 (replace refs would hide the real objects). Before the
+subcommand it passes -c color.ui=never -c diff.noprefix=false
+-c diff.relative=false, so the user's config cannot change output we parse.
+Output is parsed with -z or %x1f and %x1e separators, never with spaces.
 
 | Command | Why |
 |---|---|
@@ -124,6 +129,10 @@ Reflog facts the parser relies on, checked against git 2.54:
 - %gD with --date=unix reads refs/heads/main@{1700002000}: the full ref name and
   the entry time in seconds. The entry time, not the commit date, is died-at (R1.6).
 - An entry's old value is the new value of the next older entry of the same ref.
+- fsck --unreachable --no-reflogs --connectivity-only lists unreachable blobs,
+  both loose and in a cruft pack.
+- git gc puts unreachable objects in a cruft pack with a pack-*.mtimes file. The
+  pack file's own mtime is the last gc time, not the objects' age.
 
 ## How each kind is found
 
@@ -134,6 +143,14 @@ For a tip, take the newest entry of each reflog that names it; the entry just
 newer in the same reflog is the killer. Prefer a refs/heads/<name> reflog, which
 gives origin (R1.7); else HEAD, with origin from the nearest older checkout entry
 (R1.8). died-at is the killer entry time.
+
+Remote-tracking reflogs (R1.15 to R1.17). rev-list runs once on all reflog
+commits, refs/remotes/* ones included. lost.js then walks parents inside L from
+the commits named by local reflogs (every reflog that is not refs/remotes/*);
+what that walk reaches is local. The rest of L is remote-only. Remote-only chains
+become graves only with remotes on, with origin "<remote>/<branch>" from the ref
+name and the killer from the newer entry of that remote reflog. Either way they
+stay in L, so the dangling path below never sees them.
 
 Deleted branches (R2). Scan HEAD entries for "checkout: moving from <name> to".
 Skip names that are a full sha (detached HEAD) and names in refs/heads. For each
@@ -174,13 +191,23 @@ default with one warning on stderr (R7.7).
 |---|---|---|---|
 | lost commits, deleted branch | newest reflog entry naming any of its commits | gc.reflogExpireUnreachable, 30 days | reflog |
 | dangling commits, stash, ghost, loose | object file mtime | gc.pruneExpire, 2 weeks | object |
-| same, packed | mtime of the pack that holds it | gc.pruneExpire | pack, rough |
+| same, in a cruft pack | the object's mtime from pack-*.mtimes | gc.pruneExpire | cruft |
+| same, in a pack with no .mtimes | mtime of the pack file | gc.pruneExpire | pack, rough |
 | ward | none | none | never |
 
 object-time.js stats objects/<2>/<rest>. When the file is missing it searches each
-objects/pack/*.idx with pack-index.js; when no pack holds the sha it uses the
-oldest pack, still rough. time left = start + length - now, floored at 0. State:
-dying at 3 days or less, fading at 10 days or less, else fresh (R7.8).
+objects/pack/*.idx with pack-index.js, which returns the sha's position in the
+index. If pack-<hash>.mtimes sits next to that .idx, pack-mtimes.js reads the
+mtime at that position: clock cruft, not rough (R7.3). Otherwise the pack file's
+mtime is used, rough (R7.11). When no pack holds the sha it uses the oldest pack,
+still rough. time left = start + length - now, floored at 0. State: dying at 3
+days or less, fading at 10 days or less, else fresh (R7.8).
+
+The .mtimes format: 4 bytes "MTME", a 4-byte version (1), a 4-byte hash id
+(1 sha1, 2 sha256), then one 4-byte big-endian mtime in seconds per object, in
+.idx order, then the pack checksum and the file checksum. pack-mtimes.js checks
+the magic, version and length and throws on a mismatch; object-time.js then falls
+back to the pack file's mtime, rough.
 
 ## Errors
 
@@ -208,8 +235,14 @@ GIT_CEILING_DIRECTORIES set to the temp root.
 test/fixtures/disasters.js exports buildDisasters({ now, dir, packed }). It sets
 gc.auto=0, commits as Grave Digger, and sets GIT_COMMITTER_DATE per command, which
 also stamps the reflog entry. Then it sets mtimes with fs.utimes. It returns the
-expected shas and times. With packed: true it runs git repack -a -d -k so that the
-unreachable objects are packed (R7.3).
+expected shas and times. packed is 'none' (default), 'cruft' or 'plain'. 'cruft'
+runs git repack --cruft -d after the mtimes are set, so the cruft pack carries
+them (R7.3). 'plain' runs git repack -a -d -k, a pack with no .mtimes (R7.11).
+
+The remote case makes two commits with git commit-tree, points
+refs/remotes/origin/feature at the first with git update-ref -m "fetch: storing
+head", then at the second with -m "fetch: forced-update". The first commit is now
+named only by that remote reflog. No network and no second repo are needed.
 
 | Disaster | Commits at | Killed at | Clock start | Left | State |
 |---|---|---|---|---|---|
@@ -220,9 +253,12 @@ unreachable objects are packed (R7.3).
 | staged then discarded edit | staged now-12d | unknown | mtime now-12d | 2d | dying |
 | dangling commit from commit-tree | now-5d | unknown | mtime now-5d | 9d | fading |
 | detached worktree with 1 commit | now-1d | not a grave | | | |
+| remote branch force-pushed | now-6d | now-4d | now-6d | 24d | only with --remotes, fresh |
 
-Example tests: one per kind and per trap (R1.6, R2.5, R3.5, R7.3), the worktree
-case, ids and prefixes, filters and sort, CLI exit codes, and show output.
+Example tests: one per kind and per trap (R1.6, R2.5, R3.5, R7.3, R7.11), the
+worktree case, the remote case with and without --remotes, cruft and plain packed
+modes, --no-ghosts reading no trees, ids and prefixes, filters and sort, CLI exit
+codes, and show output.
 
 Read-only test (R10.1): before and after scan and after show of every grave,
 compare for-each-ref output, a hash of every file under .git/logs, the index
@@ -242,8 +278,10 @@ Property-based tests with fast-check, for the pure modules:
 | reflog.js | formatting generated entries with the separators and parsing them back gives the same entries |
 | fsck.js | parse round trip for generated lines; unknown lines are ignored |
 | objects.js | generated commit and tree objects parse back to their parts |
-| pack-index.js | for a generated sorted sha set written as .idx v2, every member is found and no other sha is |
+| pack-index.js | for a generated sorted sha set written as .idx v2, every member is found at its sorted position and no other sha is |
+| pack-mtimes.js | a generated mtime list written as a .mtimes file reads back the same mtime at every position; a bad magic, version or length throws |
 | lost.js | on generated DAGs, every lost commit lands in exactly one grave; a linear chain gives one grave |
+| lost.js | a commit is local exactly when it is reachable inside L from a local reflog commit; remote-only commits never reach the dangling path |
 | branches.js | for generated checkout histories and ref sets, an existing branch is never reported and the killer is always "branch <name> deleted" |
 | stash.js | generated subjects and parent counts: only the stash shape is recognized |
 | seance.js | Jaccard is symmetric, in [0, 1], 1 for equal sets, 0 for disjoint; the inverted index gives the same scores as the naive loop; trailing whitespace and empty lines do not change the result |

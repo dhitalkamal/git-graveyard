@@ -57,8 +57,15 @@ to see the commits no ref reaches any more, so that I can get them back.
     "reflog already expired", origin branch to null and died-at to null, and show
     the newest commit's committer date as "committed at".
 14. WHEN a grave from 1.12 is reported THE SYSTEM SHALL estimate its time left from
-    the object file's mtime as in 7.2, or from the pack file's mtime marked rough
-    as in 7.3, never from a reflog.
+    the object's mtime as in 7.2, 7.3 or 7.11, never from a reflog.
+15. WHEN lost commits are reachable only from commits named by reflogs of
+    refs/remotes/* THE SYSTEM SHALL NOT report them by default, because a
+    teammate's force-push is not the user's lost work.
+16. WHEN --remotes is given THE SYSTEM SHALL report the commits of 1.15 as lost
+    commits graves with origin "<remote>/<branch>" and the newer remote reflog
+    entry as killer, for example "fetch: forced-update".
+17. WHEN a commit is named by any reflog entry, including one of refs/remotes/*,
+    or is reachable from one, THE SYSTEM SHALL NOT report it under 1.12.
 
 ## Requirement 2: deleted branches
 
@@ -135,7 +142,8 @@ want to see the staged version, so that I can get it back.
 8. WHEN a ghost is reported THE SYSTEM SHALL set the killer to "never committed",
    origin branch to null and died-at to null, and show the blob mtime as
    "staged at" when the blob is loose.
-9. WHEN --no-ghosts is given THE SYSTEM SHALL skip ghost files and the seance.
+9. WHEN --no-ghosts is given THE SYSTEM SHALL skip ghost files and the seance, and
+   SHALL NOT read unreachable trees, which only ghosts need.
 
 ## Requirement 5: ward snapshots
 
@@ -191,9 +199,10 @@ I can raise the urgent ones first.
 2. WHEN a grave is an unreachable object that is loose THE SYSTEM SHALL estimate
    time left as the object file's mtime plus gc.pruneExpire (default 2 weeks),
    minus now.
-3. WHEN a grave's object is packed THE SYSTEM SHALL use the containing pack file's
-   mtime as the clock start, mark time left as rough, and say "rough guess" in the
-   output, because packed objects have no file time of their own.
+3. WHEN a grave's object is in a cruft pack, a pack with a pack-*.mtimes file, THE
+   SYSTEM SHALL use that object's own mtime from the .mtimes file as the clock
+   start, not rough, and SHALL NOT use the pack file's mtime, which is only the
+   time of the last gc.
 4. WHEN THE SYSTEM reads a gc setting THE SYSTEM SHALL parse "<n>.<unit>.ago" with
    units second, minute, hour, day, week, month, year in singular or plural, plus
    "never", "false" and "now".
@@ -206,6 +215,10 @@ I can raise the urgent ones first.
 9. WHEN time left is shown in the CLI THE SYSTEM SHALL label it as an estimate.
 10. WHEN a caller passes now to the scanner THE SYSTEM SHALL measure every time left
     and state from that value instead of the wall clock.
+11. WHEN a grave's object is in a pack with no .mtimes file THE SYSTEM SHALL use
+    the pack file's mtime as the clock start, mark time left as rough, and say
+    "rough guess" in the output, because such packed objects have no time of
+    their own.
 
 ## Requirement 8: graveyard scan
 
@@ -238,6 +251,8 @@ grave, so that I can see what I can still get back.
     exit 1.
 12. WHEN git is not on PATH THE SYSTEM SHALL print "git not found on PATH. Install
     git and try again." and exit 1.
+13. WHEN --remotes is given THE SYSTEM SHALL include graves from remote-tracking
+    reflogs (1.16).
 
 ## Requirement 9: graveyard show
 
@@ -292,8 +307,9 @@ that tests and hand trials see the same graves.
    build a throwaway repo under os.tmpdir() holding: a reset --hard that drops 3
    commits, a reset that drops one commit touching 12 files, a deleted branch with
    2 commits, a dropped stash with an untracked file, a staged-then-discarded
-   edit, a dangling commit in no reflog, and a linked worktree on a detached HEAD
-   with a commit of its own that must not be reported.
+   edit, a dangling commit in no reflog, a linked worktree on a detached HEAD
+   with a commit of its own that must not be reported, and a remote-tracking ref
+   whose reflog holds a commit replaced by a forced update.
 2. WHEN the fixture commits THE SYSTEM SHALL use "Grave Digger
    <digger@example.com>" as author and committer and SHALL NOT read the user's
    global or system git config.
@@ -313,6 +329,10 @@ that tests and hand trials see the same graves.
    marker file THE SYSTEM SHALL refuse to touch it, say why and exit 1.
 8. WHEN the sandbox is built THE SYSTEM SHALL print its path and the next command
    to try.
+9. WHEN the fixture is built in cruft mode THE SYSTEM SHALL pack the unreachable
+   objects with git repack --cruft -d, so that tests see real per-object mtimes;
+   in plain mode it SHALL use git repack -a -d -k, so that tests see a pack with
+   no .mtimes.
 
 ## Out of scope
 
