@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "style-check",
+      "description": "After a file write, report non-ASCII characters and files over the line limits (warn at 300, fail at 500).",
+      "trigger": "PostToolUse",
+      "matcher": "*",
+      "action": {
+        "type": "command",
+        "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/style-check.js\""
+      },
+      "timeout": 10
+    }
+  ]
+}
