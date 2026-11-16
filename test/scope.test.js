@@ -52,6 +52,21 @@ test('a symlink into the root counts as inside', () => {
   }
 });
 
+test('a path that does not exist yet resolves through its existing parent symlink', () => {
+  const s = setup();
+  try {
+    const alias = join(s.other, 'alias');
+    symlinkSync(s.root, alias);
+    const opts = { root: alias, mapFile: s.map };
+    assert.ok(scopeOf({ cwd: join(s.root, 'new', 'deep') }, opts));
+    assert.ok(scopeOf({ cwd: join(alias, 'new', 'deep') }, { root: s.root, mapFile: s.map }));
+    assert.equal(scopeOf({ cwd: join(s.other, 'new', 'deep') }, opts), null);
+    assert.equal(scopeOf({ cwd: join(alias, '..', 'x', 'y') }, opts), null);
+  } finally {
+    s.done();
+  }
+});
+
 test('property: any path under the root is in scope, any path under another dir is not', () => {
   const s = setup();
   try {

@@ -83,3 +83,32 @@ What changed:
   go quiet (out of scope), they never fire in the wrong project.
 
 Proof: scripts/prove-hooks.js now has an OTHER row for each hook. 47 tests pass.
+
+## 2026-11-16 - hook PATH and symlinked temp dirs
+
+Two problems found after registering guard-git and style-check on the Hooks page.
+
+1. PATH. Hooks run with the gateway PATH, /usr/bin:/bin:/usr/sbin:/sbin. node and
+   npm live in /opt/homebrew/bin, so a bare "node ..." command exits 127. On a
+   PreToolUse hook any exit other than 0 or 2 denies the call, so that would block
+   every tool call in every chat. Registered commands on the Hooks page:
+   PATH=/opt/homebrew/bin:$PATH /opt/homebrew/bin/node /Users/kamaldhital/Projects/personal/git-graveyard/scripts/hooks/<name>.js
+   The PATH prefix is needed for tests-on-stop, which starts npm, and npm starts
+   node. Checked with env -i and the gateway PATH: bare node exits 127, the
+   registered form exits 0 (pass) and 2 (force push blocked).
+   The files in .kiro/hooks and .kiro/agents keep a bare node, because Kiro IDE
+   and CLI run them with the user's PATH.
+
+2. Symlinks. npm test failed in a normal shell, 45 pass and 2 fail, both in
+   test/scope.test.js. Cause: macOS os.tmpdir() is under /var, a symlink to
+   /private/var. scope.js resolved symlinks only for paths that exist, so a path
+   not yet created (a file a write tool is about to create) was compared in its
+   unresolved form and fell out of scope. Reproduced with
+   TMPDIR=$(getconf DARWIN_USER_TEMP_DIR) npm test.
+   Test first: a new test builds a symlink to the root and checks paths that do
+   not exist yet. It failed, then passed after the fix. canon() in scope.js now
+   resolves the deepest parent that exists and appends the rest.
+   npm test: 48 pass, 0 fail, both in the sandbox temp dir and in a plain
+   macOS temp dir.
+
+tests-on-stop is not registered yet.

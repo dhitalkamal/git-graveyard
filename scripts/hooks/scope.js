@@ -10,11 +10,20 @@ export function repoRoot() {
   );
 }
 
+// resolve symlinks through the deepest parent that exists, so a path
+// that is about to be created is judged the same as one that exists
 function canon(p) {
-  try {
-    return realpathSync(p);
-  } catch {
-    return path.resolve(p);
+  let current = path.resolve(p);
+  const rest = [];
+  for (;;) {
+    try {
+      return path.join(realpathSync(current), ...rest);
+    } catch {
+      const parent = path.dirname(current);
+      if (parent === current) return path.resolve(p);
+      rest.unshift(path.basename(current));
+      current = parent;
+    }
   }
 }
 
