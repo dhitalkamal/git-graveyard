@@ -129,6 +129,34 @@ test('hook: checks the file named in the payload, relative to its cwd', () => {
   }
 });
 
+test('hook: dashboard PostToolUse with no tool_input finds the path in the result', () => {
+  const dir = makeDir();
+  try {
+    const bad = join(dir, 'bad.md');
+    writeFileSync(bad, 'caf\u00e9\n');
+    const env = { GRAVEYARD_ROOT: dir };
+    const post = (output) => ({
+      hook_event_name: 'PostToolUse',
+      tool_name: 'Creating bad.md',
+      tool_response: { output },
+      cwd: '/',
+    });
+    for (const output of [
+      `Created the ${bad} file.`,
+      `Replaced text in ${bad}`,
+      `Appended the text to the ${bad} file.`,
+    ]) {
+      const r = runHook(hook, post(output), env);
+      assert.equal(r.status, 1, output);
+      assert.match(r.stderr, /bad\.md:1: non-ASCII U\+00E9/);
+    }
+    assert.equal(runHook(hook, post(`Read ${bad}: 1 line`), env).status, 0);
+    assert.equal(runHook(hook, post('Created the /elsewhere/bad.md file.'), env).status, 0);
+  } finally {
+    removeDir(dir);
+  }
+});
+
 test('hook: ignores other tools, empty stdin and missing paths', () => {
   assert.equal(runHook(hook, { tool_name: 'shell', tool_input: { command: 'ls' } }).status, 0);
   assert.equal(runHook(hook, '').status, 0);

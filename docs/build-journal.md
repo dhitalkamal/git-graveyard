@@ -112,3 +112,16 @@ Two problems found after registering guard-git and style-check on the Hooks page
    macOS temp dir.
 
 tests-on-stop is not registered yet.
+
+## 2026-11-16 - live hook check in the Kiro Crew chat
+
+All three hooks are registered on the Hooks page.
+- guard-git fired live: it blocked a git push --force from this chat with exit 2.
+- tests-on-stop: Test button run ok. A live Stop with green tests prints nothing,
+  so there is nothing to see.
+- style-check is not working live yet. A dashboard PostToolUse sends no
+  tool_input, only the tool title and tool_response.output. style-check now also
+  reads the path from write results ("Created the <path> file.", "Replaced text
+  in <path>", "Appended the text to the <path> file."), tested first. A live probe
+  still came back ok, so the real payload differs from that guess. Next step:
+  capture one real PostToolUse payload, then fix it test first.

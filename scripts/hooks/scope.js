@@ -2,6 +2,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writtenPathOf } from './payload.js';
 
 export function repoRoot() {
   return (
@@ -66,8 +67,10 @@ export function scopeOf(payload, opts = {}) {
     if (cwd && isInside(root, cwd)) return { signal: 'session', cwd };
   }
   const input = payload?.tool_input ?? {};
-  for (const key of ['path', 'file_path', 'filePath']) {
-    if (path.isAbsolute(String(input[key] ?? '')) && isInside(root, input[key])) {
+  const paths = ['path', 'file_path', 'filePath'].map((k) => input[k]);
+  paths.push(writtenPathOf(payload));
+  for (const p of paths) {
+    if (path.isAbsolute(String(p ?? '')) && isInside(root, p)) {
       return { signal: 'path', cwd: root };
     }
   }

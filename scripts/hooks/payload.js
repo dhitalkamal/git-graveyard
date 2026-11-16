@@ -25,7 +25,25 @@ export function toolKind(payload) {
   const input = payload?.tool_input ?? {};
   if (typeof input.command === 'string' && !pathOf(payload)) return 'shell';
   if (pathOf(payload) && addedTextOf(payload)) return 'write';
+  if (writtenPathOf(payload)) return 'write';
   return 'other';
+}
+
+// the dashboard sends PostToolUse with no tool_input, only the result text
+const WRITE_RESULTS = [
+  /^Created the (\/.+) file\.$/m,
+  /^Replaced text in (\/.+)$/m,
+  /^Appended the text to the (\/.+) file\.$/m,
+];
+
+export function writtenPathOf(payload) {
+  const output = payload?.tool_response?.output;
+  if (typeof output !== 'string') return '';
+  for (const re of WRITE_RESULTS) {
+    const m = output.match(re);
+    if (m) return m[1];
+  }
+  return '';
 }
 
 export function commandOf(payload) {
@@ -38,7 +56,7 @@ export function pathOf(payload) {
   for (const key of PATH_KEYS) {
     if (typeof input[key] === 'string' && input[key]) return input[key];
   }
-  return '';
+  return writtenPathOf(payload);
 }
 
 export function addedTextOf(payload) {
