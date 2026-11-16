@@ -22,6 +22,9 @@ export function toolKind(payload) {
   const name = String(payload?.tool_name ?? '').toLowerCase();
   if (SHELL_TOOLS.has(name)) return 'shell';
   if (WRITE_TOOLS.has(name)) return 'write';
+  const input = payload?.tool_input ?? {};
+  if (typeof input.command === 'string' && !pathOf(payload)) return 'shell';
+  if (pathOf(payload) && addedTextOf(payload)) return 'write';
   return 'other';
 }
 

@@ -2,7 +2,8 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isMain } from './payload.js';
+import { isMain, readPayload } from './payload.js';
+import { scopeOf } from './scope.js';
 
 const SPEC_FAIL = /^\s*\u2716\s+(.+?)(?:\s+\(\d[\d.]*m?s\))?\s*$/;
 const TAP_FAIL = /^\s*not ok \d+ - (.+?)\s*$/;
@@ -36,7 +37,8 @@ export function projectRoot() {
     ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 }
 
-if (isMain(import.meta.url)) {
+const payload = isMain(import.meta.url) ? readPayload() : null;
+if (payload && scopeOf(payload)) {
   const r = spawnSync('npm', ['test'], {
     cwd: projectRoot(),
     encoding: 'utf8',

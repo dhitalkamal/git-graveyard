@@ -55,3 +55,31 @@ Proof:
 Kiro features used:
 - Agent hooks (PreToolUse, PostToolUse, Stop), hook files in .kiro/hooks, a
   custom agent spec in .kiro/agents, steering loaded as agent resources.
+
+## 2026-11-16 - scope hooks to this repo
+
+Why: hooks saved on the Hooks page apply to every Kiro Crew chat in every project.
+Without a scope check, tests-on-stop would run these tests in other projects, and
+guard-git would block a first commit on main in any new repo.
+
+What changed:
+- scripts/hooks/scope.js. Each hook exits 0 with no output unless the event
+  happened inside this repo. Signals, in order:
+  1. payload cwd is inside the repo (Kiro IDE, Kiro CLI, agent spec hooks).
+  2. payload session_key or parent_session_key maps to a cwd inside the repo in
+     ~/.kiro/crew/session_map.json.
+  3. an absolute tool_input path is inside the repo.
+  No signal means out of scope, so the hook does nothing.
+- Found in the Kiro Crew source: for Hooks page hooks, payload cwd is the gateway's
+  own working directory, not the chat's project. Stop carries no cwd and no tool
+  input. It carries session_key when the gateway knows it. That is why signal 2
+  exists, and why a hook uses the mapped session cwd (not payload cwd) to look up
+  the git branch and to resolve relative file paths.
+- GRAVEYARD_ROOT overrides the repo root and GRAVEYARD_SESSION_MAP overrides the
+  session map path. Tests and scripts/prove-hooks.js use them.
+- The tool kind is now also guessed from the payload shape, because the Hooks page
+  can send a title in tool_name.
+- Risk: session_map.json is a Kiro Crew internal file. If its shape changes, hooks
+  go quiet (out of scope), they never fire in the wrong project.
+
+Proof: scripts/prove-hooks.js now has an OTHER row for each hook. 47 tests pass.

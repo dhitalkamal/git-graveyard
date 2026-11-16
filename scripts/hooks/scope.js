@@ -1,0 +1,66 @@
+import { readFileSync, realpathSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export function repoRoot() {
+  return (
+    process.env.GRAVEYARD_ROOT ??
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+  );
+}
+
+function canon(p) {
+  try {
+    return realpathSync(p);
+  } catch {
+    return path.resolve(p);
+  }
+}
+
+export function isInside(root, target) {
+  if (typeof target !== 'string' || !target) return false;
+  const rel = path.relative(canon(root), canon(target));
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+function mapFiles() {
+  if (process.env.GRAVEYARD_SESSION_MAP) return [process.env.GRAVEYARD_SESSION_MAP];
+  const files = [path.join(os.homedir(), '.kiro', 'crew', 'session_map.json')];
+  if (process.env.KIROCREW_HOME) files.unshift(path.join(process.env.KIROCREW_HOME, 'session_map.json'));
+  return files;
+}
+
+function sessionCwd(key, files) {
+  if (typeof key !== 'string' || !key) return null;
+  for (const file of files) {
+    try {
+      const map = JSON.parse(readFileSync(file, 'utf8'));
+      for (const [k, v] of Object.entries(map)) {
+        if ((k === key || k.endsWith(`:${key}`)) && typeof v?.cwd === 'string') return v.cwd;
+      }
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+// returns null when the event is not from this repo, else the signal used and
+// the directory the event ran in
+export function scopeOf(payload, opts = {}) {
+  const root = opts.root ?? repoRoot();
+  if (isInside(root, payload?.cwd)) return { signal: 'cwd', cwd: payload.cwd };
+  const files = opts.mapFile ? [opts.mapFile] : mapFiles();
+  for (const key of [payload?.session_key, payload?.parent_session_key]) {
+    const cwd = sessionCwd(key, files);
+    if (cwd && isInside(root, cwd)) return { signal: 'session', cwd };
+  }
+  const input = payload?.tool_input ?? {};
+  for (const key of ['path', 'file_path', 'filePath']) {
+    if (path.isAbsolute(String(input[key] ?? '')) && isInside(root, input[key])) {
+      return { signal: 'path', cwd: root };
+    }
+  }
+  return null;
+}

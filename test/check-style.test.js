@@ -120,10 +120,10 @@ test('hook: checks the file named in the payload, relative to its cwd', () => {
   try {
     writeFileSync(join(dir, 'bad.md'), 'caf\u00e9\n');
     writeFileSync(join(dir, 'good.md'), 'cafe\n');
-    const bad = runHook(hook, written('bad.md', dir));
+    const bad = runHook(hook, written('bad.md', dir), { GRAVEYARD_ROOT: dir });
     assert.equal(bad.status, 1);
     assert.match(bad.stderr, /bad\.md:1: non-ASCII U\+00E9/);
-    assert.equal(runHook(hook, written('good.md', dir)).status, 0);
+    assert.equal(runHook(hook, written('good.md', dir), { GRAVEYARD_ROOT: dir }).status, 0);
   } finally {
     removeDir(dir);
   }

@@ -105,10 +105,10 @@ test('hook: blocks with exit 2 and one stderr line', () => {
 test('hook: reads the branch of the repo it runs in', () => {
   const repo = makeRepo('main');
   try {
-    const r = runHook(script, shell('git commit -m x', repo));
+    const r = runHook(script, shell('git commit -m x', repo), { GRAVEYARD_ROOT: repo });
     assert.equal(r.status, 2);
     assert.match(r.stderr, /main/);
-    assert.equal(runHook(script, shell('git merge --no-ff x', repo)).status, 0);
+    assert.equal(runHook(script, shell('git merge --no-ff x', repo), { GRAVEYARD_ROOT: repo }).status, 0);
   } finally {
     removeDir(repo);
   }
@@ -117,7 +117,7 @@ test('hook: reads the branch of the repo it runs in', () => {
 test('hook: allows a commit on a feature branch', () => {
   const repo = makeRepo('feat/x');
   try {
-    assert.equal(runHook(script, shell('git commit -m x', repo)).status, 0);
+    assert.equal(runHook(script, shell('git commit -m x', repo), { GRAVEYARD_ROOT: repo }).status, 0);
   } finally {
     removeDir(repo);
   }
@@ -136,4 +136,12 @@ test('hook: empty or broken stdin and unknown tools exit 0', () => {
   assert.equal(runHook(script, '').status, 0);
   assert.equal(runHook(script, 'not json').status, 0);
   assert.equal(runHook(script, { tool_name: 'read', tool_input: { path: 'x' } }).status, 0);
+});
+
+test('hook: classifies by shape when the tool name is a title', () => {
+  const titled = { tool_name: 'Running: git push', tool_input: { command: 'git push --force' }, cwd: process.cwd() };
+  assert.equal(runHook(script, titled).status, 2);
+  const file = { tool_name: 'Edit file', tool_input: { path: '/p/.gitignore', content: '.kiro\n' }, cwd: process.cwd() };
+  assert.equal(runHook(script, file).status, 2);
+  assert.equal(runHook(script, { tool_name: 'Read file', tool_input: { path: '/p/.gitignore' } }).status, 0);
 });
