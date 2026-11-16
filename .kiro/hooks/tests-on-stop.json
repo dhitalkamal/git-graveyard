@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "tests-on-stop",
+      "description": "Run npm test when the turn ends. On failure, print a block decision so the turn keeps going.",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/tests-on-stop.js\""
+      },
+      "timeout": 120
+    }
+  ]
+}
