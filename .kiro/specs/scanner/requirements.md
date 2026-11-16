@@ -12,7 +12,10 @@ specs.
 - time left: an estimate of how long until git gc may prune the grave.
 - state: fresh, fading or dying, from time left.
 - live refs: everything under refs/ (branches, tags, remotes, refs/stash,
-  refs/graveyard/*) plus HEAD. Reflogs are not live refs.
+  refs/graveyard/*), HEAD, and the HEAD of every linked worktree. Reflogs are
+  not live refs.
+- now: the time the scan measures from. The wall clock by default; tests and the
+  fixture pass their own.
 
 ## Requirement 1: lost commits
 
@@ -42,15 +45,29 @@ to see the commits no ref reaches any more, so that I can get them back.
    one grave only.
 10. WHEN a grave is reported THE SYSTEM SHALL set its headline to the subject of its
     newest commit.
+11. WHEN the scanner builds live refs THE SYSTEM SHALL add the HEAD of every linked
+    worktree from git worktree list --porcelain, so that a commit checked out only
+    in another worktree is never reported as lost.
+12. WHEN git fsck --unreachable --no-reflogs lists an unreachable commit that is in
+    no reflog, is not a stash or a stash parent, and is in no other grave THE
+    SYSTEM SHALL report it as a lost commits grave, collapsing chains as in 1.3.
+    This covers reflogs that already expired and interrupted rebases or
+    cherry-picks.
+13. WHEN a grave from 1.12 is reported THE SYSTEM SHALL set the killer to
+    "reflog already expired", origin branch to null and died-at to null, and show
+    the newest commit's committer date as "committed at".
+14. WHEN a grave from 1.12 is reported THE SYSTEM SHALL estimate its time left from
+    the object file's mtime as in 7.2, or from the pack file's mtime marked rough
+    as in 7.3, never from a reflog.
 
 ## Requirement 2: deleted branches
 
 User story: as a developer who ran git branch -D by mistake, I want to see the
 branch and its commits, so that I can raise it again.
 
-1. WHEN the HEAD reflog has an entry "checkout: moving from <name> to <other>" THE
-   SYSTEM SHALL take the commit HEAD pointed at just before that entry as the last
-   known tip of <name>.
+1. WHEN the HEAD reflog has one or more entries "checkout: moving from <name> to
+   <other>" THE SYSTEM SHALL take the commit HEAD pointed at just before the newest
+   such entry as the last known tip of <name>.
 2. WHEN refs/heads/<name> still exists THE SYSTEM SHALL NOT report a deleted
    branch grave for <name>.
 3. WHEN refs/heads/<name> does not exist and its last known tip is unreachable from
@@ -187,6 +204,8 @@ I can raise the urgent ones first.
 8. WHEN time left is 3 days or less THE SYSTEM SHALL set state to dying; 10 days or
    less, fading; otherwise, or never, fresh.
 9. WHEN time left is shown in the CLI THE SYSTEM SHALL label it as an estimate.
+10. WHEN a caller passes now to the scanner THE SYSTEM SHALL measure every time left
+    and state from that value instead of the wall clock.
 
 ## Requirement 8: graveyard scan
 
@@ -205,7 +224,8 @@ grave, so that I can see what I can still get back.
 5. WHEN several filters are given THE SYSTEM SHALL keep only graves that pass all
    of them.
 6. WHEN --sort newest is given, or no sort, THE SYSTEM SHALL sort by died-at
-   descending, using "stashed at" or "staged at" when died-at is null.
+   descending, using "stashed at", "staged at" or "committed at" when died-at is
+   null.
 7. WHEN --sort dying is given THE SYSTEM SHALL sort by time left ascending, with
    never last.
 8. WHEN --sort biggest is given THE SYSTEM SHALL sort by changed lines descending,
@@ -271,24 +291,33 @@ that tests and hand trials see the same graves.
 1. WHEN a test calls the fixture in test/fixtures/disasters.js THE SYSTEM SHALL
    build a throwaway repo under os.tmpdir() holding: a reset --hard that drops 3
    commits, a reset that drops one commit touching 12 files, a deleted branch with
-   2 commits, a dropped stash with an untracked file, and a staged-then-discarded
-   edit.
+   2 commits, a dropped stash with an untracked file, a staged-then-discarded
+   edit, a dangling commit in no reflog, and a linked worktree on a detached HEAD
+   with a commit of its own that must not be reported.
 2. WHEN the fixture commits THE SYSTEM SHALL use "Grave Digger
    <digger@example.com>" as author and committer and SHALL NOT read the user's
    global or system git config.
-3. WHEN the fixture runs THE SYSTEM SHALL use fixed dates, with each disaster's
-   reflog time later than its commits' dates, so that tests can tell died-at from
-   commit dates.
-4. WHEN the user runs npm run sandbox THE SYSTEM SHALL rebuild ../graveyard-sandbox
-   from the same fixture, keeping the folder and replacing what is inside.
-5. WHEN ../graveyard-sandbox exists, is not empty and has no .graveyard-sandbox
+3. WHEN the fixture runs THE SYSTEM SHALL take a now value and set every commit
+   date and reflog time relative to it, with each disaster's reflog time later
+   than its commits' dates, so that tests can tell died-at from commit dates.
+4. WHEN the fixture places graves in time THE SYSTEM SHALL spread them so that a
+   scan at the same now shows at least one fresh, one fading and one dying grave,
+   setting loose object mtimes with fs.utimes where git does not.
+5. WHEN the fixture creates the linked worktree THE SYSTEM SHALL put it inside the
+   fixture folder, in a path excluded through .git/info/exclude, so that the
+   sandbox stays one folder.
+6. WHEN the user runs npm run sandbox THE SYSTEM SHALL rebuild ../graveyard-sandbox
+   from the same fixture with now set to the wall clock, keeping the folder and
+   replacing what is inside.
+7. WHEN ../graveyard-sandbox exists, is not empty and has no .graveyard-sandbox
    marker file THE SYSTEM SHALL refuse to touch it, say why and exit 1.
-6. WHEN the sandbox is built THE SYSTEM SHALL print its path and the next command
+8. WHEN the sandbox is built THE SYSTEM SHALL print its path and the next command
    to try.
 
 ## Out of scope
 
 - Raising graves (revive) and writing wards.
 - Per-ref gc settings (gc.<pattern>.reflogExpireUnreachable).
-- Reflogs of other worktrees and of submodules.
+- Reflogs of other worktrees and of submodules. Their HEADs still count as live
+  refs (1.11).
 - The browser cemetery.
