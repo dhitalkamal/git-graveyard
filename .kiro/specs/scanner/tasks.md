@@ -207,7 +207,7 @@ develop once, after all tasks pass and the user says ok.
 
 These tasks extend the skeleton from 4.4. They do not create cli.js or format.js.
 
-- [ ] 13.1 filters.js: --big, --dying and --sort
+- [x] 13.1 filters.js: --big, --dying and --sort
   - Covers: R8.3, R8.4, R8.5, R8.6, R8.7, R8.8
   - First failing test: test/filters.test.js "property: sort returns a permutation
     in order, never last for dying"
