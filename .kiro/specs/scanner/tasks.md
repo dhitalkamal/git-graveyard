@@ -52,7 +52,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R3.1, R4.1, R1.12
   - First failing test: test/fsck.test.js "property: parse round trip, unknown
     lines ignored"
-- [ ] 3.4 objects.js parses raw commits and trees
+- [x] 3.4 objects.js parses raw commits and trees
   - Covers: R3.2, R4.1
   - First failing test: test/objects.test.js "property: generated commit objects
     parse back to their parts"
