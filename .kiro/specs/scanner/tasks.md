@@ -156,7 +156,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 10. Files and lines
 
-- [ ] 10.1 changes.js parses diff-tree --raw --numstat output
+- [x] 10.1 changes.js parses diff-tree --raw --numstat output
   - Covers: R6.6
   - First failing test: test/changes.test.js "property: raw and numstat round trip,
     binary lines included"
