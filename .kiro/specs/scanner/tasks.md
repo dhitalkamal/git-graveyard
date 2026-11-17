@@ -113,7 +113,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R3.2
   - First failing test: test/stash.test.js "property: only the stash shape is
     recognized"
-- [ ] 6.2 add the dropped stash with an untracked file to the fixture
+- [x] 6.2 add the dropped stash with an untracked file to the fixture
   - Covers: R3.3, R3.4, R3.5, R3.6, R3.7
   - First failing test: test/scan-stash.test.js "the untracked file from the third
     parent is in the files list"

@@ -6,6 +6,9 @@ import { parseCommit } from './objects.js';
 import { existing, lostSet } from './reach.js';
 import { groupChains, describeLost, splitLocal } from './lost.js';
 import { findDeletedBranches } from './branches.js';
+import { listUnreachable } from './fsck.js';
+import { stashGraves } from './stash.js';
+import { listFiles } from './tree-walk.js';
 
 async function readCommits(cat, shas) {
   const objs = await Promise.all(shas.map((s) => cat.get(s)));
@@ -58,6 +61,17 @@ function lostGraves(lost, byRef, commits, branches) {
   });
 }
 
+export const timeOf = (g) => g.diedAt ?? g.seenAt?.at ?? 0;
+
+async function addUntracked(cat, grave, repo) {
+  const pair = grave.source.pairs.find((p) => p[2] === 'untracked');
+  if (!pair) return;
+  const bytes = repo.format === 'sha256' ? 32 : 20;
+  for (const path of await listFiles(cat, pair[1], bytes)) {
+    grave.files.push({ path, status: 'untracked', added: 0, removed: 0, binary: false });
+  }
+}
+
 export async function scan(dir, { now = Date.now(), remotes = false, baseEnv } = {}) {
   const repo = await openRepo(dir, { baseEnv });
   const [live, log] = await Promise.all([liveRefs(repo), readReflog(repo)]);
@@ -68,7 +82,13 @@ export async function scan(dir, { now = Date.now(), remotes = false, baseEnv } =
     const lost = await lostSet(repo, candidates, live.shas);
     const commits = await readCommits(cat, [...lost.keys()]);
     const graves = lostGraves(visibleLost(lost, log.entries, remotes), log.byRef, commits, live.branches);
-    return graves.sort((a, b) => (b.diedAt ?? 0) - (a.diedAt ?? 0));
+    const unreachable = await listUnreachable(repo);
+    const loose = await readCommits(cat, unreachable.commit);
+    const inReflog = new Set(log.entries.map((e) => e.sha));
+    const stashes = stashGraves(loose, inReflog, commitSummary);
+    for (const g of stashes.graves) await addUntracked(cat, g, repo);
+    graves.push(...stashes.graves);
+    return graves.sort((a, b) => timeOf(b) - timeOf(a));
   } finally {
     await Promise.all([check.close(), cat.close()]);
   }

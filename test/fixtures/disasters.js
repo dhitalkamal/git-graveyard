@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { makeDir } from './repo.js';
 
@@ -117,6 +117,23 @@ function deletedBranch(d, now) {
   return { tip: commits[0], commits, lastSeen };
 }
 
+export function setObjectTime(d, sha, t) {
+  const file = join(d.dir, '.git', 'objects', sha.slice(0, 2), sha.slice(2));
+  if (existsSync(file)) utimesSync(file, t / 1000, t / 1000);
+}
+
+function droppedStash(d, now) {
+  const t = now - DAY;
+  d.write('src/cart.js', 'export function total(items) {\n  return items.reduce((a, i) => a + i.price - (i.refund ?? 0), 0);\n}\n');
+  d.write('notes/refund-ideas.md', '# refunds\n\n- partial refunds\n- refund to wallet\n');
+  d.run(t, ['stash', 'push', '-q', '-u']);
+  const sha = d.run(t, ['rev-parse', 'stash@{0}']);
+  const [, index, untracked] = d.run(t, ['rev-list', '--parents', '-1', sha]).split(' ').slice(1);
+  d.run(t, ['stash', 'drop', '-q']);
+  for (const s of [sha, index, untracked]) setObjectTime(d, s, t);
+  return { sha, index, untracked, stashedAt: Math.floor(t / 1000) * 1000 };
+}
+
 export function buildDisasters({ now = Date.now(), dir } = {}) {
   const root = dir ?? makeDir('graveyard-disasters-');
   const d = driver(root);
@@ -127,5 +144,6 @@ export function buildDisasters({ now = Date.now(), dir } = {}) {
   fx.worktree = worktree(d, now);
   fx.remote = forcePushedRemote(d, now);
   fx.deleted = deletedBranch(d, now);
+  fx.stash = droppedStash(d, now);
   return fx;
 }
