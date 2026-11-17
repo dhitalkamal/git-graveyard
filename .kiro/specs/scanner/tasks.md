@@ -19,7 +19,7 @@ develop once, after all tasks pass and the user says ok.
 - [x] 1.3 git.js refuses any subcommand not in the design table
   - Covers: R10.3
   - First failing test: test/git.test.js "refuses to run git gc"
-- [ ] 1.4 batch.js serves many objects through one cat-file process
+- [x] 1.4 batch.js serves many objects through one cat-file process
   - Covers: R11.1
   - First failing test: test/batch.test.js "reads 3 objects through one process"
 

@@ -70,8 +70,15 @@ export function checkAllowed(args) {
   if (!ALLOWED.has(sub) || writes || worktreeWrite || configWrite) throw new GitRefused(args);
 }
 
+let spawns = 0;
+
+export function spawnCount() {
+  return spawns;
+}
+
 export function spawnGit(args, { cwd, baseEnv } = {}) {
   checkAllowed(args);
+  spawns += 1;
   return spawn('git', gitArgs(args), { cwd, env: gitEnv(baseEnv), stdio: ['pipe', 'pipe', 'pipe'] });
 }
 
