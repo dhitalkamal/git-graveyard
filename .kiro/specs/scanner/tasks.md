@@ -25,7 +25,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 2. Fixture and repo basics
 
-- [ ] 2.1 disasters.js builds a repo with now-relative dates and the 3-commit reset
+- [x] 2.1 disasters.js builds a repo with now-relative dates and the 3-commit reset
   - Covers: R12.1, R12.2, R12.3
   - First failing test: test/disasters.test.js "commits as Grave Digger and the
     reset entry is later than the commit dates"

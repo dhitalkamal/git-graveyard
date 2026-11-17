@@ -1,0 +1,74 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { makeDir } from './repo.js';
+
+export const DAY = 24 * 60 * 60 * 1000;
+export const MINUTE = 60 * 1000;
+export const AUTHOR = { name: 'Grave Digger', email: 'digger@example.com' };
+
+function cleanEnv() {
+  const env = {};
+  for (const [k, v] of Object.entries(process.env)) if (!k.startsWith('GIT_')) env[k] = v;
+  return { ...env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', LC_ALL: 'C' };
+}
+
+// a tiny driver: every command runs at a chosen time, which also stamps the reflog
+export function driver(dir) {
+  const base = cleanEnv();
+  const stamp = (t) => `@${Math.floor(t / 1000)} +0000`;
+  const run = (t, args, input) => execFileSync('git', args, {
+    cwd: dir,
+    env: { ...base, GIT_AUTHOR_DATE: stamp(t), GIT_COMMITTER_DATE: stamp(t) },
+    encoding: 'utf8',
+    input,
+    stdio: ['pipe', 'pipe', 'pipe'],
+  }).trim();
+  const write = (file, text) => {
+    mkdirSync(dirname(join(dir, file)), { recursive: true });
+    writeFileSync(join(dir, file), text);
+  };
+  const commit = (t, message, files) => {
+    for (const [file, text] of Object.entries(files)) write(file, text);
+    run(t, ['add', '--', ...Object.keys(files)]);
+    run(t, ['commit', '-q', '-m', message]);
+    return run(t, ['rev-parse', 'HEAD']);
+  };
+  return { dir, run, write, commit };
+}
+
+function init(d, now) {
+  d.run(now, ['init', '-q', '-b', 'main']);
+  d.run(now, ['config', 'user.name', AUTHOR.name]);
+  d.run(now, ['config', 'user.email', AUTHOR.email]);
+  d.run(now, ['config', 'gc.auto', '0']);
+  d.run(now, ['config', 'commit.gpgsign', 'false']);
+  d.run(now, ['config', 'core.logAllRefUpdates', 'true']);
+  d.commit(now - 40 * DAY, 'start the shop', {
+    'README.md': '# shop\n\nA small shop.\n',
+    'src/cart.js': 'export function total(items) {\n  return items.reduce((a, i) => a + i.price, 0);\n}\n',
+  });
+}
+
+function resetThree(d, now) {
+  const t = now - 28 * DAY;
+  const commits = [
+    d.commit(t, 'add payment client', { 'src/pay.js': 'export function pay() {\n  return "ok";\n}\n' }),
+    d.commit(t + 10 * MINUTE, 'add payment retries', {
+      'src/pay.js': 'export function pay(n = 3) {\n  for (let i = 0; i < n; i++) {\n    if (i >= 0) return "ok";\n  }\n}\n',
+    }),
+    d.commit(t + 20 * MINUTE, 'log failed payments', { 'src/log.js': 'export const log = [];\n' }),
+  ].reverse();
+  const killedAt = now - 27 * DAY;
+  d.run(killedAt, ['reset', '-q', '--hard', 'HEAD~3']);
+  return { tip: commits[0], commits, committedAt: t, killedAt };
+}
+
+export function buildDisasters({ now = Date.now(), dir } = {}) {
+  const root = dir ?? makeDir('graveyard-disasters-');
+  const d = driver(root);
+  init(d, now);
+  const fx = { dir: root, now };
+  fx.reset3 = resetThree(d, now);
+  return fx;
+}
