@@ -4,7 +4,8 @@ Build order, top to bottom. Each task is one red-green cycle: write the named te
 run it, see it fail for the right reason, write the smallest code that passes, run
 npm test. R numbers point at requirements.md.
 
-One feat/<slug> branch per section. Merge into develop only after the user says ok.
+One branch, feat/scanner, for the whole build, one commit per task. Merge into
+develop once, after all tasks pass and the user says ok.
 
 ## 1. Running git
 
@@ -70,19 +71,27 @@ One feat/<slug> branch per section. Merge into develop only after the user says 
   - Covers: R1.2, R1.4, R1.6
   - First failing test: test/scan-lost.test.js "one reset --hard HEAD~3 is one
     grave with 3 commits"
-- [ ] 4.4 add the 12-file refactor to the fixture
+- [ ] 4.4 walking skeleton: bin -> cli.js -> scan.js -> format.js
+  - graveyard and graveyard scan print the graves found so far, one plain text
+    entry each. No filters, no --json. --version moves into cli.js, so bin only
+    calls cli.run and exits with its code. Every later grave kind shows up in this
+    output as soon as scan.js returns it.
+  - Covers: R8.1
+  - First failing test: test/cli.test.js "graveyard scan in the fixture prints the
+    3-commit grave"
+- [ ] 4.5 add the 12-file refactor to the fixture
   - Covers: R12.1
   - First failing test: test/scan-lost.test.js "the dropped refactor is one grave
     with 12 files"
-- [ ] 4.5 add the detached worktree to the fixture; its commit is not a grave
+- [ ] 4.6 add the detached worktree to the fixture; its commit is not a grave
   - Covers: R1.11, R12.5
   - First failing test: test/scan-lost.test.js "a commit checked out only in a
     linked worktree is not a grave"
-- [ ] 4.6 lost.js splits local from remote-only commits
+- [ ] 4.7 lost.js splits local from remote-only commits
   - Covers: R1.15, R1.17
   - First failing test: test/lost.test.js "property: a commit is local exactly when
     a local reflog commit reaches it inside the lost set"
-- [ ] 4.7 add the force-pushed remote to the fixture; show it only with remotes
+- [ ] 4.8 add the force-pushed remote to the fixture; show it only with remotes
   - Covers: R1.15, R1.16, R12.1
   - First failing test: test/scan-lost.test.js "a force-pushed remote commit is not
     a grave by default"
@@ -185,7 +194,7 @@ One feat/<slug> branch per section. Merge into develop only after the user says 
   - Covers: R6.2, R6.3, R6.4
   - First failing test: test/ids.test.js "property: ids are unique for sha sets
     with shared 7-char prefixes"
-- [ ] 12.2 scan.js runs the pipeline and returns full grave records, no diffs
+- [ ] 12.2 scan.js, from 4.4, returns full grave records, no diffs
   - Covers: R6.1, R6.5, R6.8
   - First failing test: test/scan.test.js "every grave has every field of the
     record"
@@ -196,22 +205,25 @@ One feat/<slug> branch per section. Merge into develop only after the user says 
 
 ## 13. CLI
 
+These tasks extend the skeleton from 4.4. They do not create cli.js or format.js.
+
 - [ ] 13.1 filters.js: --big, --dying and --sort
   - Covers: R8.3, R8.4, R8.5, R8.6, R8.7, R8.8
   - First failing test: test/filters.test.js "property: sort returns a permutation
     in order, never last for dying"
-- [ ] 13.2 format.js prints scan entries and labels every time left as an estimate
+- [ ] 13.2 format.js prints the full scan entry and labels every time left as an
+  estimate
   - Covers: R7.9, R8.1, R8.9, R7.11
   - First failing test: test/format.test.js "every time left says estimate, a rough
     one says rough guess"
-- [ ] 13.3 cli.js parses arguments
+- [ ] 13.3 cli.js parses every flag of scan and show
   - Covers: R8.10, R8.13
   - First failing test: test/cli.test.js "property: any unknown flag is a
     UsageError"
-- [ ] 13.4 graveyard scan wires bin to cli.js, with --json and exit codes
+- [ ] 13.4 graveyard scan gains filters, --json and every exit code
   - Covers: R8.1, R8.2, R8.9, R8.11, R8.12
   - First failing test: test/cli.test.js "outside a repo it prints the message and
-    exits 1" (--version keeps passing)
+    exits 1"
 - [ ] 13.5 graveyard show prints summary, commits and the full diff
   - Covers: R9.1, R9.2, R9.3, R9.4, R9.5, R9.6, R9.7
   - First failing test: test/show.test.js "show of the stash prints the untracked
