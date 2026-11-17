@@ -29,7 +29,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R12.1, R12.2, R12.3
   - First failing test: test/disasters.test.js "commits as Grave Digger and the
     reset entry is later than the commit dates"
-- [ ] 2.2 repo.js finds the git dir, common dir, objects dir and object format
+- [x] 2.2 repo.js finds the git dir, common dir, objects dir and object format
   - Covers: R8.11
   - First failing test: test/repo.test.js "returns the common objects dir from a
     linked worktree"
