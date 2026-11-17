@@ -9,6 +9,7 @@ import { findDeletedBranches } from './branches.js';
 import { listUnreachable } from './fsck.js';
 import { stashGraves, stashBranch } from './stash.js';
 import { fillChanges } from './changes.js';
+import { assignIds } from './ids.js';
 import { openObjectClock } from './object-time.js';
 import { readGc, applyTimeLeft } from './time-left.js';
 import { findGhosts } from './ghosts.js';
@@ -99,7 +100,10 @@ export async function scan(dir, { now = Date.now(), ghosts = true, remotes = fal
     await fillChanges(repo, cat, graves);
     const gc = await readGc(repo, warn);
     applyTimeLeft(graves, { entries: log.entries, clockOf: openObjectClock(repo), now, ...gc });
-    return graves.sort((a, b) => timeOf(b) - timeOf(a));
+    const full = graves.map((g) => ({ diedAtLabel: null, seenAt: null, guess: null, ...g }));
+    full.sort((a, b) => timeOf(b) - timeOf(a));
+    assignIds(full);
+    return full;
   } finally {
     await Promise.all([check.close(), cat.close()]);
   }

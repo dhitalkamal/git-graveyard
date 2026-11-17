@@ -167,6 +167,20 @@ function stagedThenDiscarded(d, now) {
   return { blob, stagedAt: Math.floor(t / 1000) * 1000 };
 }
 
+// a snapshot graveyard saved before a risky command: one extra file on top of HEAD
+function wardSnapshot(d, now) {
+  const t = now - 2 * 60 * MINUTE;
+  const command = 'git reset --hard HEAD~1';
+  const blob = d.run(t, ['hash-object', '-w', '--stdin'], 'half-written idea\n');
+  const listing = d.run(t, ['ls-tree', 'HEAD']);
+  const tree = d.run(t, ['mktree'], `${listing}\n100644 blob ${blob}\twip-notes.txt\n`);
+  const head = d.run(t, ['rev-parse', 'HEAD']);
+  const sha = d.run(t, ['commit-tree', tree, '-p', head, '-m', `ward: ${command}\n\non branch main`]);
+  const name = String(Math.floor(t / 1000));
+  d.run(t, ['update-ref', `refs/graveyard/ward/${name}`, sha]);
+  return { sha, name, command, at: Math.floor(t / 1000) * 1000 };
+}
+
 export function buildDisasters({ now = Date.now(), dir, packed = 'none' } = {}) {
   const root = dir ?? makeDir('graveyard-disasters-');
   const d = driver(root);
@@ -181,6 +195,7 @@ export function buildDisasters({ now = Date.now(), dir, packed = 'none' } = {}) 
   fx.keptStashes = keptStashes(d, now);
   fx.dangling = dangling(d, now);
   fx.ghost = stagedThenDiscarded(d, now);
+  fx.ward = wardSnapshot(d, now);
   if (packed === 'cruft') d.run(now, ['repack', '-q', '--cruft', '-d']);
   if (packed === 'plain') d.run(now, ['repack', '-q', '-a', '-d', '-k']);
   return fx;

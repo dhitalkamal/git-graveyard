@@ -194,7 +194,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R6.2, R6.3, R6.4
   - First failing test: test/ids.test.js "property: ids are unique for sha sets
     with shared 7-char prefixes"
-- [ ] 12.2 scan.js, from 4.4, returns full grave records, no diffs
+- [x] 12.2 scan.js, from 4.4, returns full grave records, no diffs
   - Covers: R6.1, R6.5, R6.8
   - First failing test: test/scan.test.js "every grave has every field of the
     record"
