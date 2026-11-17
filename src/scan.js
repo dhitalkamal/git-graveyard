@@ -75,7 +75,7 @@ async function addUntracked(cat, grave, repo) {
   }
 }
 
-export async function scan(dir, { now = Date.now(), remotes = false, baseEnv } = {}) {
+export async function scan(dir, { now = Date.now(), ghosts = true, remotes = false, baseEnv } = {}) {
   const repo = await openRepo(dir, { baseEnv });
   const [live, log] = await Promise.all([liveRefs(repo), readReflog(repo)]);
   const check = openBatch(repo.dir, { check: true, baseEnv });
@@ -97,7 +97,7 @@ export async function scan(dir, { now = Date.now(), remotes = false, baseEnv } =
     const exclude = new Set([...reflogReach.keys(), ...stashes.parents, ...stashes.graves.map((g) => g.key)]);
     for (const [sha, c] of loose) if (stashBranch(c, (s) => loose.get(s)?.subject ?? '') !== null) exclude.add(sha);
     graves.push(...danglingGraves(loose, exclude, commitSummary));
-    graves.push(...await findGhosts(repo, cat, unreachable));
+    if (ghosts) graves.push(...await findGhosts(repo, cat, unreachable));
     return graves.sort((a, b) => timeOf(b) - timeOf(a));
   } finally {
     await Promise.all([check.close(), cat.close()]);

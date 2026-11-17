@@ -142,7 +142,7 @@ develop once, after all tasks pass and the user says ok.
 - [x] 8.3 ghosts.js applies the 200, 512 KB and binary limits
   - Covers: R4.2, R4.3, R4.6
   - First failing test: test/ghosts.test.js "a blob with a NUL byte is skipped"
-- [ ] 8.4 --no-ghosts skips ghosts and reads no unreachable trees
+- [x] 8.4 --no-ghosts skips ghosts and reads no unreachable trees
   - Covers: R4.9
   - First failing test: test/scan-ghosts.test.js "with ghosts off no tree object is
     requested from the batch"

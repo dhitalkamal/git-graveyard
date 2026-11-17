@@ -1,6 +1,12 @@
 import { spawnGit, GitFailed } from './git.js';
 
 const OID = /^[0-9a-f]{4,64}$/;
+const counts = { commit: 0, tree: 0, blob: 0, tag: 0 };
+
+// objects read with contents, by type, for tests and timing
+export function readCounts() {
+  return { ...counts };
+}
 const CHECK_FORMAT = '%(objectname) %(objecttype) %(objectsize)';
 
 export function openBatch(cwd, { check = false, baseEnv } = {}) {
@@ -58,6 +64,7 @@ class Batch {
       if (this.buf.length < nl + 1 + size + 1) return;
       const data = Buffer.from(this.buf.subarray(nl + 1, nl + 1 + size));
       this.buf = this.buf.subarray(nl + 1 + size + 1);
+      counts[type] = (counts[type] ?? 0) + 1;
       this.queue.shift().resolve({ sha, type, size, data });
     }
   }
