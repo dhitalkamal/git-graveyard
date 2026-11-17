@@ -78,7 +78,9 @@ export async function scan(dir, { now = Date.now(), remotes = false, baseEnv } =
   const check = openBatch(repo.dir, { check: true, baseEnv });
   const cat = openBatch(repo.dir, { baseEnv });
   try {
-    const candidates = await existing(check, [...new Set(log.entries.map((e) => e.sha))]);
+    // refs/stash entries are stashes git stash list still shows, not lost work
+    const fromReflogs = log.entries.filter((e) => e.ref !== 'refs/stash').map((e) => e.sha);
+    const candidates = await existing(check, [...new Set(fromReflogs)]);
     const lost = await lostSet(repo, candidates, live.shas);
     const commits = await readCommits(cat, [...lost.keys()]);
     const graves = lostGraves(visibleLost(lost, log.entries, remotes), log.byRef, commits, live.branches);

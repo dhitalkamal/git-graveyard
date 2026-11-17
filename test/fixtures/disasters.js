@@ -134,6 +134,17 @@ function droppedStash(d, now) {
   return { sha, index, untracked, stashedAt: Math.floor(t / 1000) * 1000 };
 }
 
+// two stashes that git stash list still shows; the older one lives only in the
+// refs/stash reflog, so fsck --no-reflogs calls it unreachable
+function keptStashes(d, now) {
+  const t = now - 6 * 60 * MINUTE;
+  d.write('README.md', '# shop\n\nA small shop. Now with refunds.\n');
+  d.run(t, ['stash', 'push', '-q', '-m', 'readme wording']);
+  d.write('README.md', '# shop\n\nA small shop that ships fast.\n');
+  d.run(t + MINUTE, ['stash', 'push', '-q', '-m', 'readme wording, take two']);
+  return d.run(t, ['stash', 'list', '--format=%H']).split('\n');
+}
+
 export function buildDisasters({ now = Date.now(), dir } = {}) {
   const root = dir ?? makeDir('graveyard-disasters-');
   const d = driver(root);
@@ -145,5 +156,6 @@ export function buildDisasters({ now = Date.now(), dir } = {}) {
   fx.remote = forcePushedRemote(d, now);
   fx.deleted = deletedBranch(d, now);
   fx.stash = droppedStash(d, now);
+  fx.keptStashes = keptStashes(d, now);
   return fx;
 }

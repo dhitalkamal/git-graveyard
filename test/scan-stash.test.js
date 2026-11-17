@@ -30,3 +30,10 @@ test('the untracked file from the third parent is in the files list', () => {
   assert.deepEqual(untracked, ['notes/refund-ideas.md']);
   assert.ok(!graves.some((x) => x.key === p3 || x.key === fx.stash.index), 'stash parents are not graves');
 });
+
+test('a stash still listed is not a grave', () => {
+  assert.ok(fx.keptStashes?.length === 2, 'the fixture keeps two stashes');
+  const listed = git(fx.dir, 'stash', 'list', '--format=%H').trim().split('\n');
+  assert.deepEqual(listed, fx.keptStashes);
+  for (const sha of fx.keptStashes) assert.ok(!graves.some((g) => g.key === sha), sha);
+});

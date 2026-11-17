@@ -117,7 +117,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R3.3, R3.4, R3.5, R3.6, R3.7
   - First failing test: test/scan-stash.test.js "the untracked file from the third
     parent is in the files list"
-- [ ] 6.3 a stash still in git stash list is not a grave
+- [x] 6.3 a stash still in git stash list is not a grave
   - Covers: R3.3
   - First failing test: test/scan-stash.test.js "a stash still listed is not a
     grave"
