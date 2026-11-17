@@ -1,0 +1,55 @@
+import { openRepo } from './repo.js';
+import { liveRefs } from './refs.js';
+import { readReflog } from './reflog.js';
+import { openBatch } from './batch.js';
+import { parseCommit } from './objects.js';
+import { existing, lostSet } from './reach.js';
+import { groupChains, describeLost } from './lost.js';
+
+async function readCommits(cat, shas) {
+  const objs = await Promise.all(shas.map((s) => cat.get(s)));
+  const map = new Map();
+  shas.forEach((s, i) => { if (objs[i]) map.set(s, parseCommit(objs[i].data)); });
+  return map;
+}
+
+export function commitSummary(sha, c) {
+  return { sha, subject: c.subject, author: c.author?.name ?? '', date: c.author?.time ?? 0 };
+}
+
+function lostGraves(lost, byRef, commits) {
+  const subjectOf = (sha) => commits.get(sha)?.subject ?? '';
+  const tipsByKiller = [...lost.keys()]
+    .map((sha) => ({ sha, d: describeLost(sha, byRef, subjectOf) }))
+    .filter((t) => t.d.killer)
+    .sort((a, b) => b.d.diedAt - a.d.diedAt)
+    .map((t) => t.sha);
+  return groupChains(lost, tipsByKiller).map(({ tip, commits: shas }) => {
+    const d = describeLost(tip, byRef, subjectOf);
+    return {
+      kind: 'lost-commits',
+      key: tip,
+      headline: d.headline,
+      origin: d.origin,
+      killer: d.killer,
+      diedAt: d.diedAt,
+      commits: shas.map((s) => commitSummary(s, commits.get(s))),
+    };
+  });
+}
+
+export async function scan(dir, { now = Date.now(), baseEnv } = {}) {
+  const repo = await openRepo(dir, { baseEnv });
+  const [live, log] = await Promise.all([liveRefs(repo), readReflog(repo)]);
+  const check = openBatch(repo.dir, { check: true, baseEnv });
+  const cat = openBatch(repo.dir, { baseEnv });
+  try {
+    const candidates = await existing(check, [...new Set(log.entries.map((e) => e.sha))]);
+    const lost = await lostSet(repo, candidates, live.shas);
+    const commits = await readCommits(cat, [...lost.keys()]);
+    const graves = lostGraves(lost, log.byRef, commits);
+    return graves.sort((a, b) => (b.diedAt ?? 0) - (a.diedAt ?? 0));
+  } finally {
+    await Promise.all([check.close(), cat.close()]);
+  }
+}

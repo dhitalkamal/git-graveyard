@@ -67,7 +67,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R1.5, R1.6, R1.7, R1.8, R1.10
   - First failing test: test/lost.test.js "the killer is the next newer entry of
     the same reflog"
-- [ ] 4.3 lost commits from the fixture: rev-list on reflog commits --not live refs
+- [x] 4.3 lost commits from the fixture: rev-list on reflog commits --not live refs
   - Covers: R1.2, R1.4, R1.6
   - First failing test: test/scan-lost.test.js "one reset --hard HEAD~3 is one
     grave with 3 commits"
