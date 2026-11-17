@@ -190,7 +190,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 12. Ids and scan
 
-- [ ] 12.1 ids.js assigns unique ids and resolves ids and sha prefixes
+- [x] 12.1 ids.js assigns unique ids and resolves ids and sha prefixes
   - Covers: R6.2, R6.3, R6.4
   - First failing test: test/ids.test.js "property: ids are unique for sha sets
     with shared 7-char prefixes"
