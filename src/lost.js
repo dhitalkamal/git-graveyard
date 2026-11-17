@@ -24,3 +24,48 @@ export function groupChains(nodes, first = []) {
   }
   return groups;
 }
+
+const CHECKOUT = /^checkout: moving from (.+) to (.+)$/;
+
+function refRank(ref) {
+  if (ref.startsWith('refs/heads/')) return 0;
+  if (ref === 'HEAD') return 1;
+  return 2;
+}
+
+// newest entry in each reflog that names the tip, best ref first
+function sightings(tip, byRef) {
+  const found = [];
+  for (const [ref, list] of byRef) {
+    const hit = list.find((x) => x.sha === tip);
+    if (hit) found.push(hit);
+  }
+  return found.sort((a, b) => refRank(a.ref) - refRank(b.ref) || b.time - a.time);
+}
+
+function originFromHead(entry) {
+  for (let x = entry; x; x = x.older) {
+    const m = x.subject.match(CHECKOUT);
+    if (m) return m[2];
+  }
+  return null;
+}
+
+export function originOf(entry) {
+  if (entry.ref.startsWith('refs/heads/')) return entry.ref.slice('refs/heads/'.length);
+  if (entry.ref.startsWith('refs/remotes/')) return entry.ref.slice('refs/remotes/'.length);
+  if (entry.ref === 'HEAD') return originFromHead(entry);
+  return null;
+}
+
+// killer, died-at and origin of a lost tip from the reflog that moved off it
+export function describeLost(tip, byRef, subjectOf) {
+  const seen = sightings(tip, byRef).find((x) => x.newer) ?? null;
+  return {
+    killer: seen ? seen.newer.subject : null,
+    diedAt: seen ? seen.newer.time : null,
+    origin: seen ? originOf(seen) : null,
+    headline: subjectOf(tip),
+    ref: seen ? seen.ref : null,
+  };
+}

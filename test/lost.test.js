@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
-import { groupChains } from '../src/lost.js';
+import { groupChains, describeLost } from '../src/lost.js';
+import { groupByRef } from '../src/reflog.js';
 
 // node i may only have parents with a smaller index, so the graph is a DAG
 const dag = fc.integer({ min: 1, max: 25 }).chain((n) => fc.tuple(
@@ -51,4 +52,46 @@ test('a claimer listed first takes the shared commits', () => {
     { tip: 'y', commits: ['y', 'b'] },
     { tip: 'x', commits: ['x'] },
   ]);
+});
+
+const T = 1_700_000_000_000;
+const e = (sha, ref, minutes, subject) => ({ sha, ref, time: T + minutes * 60000, subject });
+
+function log(entries) {
+  return groupByRef(entries.map((x, order) => ({ ...x, order })));
+}
+
+test('the killer is the next newer entry of the same reflog', () => {
+  const byRef = log([
+    e('base', 'HEAD', 90, 'reset: moving to HEAD~2'),
+    e('base', 'refs/heads/main', 90, 'reset: moving to HEAD~2'),
+    e('c2', 'HEAD', 60, 'commit: two'),
+    e('c2', 'refs/heads/main', 60, 'commit: two'),
+    e('c1', 'HEAD', 30, 'commit: one'),
+    e('c1', 'refs/heads/main', 30, 'commit: one'),
+  ]);
+  const d = describeLost('c2', byRef, () => 'two');
+  assert.deepEqual(d, {
+    killer: 'reset: moving to HEAD~2', diedAt: T + 90 * 60000, origin: 'main', headline: 'two',
+    ref: 'refs/heads/main',
+  });
+});
+
+test('found only in HEAD, origin comes from the nearest older checkout', () => {
+  const byRef = log([
+    e('m', 'HEAD', 90, 'checkout: moving from 1234567890123456789012345678901234567890 to main'),
+    e('x', 'HEAD', 60, 'commit (amend): fix'),
+    e('y', 'HEAD', 50, 'commit: fix'),
+    e('a', 'HEAD', 40, 'checkout: moving from main to topic'),
+    e('m', 'HEAD', 30, 'checkout: moving from topic to main'),
+  ]);
+  const d = describeLost('y', byRef, () => 'fix');
+  assert.equal(d.killer, 'commit (amend): fix');
+  assert.equal(d.diedAt, T + 60 * 60000);
+  assert.equal(d.origin, 'topic');
+});
+
+test('with no checkout entry the origin is null', () => {
+  const byRef = log([e('b', 'HEAD', 20, 'rebase (finish): x'), e('a', 'HEAD', 10, 'commit: a')]);
+  assert.equal(describeLost('a', byRef, () => 'a').origin, null);
 });

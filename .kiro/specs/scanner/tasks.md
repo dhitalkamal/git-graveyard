@@ -63,7 +63,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R1.3, R1.9
   - First failing test: test/lost.test.js "property: every lost commit lands in
     exactly one grave"
-- [ ] 4.2 lost.js picks killer, origin, died-at and headline
+- [x] 4.2 lost.js picks killer, origin, died-at and headline
   - Covers: R1.5, R1.6, R1.7, R1.8, R1.10
   - First failing test: test/lost.test.js "the killer is the next newer entry of
     the same reflog"
