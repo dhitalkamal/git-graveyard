@@ -198,7 +198,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R6.1, R6.5, R6.8
   - First failing test: test/scan.test.js "every grave has every field of the
     record"
-- [ ] 12.3 the fixture at its own now shows fresh, fading and dying graves
+- [x] 12.3 the fixture at its own now shows fresh, fading and dying graves
   - Covers: R12.4
   - First failing test: test/scan.test.js "a scan at the fixture now shows at least
     one fresh, one fading and one dying grave"

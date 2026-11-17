@@ -55,3 +55,12 @@ test('graves come newest first', () => {
   const at = (g) => g.diedAt ?? g.seenAt?.at ?? 0;
   for (let i = 1; i < graves.length; i++) assert.ok(at(graves[i - 1]) >= at(graves[i]));
 });
+
+test('a scan at the fixture now shows at least one fresh, one fading and one dying grave', () => {
+  const states = new Set(graves.map((g) => g.state));
+  for (const s of ['fresh', 'fading', 'dying']) assert.ok(states.has(s), `no ${s} grave`);
+  const byKey = (k) => graves.find((g) => g.key === k);
+  assert.equal(byKey(fx.reset3.tip).state, 'dying');
+  assert.equal(byKey(fx.refactor.tip).state, 'fading');
+  assert.equal(byKey(fx.deleted.tip).state, 'fresh');
+});
