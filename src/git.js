@@ -12,6 +12,35 @@ export const FIXED_ENV = {
   GIT_NO_REPLACE_OBJECTS: '1',
 };
 
+export class GitMissing extends Error {
+  constructor() {
+    super('git not found on PATH. Install git and try again.');
+    this.name = 'GitMissing';
+  }
+}
+
+export class NotARepo extends Error {
+  constructor(dir) {
+    super(`not a git repository: ${dir}. Run graveyard from inside a repo.`);
+    this.name = 'NotARepo';
+    this.dir = dir;
+  }
+}
+
+export class GitFailed extends Error {
+  constructor(sub, stderr) {
+    const first = String(stderr).split('\n').find((l) => l.trim()) ?? 'no error output';
+    super(`git ${sub} failed: ${first.trim()}. Run git fsck to check the repo.`);
+    this.name = 'GitFailed';
+    this.sub = sub;
+  }
+}
+
+export function failureOf(args, code, stderr, cwd) {
+  if (code === 128 && /not a git repository/i.test(stderr)) return new NotARepo(cwd);
+  return new GitFailed(args[0], stderr);
+}
+
 export function gitEnv(baseEnv = process.env) {
   return { ...baseEnv, ...FIXED_ENV };
 }
@@ -31,11 +60,16 @@ export function git(args, { cwd, baseEnv, input, encoding = 'utf8' } = {}) {
     const err = [];
     child.stdout.on('data', (d) => out.push(d));
     child.stderr.on('data', (d) => err.push(d));
-    child.on('error', reject);
+    let failed = false;
+    child.on('error', (e) => {
+      failed = true;
+      reject(e.code === 'ENOENT' ? new GitMissing() : e);
+    });
     child.on('close', (code) => {
+      if (failed) return;
       const stdout = Buffer.concat(out);
       if (code !== 0) {
-        reject(new Error(`git ${args[0]} failed: ${Buffer.concat(err).toString()}`));
+        reject(failureOf(args, code, Buffer.concat(err).toString(), cwd));
         return;
       }
       resolve(encoding === 'buffer' ? stdout : stdout.toString(encoding));

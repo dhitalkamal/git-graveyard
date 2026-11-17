@@ -13,7 +13,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R10.2, R10.3
   - First failing test: test/git.test.js "runs git with GIT_OPTIONAL_LOCKS=0 and
     the fixed -c flags" (a fake git on PATH prints its argv and env as JSON)
-- [ ] 1.2 git.js turns failures into GitMissing, NotARepo and GitFailed
+- [x] 1.2 git.js turns failures into GitMissing, NotARepo and GitFailed
   - Covers: R8.11, R8.12
   - First failing test: test/git.test.js "throws GitMissing when git is not on PATH"
 - [ ] 1.3 git.js refuses any subcommand not in the design table

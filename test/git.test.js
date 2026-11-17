@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { git } from '../src/git.js';
+import { git, GitMissing, NotARepo, GitFailed } from '../src/git.js';
 import { makeDir, removeDir } from './fixtures/repo.js';
 
 function fakeGit(body) {
@@ -60,6 +60,42 @@ test('writes input to stdin and can return a buffer', async () => {
     });
     assert.ok(Buffer.isBuffer(out));
     assert.equal(out.toString(), 'abc');
+  } finally {
+    removeDir(dir);
+  }
+});
+
+test('throws GitMissing when git is not on PATH', async () => {
+  const dir = makeDir('graveyard-nogit-');
+  try {
+    await assert.rejects(
+      git(['rev-parse', '--git-dir'], { cwd: dir, baseEnv: { PATH: dir } }),
+      (e) => e instanceof GitMissing && /git not found on PATH/.test(e.message),
+    );
+  } finally {
+    removeDir(dir);
+  }
+});
+
+test('throws NotARepo outside a repository', async () => {
+  const dir = makeDir('graveyard-norepo-');
+  try {
+    await assert.rejects(
+      git(['rev-parse', '--git-dir'], { cwd: dir, baseEnv: { ...process.env, GIT_CEILING_DIRECTORIES: dir } }),
+      (e) => e instanceof NotARepo && e.dir === dir,
+    );
+  } finally {
+    removeDir(dir);
+  }
+});
+
+test('throws GitFailed with the subcommand and first stderr line', async () => {
+  const dir = fakeGit("process.stderr.write('fatal: bad thing\\nmore\\n'); process.exit(3);");
+  try {
+    await assert.rejects(
+      git(['log', '-g'], { cwd: dir, baseEnv: { PATH: dir } }),
+      (e) => e instanceof GitFailed && e.message === 'git log failed: fatal: bad thing. Run git fsck to check the repo.',
+    );
   } finally {
     removeDir(dir);
   }
