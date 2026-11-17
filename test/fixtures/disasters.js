@@ -77,6 +77,16 @@ function refactor(d, now) {
   return { tip, commits: [tip], committedAt: t, killedAt };
 }
 
+function worktree(d, now) {
+  const t = now - DAY;
+  const rel = '.worktrees/experiment';
+  d.write('.git/info/exclude', '.worktrees/\n');
+  d.run(t, ['worktree', 'add', '-q', '--detach', rel]);
+  const w = driver(join(d.dir, rel));
+  const sha = w.commit(t, 'try a new checkout page', { 'src/checkout.js': 'export const page = "new";\n' });
+  return { path: w.dir, sha };
+}
+
 export function buildDisasters({ now = Date.now(), dir } = {}) {
   const root = dir ?? makeDir('graveyard-disasters-');
   const d = driver(root);
@@ -84,5 +94,6 @@ export function buildDisasters({ now = Date.now(), dir } = {}) {
   const fx = { dir: root, now };
   fx.reset3 = resetThree(d, now);
   fx.refactor = refactor(d, now);
+  fx.worktree = worktree(d, now);
   return fx;
 }

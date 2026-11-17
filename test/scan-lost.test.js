@@ -40,3 +40,11 @@ test('the dropped refactor is one grave with 12 files', () => {
   const files = git(fx.dir, 'diff-tree', '-r', '--name-only', '--no-commit-id', fx.refactor.tip).trim().split('\n');
   assert.equal(files.length, 12);
 });
+
+test('a commit checked out only in a linked worktree is not a grave', () => {
+  assert.ok(fx.worktree, 'the fixture has a linked worktree');
+  const { sha, path } = fx.worktree;
+  assert.equal(git(path, 'rev-parse', 'HEAD').trim(), sha);
+  assert.ok(!graves.some((g) => g.commits.some((c) => c.sha === sha)));
+  assert.equal(git(fx.dir, 'status', '--porcelain').trim(), '', 'the worktree folder is excluded');
+});

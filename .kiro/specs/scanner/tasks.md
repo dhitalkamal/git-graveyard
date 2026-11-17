@@ -83,7 +83,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R12.1
   - First failing test: test/scan-lost.test.js "the dropped refactor is one grave
     with 12 files"
-- [ ] 4.6 add the detached worktree to the fixture; its commit is not a grave
+- [x] 4.6 add the detached worktree to the fixture; its commit is not a grave
   - Covers: R1.11, R12.5
   - First failing test: test/scan-lost.test.js "a commit checked out only in a
     linked worktree is not a grave"
