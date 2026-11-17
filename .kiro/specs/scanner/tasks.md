@@ -98,7 +98,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 5. Deleted branches
 
-- [ ] 5.1 branches.js finds deleted branch tips from HEAD checkout entries
+- [x] 5.1 branches.js finds deleted branch tips from HEAD checkout entries
   - Covers: R2.1, R2.2, R2.5
   - First failing test: test/branches.test.js "property: an existing branch is
     never reported"
