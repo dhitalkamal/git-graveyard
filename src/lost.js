@@ -25,6 +25,20 @@ export function groupChains(nodes, first = []) {
   return groups;
 }
 
+// trees to diff for a chain: the first parent below its oldest commit, then the tip
+export function chainSource(shas, parentsOf) {
+  const inChain = new Set(shas);
+  let base = null;
+  for (let i = shas.length - 1; i >= 0; i--) {
+    const first = parentsOf(shas[i])[0] ?? null;
+    if (!first || !inChain.has(first)) {
+      base = first;
+      break;
+    }
+  }
+  return { pairs: [[base, shas[0], 'tracked']] };
+}
+
 const CHECKOUT = /^checkout: moving from (.+) to (.+)$/;
 
 function refRank(ref) {
@@ -102,6 +116,8 @@ export function danglingGraves(unreachable, exclude, summary) {
       diedAtLabel: null,
       seenAt: { label: 'committed at', at: c.committer?.time ?? 0 },
       commits: commits.map((s) => summary(s, unreachable.get(s))),
+      source: chainSource(commits, (s) => unreachable.get(s).parents),
+      files: [],
     };
   });
 }

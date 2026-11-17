@@ -4,11 +4,11 @@ import { readReflog } from './reflog.js';
 import { openBatch } from './batch.js';
 import { parseCommit } from './objects.js';
 import { existing, lostSet } from './reach.js';
-import { groupChains, describeLost, splitLocal, danglingGraves } from './lost.js';
+import { groupChains, describeLost, splitLocal, danglingGraves, chainSource } from './lost.js';
 import { findDeletedBranches } from './branches.js';
 import { listUnreachable } from './fsck.js';
 import { stashGraves, stashBranch } from './stash.js';
-import { listFiles } from './tree-walk.js';
+import { fillChanges } from './changes.js';
 import { findGhosts } from './ghosts.js';
 import { wardGraves } from './wards.js';
 
@@ -43,10 +43,11 @@ function lostGraves(lost, byRef, commits, branches) {
   return groupChains(lost, [...deletedByTip.keys(), ...tipsByKiller]).map(({ tip, commits: shas }) => {
     const summaries = shas.map((s) => commitSummary(s, commits.get(s)));
     const b = deletedByTip.get(tip);
+    const source = chainSource(shas, (s) => commits.get(s).parents);
     if (b) {
       return {
         kind: 'deleted-branch', key: tip, headline: subjectOf(tip), origin: b.name,
-        killer: b.killer, diedAt: b.lastSeen, diedAtLabel: 'last seen', commits: summaries,
+        killer: b.killer, diedAt: b.lastSeen, diedAtLabel: 'last seen', commits: summaries, source, files: [],
       };
     }
     const d = describeLost(tip, byRef, subjectOf);
@@ -59,6 +60,8 @@ function lostGraves(lost, byRef, commits, branches) {
       diedAt: d.diedAt,
       diedAtLabel: null,
       commits: summaries,
+      source,
+      files: [],
     };
   });
 }
@@ -66,15 +69,6 @@ function lostGraves(lost, byRef, commits, branches) {
 const restrict = (nodes, keep) => new Map([...nodes].filter(([sha]) => keep.has(sha)));
 
 export const timeOf = (g) => g.diedAt ?? g.seenAt?.at ?? 0;
-
-async function addUntracked(cat, grave, repo) {
-  const pair = grave.source.pairs.find((p) => p[2] === 'untracked');
-  if (!pair) return;
-  const bytes = repo.format === 'sha256' ? 32 : 20;
-  for (const path of await listFiles(cat, pair[1], bytes)) {
-    grave.files.push({ path, status: 'untracked', added: 0, removed: 0, binary: false });
-  }
-}
 
 export async function scan(dir, { now = Date.now(), ghosts = true, remotes = false, baseEnv } = {}) {
   const repo = await openRepo(dir, { baseEnv });
@@ -93,7 +87,6 @@ export async function scan(dir, { now = Date.now(), ghosts = true, remotes = fal
     const loose = await readCommits(cat, unreachable.commit);
     const inReflog = new Set(log.entries.map((e) => e.sha));
     const stashes = stashGraves(loose, inReflog, commitSummary);
-    for (const g of stashes.graves) await addUntracked(cat, g, repo);
     graves.push(...stashes.graves);
     const exclude = new Set([...reflogReach.keys(), ...stashes.parents, ...stashes.graves.map((g) => g.key)]);
     for (const [sha, c] of loose) if (stashBranch(c, (s) => loose.get(s)?.subject ?? '') !== null) exclude.add(sha);
@@ -101,6 +94,7 @@ export async function scan(dir, { now = Date.now(), ghosts = true, remotes = fal
     if (ghosts) graves.push(...await findGhosts(repo, cat, unreachable));
     const wardCommits = await readCommits(cat, live.wards.map((w) => w.sha));
     graves.push(...wardGraves(live.wards, wardCommits, commitSummary));
+    await fillChanges(repo, cat, graves);
     return graves.sort((a, b) => timeOf(b) - timeOf(a));
   } finally {
     await Promise.all([check.close(), cat.close()]);

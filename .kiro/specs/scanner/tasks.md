@@ -160,7 +160,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R6.6
   - First failing test: test/changes.test.js "property: raw and numstat round trip,
     binary lines included"
-- [ ] 10.2 changes.js fills files and totals for every grave kind
+- [x] 10.2 changes.js fills files and totals for every grave kind
   - Covers: R6.6, R6.7, R3.5
   - First failing test: test/changes.test.js "the stash totals count tracked and
     untracked files"
