@@ -9,6 +9,7 @@ import { findDeletedBranches } from './branches.js';
 import { listUnreachable } from './fsck.js';
 import { stashGraves, stashBranch } from './stash.js';
 import { listFiles } from './tree-walk.js';
+import { findGhosts } from './ghosts.js';
 
 async function readCommits(cat, shas) {
   const objs = await Promise.all(shas.map((s) => cat.get(s)));
@@ -96,6 +97,7 @@ export async function scan(dir, { now = Date.now(), remotes = false, baseEnv } =
     const exclude = new Set([...reflogReach.keys(), ...stashes.parents, ...stashes.graves.map((g) => g.key)]);
     for (const [sha, c] of loose) if (stashBranch(c, (s) => loose.get(s)?.subject ?? '') !== null) exclude.add(sha);
     graves.push(...danglingGraves(loose, exclude, commitSummary));
+    graves.push(...await findGhosts(repo, cat, unreachable));
     return graves.sort((a, b) => timeOf(b) - timeOf(a));
   } finally {
     await Promise.all([check.close(), cat.close()]);

@@ -156,6 +156,17 @@ function dangling(d, now) {
   return { sha, committedAt: Math.floor(t / 1000) * 1000 };
 }
 
+// git add, then git restore --staged --worktree: the blob stays, no tree names it
+function stagedThenDiscarded(d, now) {
+  const t = now - 12 * DAY;
+  d.write('src/cart.js', 'export function total(items) {\n  // round to cents later\n  return items.reduce((a, i) => a + i.price, 0);\n}\n');
+  d.run(t, ['add', 'src/cart.js']);
+  const blob = d.run(t, ['rev-parse', ':src/cart.js']);
+  d.run(t, ['restore', '--staged', '--worktree', 'src/cart.js']);
+  setObjectTime(d, blob, t);
+  return { blob, stagedAt: Math.floor(t / 1000) * 1000 };
+}
+
 export function buildDisasters({ now = Date.now(), dir } = {}) {
   const root = dir ?? makeDir('graveyard-disasters-');
   const d = driver(root);
@@ -169,5 +180,6 @@ export function buildDisasters({ now = Date.now(), dir } = {}) {
   fx.stash = droppedStash(d, now);
   fx.keptStashes = keptStashes(d, now);
   fx.dangling = dangling(d, now);
+  fx.ghost = stagedThenDiscarded(d, now);
   return fx;
 }

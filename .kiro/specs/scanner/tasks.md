@@ -135,7 +135,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R4.4, R4.5
   - First failing test: test/seance.test.js "property: the inverted index gives the
     same scores as the naive loop"
-- [ ] 8.2 add the staged-then-discarded edit to the fixture; it is a ghost
+- [x] 8.2 add the staged-then-discarded edit to the fixture; it is a ghost
   - Covers: R4.1, R4.5, R4.7, R4.8
   - First failing test: test/scan-ghosts.test.js "the discarded edit is a ghost of
     its file with its score"
