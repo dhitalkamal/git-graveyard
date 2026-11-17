@@ -40,7 +40,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 3. Parsers
 
-- [ ] 3.1 reflog.js parses log -g output
+- [x] 3.1 reflog.js parses log -g output
   - Covers: R1.1
   - First failing test: test/reflog.test.js "property: format then parse returns
     the same entries"
