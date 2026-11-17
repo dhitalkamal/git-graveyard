@@ -29,3 +29,17 @@ export function expiryFor(name, raw, warn) {
   warn(`warning: ${name}=${raw} not understood, using ${dflt.label}.`);
   return dflt.ms;
 }
+
+// time left for a grave: ms or null for never, plus where the clock came from
+export function timeLeft({ start, length, now, clock, rough = false }) {
+  if (length === null) return { ms: null, clock: 'never', rough: false, estimate: true };
+  const ms = length === 0 ? 0 : Math.max(0, start + length - now);
+  return { ms, clock, rough, estimate: true };
+}
+
+export function stateOf(ms) {
+  if (ms === null) return 'fresh';
+  if (ms <= 3 * DAY) return 'dying';
+  if (ms <= 10 * DAY) return 'fading';
+  return 'fresh';
+}

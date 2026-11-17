@@ -171,7 +171,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R7.4, R7.5, R7.6, R7.7
   - First failing test: test/gc-time.test.js "property: <n>.<unit>.ago equals n
     times the unit"
-- [ ] 11.2 gc-time.js computes time left and state from now
+- [x] 11.2 gc-time.js computes time left and state from now
   - Covers: R7.1, R7.2, R7.8, R7.10
   - First failing test: test/gc-time.test.js "property: a later now never gives
     more time left"
