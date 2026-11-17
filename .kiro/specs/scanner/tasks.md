@@ -87,7 +87,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R1.11, R12.5
   - First failing test: test/scan-lost.test.js "a commit checked out only in a
     linked worktree is not a grave"
-- [ ] 4.7 lost.js splits local from remote-only commits
+- [x] 4.7 lost.js splits local from remote-only commits
   - Covers: R1.15, R1.17
   - First failing test: test/lost.test.js "property: a commit is local exactly when
     a local reflog commit reaches it inside the lost set"

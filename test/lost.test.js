@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
-import { groupChains, describeLost } from '../src/lost.js';
+import { groupChains, describeLost, splitLocal } from '../src/lost.js';
 import { groupByRef } from '../src/reflog.js';
 
 // node i may only have parents with a smaller index, so the graph is a DAG
@@ -94,4 +94,19 @@ test('found only in HEAD, origin comes from the nearest older checkout', () => {
 test('with no checkout entry the origin is null', () => {
   const byRef = log([e('b', 'HEAD', 20, 'rebase (finish): x'), e('a', 'HEAD', 10, 'commit: a')]);
   assert.equal(describeLost('a', byRef, () => 'a').origin, null);
+});
+
+test('property: a commit is local exactly when a local reflog commit reaches it inside the lost set', () => {
+  fc.assert(
+    fc.property(dag, fc.array(fc.nat(), { maxLength: 5 }), (nodes, picks) => {
+      const keys = [...nodes.keys()];
+      const seeds = picks.map((p) => keys[p % keys.length]);
+      const { local, remote } = splitLocal(nodes, seeds);
+      for (const sha of keys) {
+        const reached = seeds.some((s) => reaches(nodes, s, sha));
+        assert.equal(local.has(sha), reached);
+        assert.equal(remote.has(sha), !reached);
+      }
+    }),
+  );
 });

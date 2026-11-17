@@ -69,3 +69,18 @@ export function describeLost(tip, byRef, subjectOf) {
     ref: seen ? seen.ref : null,
   };
 }
+
+// local: what the local reflog commits reach inside the lost set; the rest is
+// only reachable from remote-tracking reflogs
+export function splitLocal(nodes, localSeeds) {
+  const local = new Set();
+  const stack = localSeeds.filter((s) => nodes.has(s));
+  while (stack.length) {
+    const sha = stack.pop();
+    if (local.has(sha)) continue;
+    local.add(sha);
+    for (const p of nodes.get(sha)) if (nodes.has(p)) stack.push(p);
+  }
+  const remote = new Set([...nodes.keys()].filter((s) => !local.has(s)));
+  return { local, remote };
+}
