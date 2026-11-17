@@ -131,7 +131,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 8. Ghost files
 
-- [ ] 8.1 seance.js scores line sets with Jaccard through an inverted index
+- [x] 8.1 seance.js scores line sets with Jaccard through an inverted index
   - Covers: R4.4, R4.5
   - First failing test: test/seance.test.js "property: the inverted index gives the
     same scores as the naive loop"
