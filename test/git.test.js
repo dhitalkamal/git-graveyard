@@ -100,3 +100,15 @@ test('throws GitFailed with the subcommand and first stderr line', async () => {
     removeDir(dir);
   }
 });
+
+test('refuses to run git gc', async () => {
+  const dir = fakeGit(ECHO);
+  try {
+    for (const args of [['gc'], ['prune'], ['update-ref', 'x', 'y'], ['hash-object', '-w', 'f'], ['fetch']]) {
+      await assert.rejects(git(args, { cwd: dir, baseEnv: { PATH: dir } }), /not allowed in the scanner/, args.join(' '));
+    }
+    await git(['hash-object', '-t', 'tree', '--stdin'], { cwd: dir, baseEnv: { PATH: dir } });
+  } finally {
+    removeDir(dir);
+  }
+});

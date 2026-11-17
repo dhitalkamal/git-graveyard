@@ -49,13 +49,41 @@ export function gitArgs(args) {
   return [...GIT_FLAGS, ...args];
 }
 
+// the read-only subcommands from design.md; anything else is a bug
+export const ALLOWED = new Set([
+  'rev-parse', 'for-each-ref', 'worktree', 'log', 'cat-file', 'rev-list', 'fsck',
+  'config', 'ls-tree', 'hash-object', 'diff-tree', 'diff',
+]);
+
+export class GitRefused extends Error {
+  constructor(args) {
+    super(`git ${args.join(' ')} is not allowed in the scanner. Only read commands may run.`);
+    this.name = 'GitRefused';
+  }
+}
+
+export function checkAllowed(args) {
+  const [sub] = args;
+  const writes = sub === 'hash-object' && args.includes('-w');
+  const worktreeWrite = sub === 'worktree' && args[1] !== 'list';
+  const configWrite = sub === 'config' && !args.includes('--get');
+  if (!ALLOWED.has(sub) || writes || worktreeWrite || configWrite) throw new GitRefused(args);
+}
+
 export function spawnGit(args, { cwd, baseEnv } = {}) {
+  checkAllowed(args);
   return spawn('git', gitArgs(args), { cwd, env: gitEnv(baseEnv), stdio: ['pipe', 'pipe', 'pipe'] });
 }
 
 export function git(args, { cwd, baseEnv, input, encoding = 'utf8' } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawnGit(args, { cwd, baseEnv });
+    let child;
+    try {
+      child = spawnGit(args, { cwd, baseEnv });
+    } catch (e) {
+      reject(e);
+      return;
+    }
     const out = [];
     const err = [];
     child.stdout.on('data', (d) => out.push(d));

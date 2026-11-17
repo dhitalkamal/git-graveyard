@@ -16,7 +16,7 @@ develop once, after all tasks pass and the user says ok.
 - [x] 1.2 git.js turns failures into GitMissing, NotARepo and GitFailed
   - Covers: R8.11, R8.12
   - First failing test: test/git.test.js "throws GitMissing when git is not on PATH"
-- [ ] 1.3 git.js refuses any subcommand not in the design table
+- [x] 1.3 git.js refuses any subcommand not in the design table
   - Covers: R10.3
   - First failing test: test/git.test.js "refuses to run git gc"
 - [ ] 1.4 batch.js serves many objects through one cat-file process
