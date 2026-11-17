@@ -9,6 +9,8 @@ import { findDeletedBranches } from './branches.js';
 import { listUnreachable } from './fsck.js';
 import { stashGraves, stashBranch } from './stash.js';
 import { fillChanges } from './changes.js';
+import { openObjectClock } from './object-time.js';
+import { readGc, applyTimeLeft } from './time-left.js';
 import { findGhosts } from './ghosts.js';
 import { wardGraves } from './wards.js';
 
@@ -70,7 +72,7 @@ const restrict = (nodes, keep) => new Map([...nodes].filter(([sha]) => keep.has(
 
 export const timeOf = (g) => g.diedAt ?? g.seenAt?.at ?? 0;
 
-export async function scan(dir, { now = Date.now(), ghosts = true, remotes = false, baseEnv } = {}) {
+export async function scan(dir, { now = Date.now(), ghosts = true, remotes = false, baseEnv, warn = (w) => process.stderr.write(`${w}\n`) } = {}) {
   const repo = await openRepo(dir, { baseEnv });
   const [live, log] = await Promise.all([liveRefs(repo), readReflog(repo)]);
   const check = openBatch(repo.dir, { check: true, baseEnv });
@@ -95,6 +97,8 @@ export async function scan(dir, { now = Date.now(), ghosts = true, remotes = fal
     const wardCommits = await readCommits(cat, live.wards.map((w) => w.sha));
     graves.push(...wardGraves(live.wards, wardCommits, commitSummary));
     await fillChanges(repo, cat, graves);
+    const gc = await readGc(repo, warn);
+    applyTimeLeft(graves, { entries: log.entries, clockOf: openObjectClock(repo), now, ...gc });
     return graves.sort((a, b) => timeOf(b) - timeOf(a));
   } finally {
     await Promise.all([check.close(), cat.close()]);

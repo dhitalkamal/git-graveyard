@@ -21,3 +21,8 @@ export function findInIndex(buf, sha, hashBytes = 20) {
   }
   return -1;
 }
+
+// number of objects the index lists, from the last fanout entry
+export function indexCount(buf) {
+  return buf.readUInt32BE(8 + 255 * 4);
+}

@@ -183,7 +183,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R7.3
   - First failing test: test/pack-mtimes.test.js "property: a written .mtimes file
     reads back every mtime"
-- [ ] 11.5 object-time.js picks loose, cruft or pack clock; fixture packed modes
+- [x] 11.5 object-time.js picks loose, cruft or pack clock; fixture packed modes
   - Covers: R7.3, R7.11, R12.9
   - First failing test: test/object-time.test.js "in cruft mode the ghost's clock
     comes from .mtimes and is not rough"

@@ -167,7 +167,7 @@ function stagedThenDiscarded(d, now) {
   return { blob, stagedAt: Math.floor(t / 1000) * 1000 };
 }
 
-export function buildDisasters({ now = Date.now(), dir } = {}) {
+export function buildDisasters({ now = Date.now(), dir, packed = 'none' } = {}) {
   const root = dir ?? makeDir('graveyard-disasters-');
   const d = driver(root);
   init(d, now);
@@ -181,5 +181,7 @@ export function buildDisasters({ now = Date.now(), dir } = {}) {
   fx.keptStashes = keptStashes(d, now);
   fx.dangling = dangling(d, now);
   fx.ghost = stagedThenDiscarded(d, now);
+  if (packed === 'cruft') d.run(now, ['repack', '-q', '--cruft', '-d']);
+  if (packed === 'plain') d.run(now, ['repack', '-q', '-a', '-d', '-k']);
   return fx;
 }
