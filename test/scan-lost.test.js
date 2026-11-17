@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { scan } from '../src/scan.js';
 import { buildDisasters } from './fixtures/disasters.js';
-import { removeDir } from './fixtures/repo.js';
+import { removeDir, git } from './fixtures/repo.js';
 
 const NOW = Date.UTC(2026, 10, 16, 12);
 let fx;
@@ -29,4 +29,14 @@ test('one reset --hard HEAD~3 is one grave with 3 commits', () => {
   assert.equal(g.commits[0].author, 'Grave Digger');
   const inOtherGraves = graves.filter((x) => x !== g).flatMap((x) => x.commits.map((c) => c.sha));
   for (const sha of fx.reset3.commits) assert.ok(!inOtherGraves.includes(sha));
+});
+
+test('the dropped refactor is one grave with 12 files', () => {
+  const g = byTip(fx.refactor?.tip);
+  assert.ok(g, 'the refactor grave is found');
+  assert.equal(g.commits.length, 1);
+  assert.equal(g.killer, 'reset: moving to HEAD~1');
+  assert.equal(g.diedAt, fx.refactor.killedAt);
+  const files = git(fx.dir, 'diff-tree', '-r', '--name-only', '--no-commit-id', fx.refactor.tip).trim().split('\n');
+  assert.equal(files.length, 12);
 });

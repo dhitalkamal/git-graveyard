@@ -64,11 +64,25 @@ function resetThree(d, now) {
   return { tip: commits[0], commits, committedAt: t, killedAt };
 }
 
+function refactor(d, now) {
+  const t = now - 21 * DAY;
+  const files = {};
+  for (let i = 1; i <= 12; i++) {
+    const name = `src/shop/part${String(i).padStart(2, '0')}.js`;
+    files[name] = Array.from({ length: 12 }, (_, k) => `export const p${i}_${k} = ${i * k};`).join('\n') + '\n';
+  }
+  const tip = d.commit(t, 'split the shop into twelve modules', files);
+  const killedAt = now - 20 * DAY;
+  d.run(killedAt, ['reset', '-q', '--hard', 'HEAD~1']);
+  return { tip, commits: [tip], committedAt: t, killedAt };
+}
+
 export function buildDisasters({ now = Date.now(), dir } = {}) {
   const root = dir ?? makeDir('graveyard-disasters-');
   const d = driver(root);
   init(d, now);
   const fx = { dir: root, now };
   fx.reset3 = resetThree(d, now);
+  fx.refactor = refactor(d, now);
   return fx;
 }

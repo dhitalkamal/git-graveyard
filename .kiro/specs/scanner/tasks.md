@@ -79,7 +79,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R8.1
   - First failing test: test/cli.test.js "graveyard scan in the fixture prints the
     3-commit grave"
-- [ ] 4.5 add the 12-file refactor to the fixture
+- [x] 4.5 add the 12-file refactor to the fixture
   - Covers: R12.1
   - First failing test: test/scan-lost.test.js "the dropped refactor is one grave
     with 12 files"

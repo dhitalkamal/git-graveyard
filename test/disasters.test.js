@@ -21,8 +21,8 @@ test('commits as Grave Digger and the reset entry is later than the commit dates
       const date = Number(git(fx.dir, 'log', '-1', '--format=%ct', sha).trim()) * 1000;
       assert.ok(date < reset3.killedAt, 'commit date is before the reset');
     }
-    const entry = git(fx.dir, 'log', '-g', '-1', '--date=unix', '--format=%gD|%gs', 'refs/heads/main').trim();
-    assert.equal(entry, `refs/heads/main@{${(NOW - 27 * DAY) / 1000}}|reset: moving to HEAD~3`);
+    const entries = git(fx.dir, 'log', '-g', '--date=unix', '--format=%gD|%gs', 'refs/heads/main').trim().split('\n');
+    assert.ok(entries.includes(`refs/heads/main@{${(NOW - 27 * DAY) / 1000}}|reset: moving to HEAD~3`));
   } finally {
     removeDir(fx.dir);
   }
