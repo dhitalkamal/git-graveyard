@@ -179,7 +179,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R7.3, R7.11
   - First failing test: test/pack-index.test.js "property: every member is found at
     its sorted position"
-- [ ] 11.4 pack-mtimes.js reads the mtime at a position
+- [x] 11.4 pack-mtimes.js reads the mtime at a position
   - Covers: R7.3
   - First failing test: test/pack-mtimes.test.js "property: a written .mtimes file
     reads back every mtime"

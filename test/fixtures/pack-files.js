@@ -15,3 +15,15 @@ export function writeIdx(shas, hashBytes = 20) {
   const trailer = Buffer.alloc(hashBytes * 2);
   return { buf: Buffer.concat([head, fanout, names, crcs, offsets, trailer]), sorted };
 }
+
+// writes a pack-*.mtimes file: header, one big-endian mtime in seconds per object, checksums
+export function writeMtimes(seconds, hashId = 1) {
+  const hashBytes = hashId === 2 ? 32 : 20;
+  const head = Buffer.alloc(12);
+  head.write('MTME', 0, 'latin1');
+  head.writeUInt32BE(1, 4);
+  head.writeUInt32BE(hashId, 8);
+  const body = Buffer.alloc(seconds.length * 4);
+  seconds.forEach((s, i) => body.writeUInt32BE(s, i * 4));
+  return Buffer.concat([head, body, Buffer.alloc(hashBytes * 2)]);
+}
