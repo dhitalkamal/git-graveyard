@@ -33,7 +33,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R8.11
   - First failing test: test/repo.test.js "returns the common objects dir from a
     linked worktree"
-- [ ] 2.3 refs.js collects live refs, peeled tags, HEAD and worktree HEADs
+- [x] 2.3 refs.js collects live refs, peeled tags, HEAD and worktree HEADs
   - Covers: R1.11
   - First failing test: test/refs.test.js "includes the HEAD of a detached linked
     worktree"
