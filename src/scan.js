@@ -10,6 +10,7 @@ import { listUnreachable } from './fsck.js';
 import { stashGraves, stashBranch } from './stash.js';
 import { listFiles } from './tree-walk.js';
 import { findGhosts } from './ghosts.js';
+import { wardGraves } from './wards.js';
 
 async function readCommits(cat, shas) {
   const objs = await Promise.all(shas.map((s) => cat.get(s)));
@@ -98,6 +99,8 @@ export async function scan(dir, { now = Date.now(), ghosts = true, remotes = fal
     for (const [sha, c] of loose) if (stashBranch(c, (s) => loose.get(s)?.subject ?? '') !== null) exclude.add(sha);
     graves.push(...danglingGraves(loose, exclude, commitSummary));
     if (ghosts) graves.push(...await findGhosts(repo, cat, unreachable));
+    const wardCommits = await readCommits(cat, live.wards.map((w) => w.sha));
+    graves.push(...wardGraves(live.wards, wardCommits, commitSummary));
     return graves.sort((a, b) => timeOf(b) - timeOf(a));
   } finally {
     await Promise.all([check.close(), cat.close()]);

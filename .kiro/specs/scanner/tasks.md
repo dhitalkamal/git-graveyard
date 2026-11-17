@@ -149,7 +149,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 9. Ward snapshots
 
-- [ ] 9.1 wards.js reads refs/graveyard/ward/* and parses the ward message
+- [x] 9.1 wards.js reads refs/graveyard/ward/* and parses the ward message
   - Covers: R5.1, R5.2, R5.3, R5.4, R5.5, R5.6
   - First failing test: test/wards.test.js "a ward ref is a grave with id
     w:<segment> and time left never"
