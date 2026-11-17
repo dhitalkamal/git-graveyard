@@ -1,3 +1,5 @@
+import { git } from './git.js';
+
 export const REFLOG_FORMAT = '%H%x1f%gD%x1f%gs%x1e';
 
 export function formatReflog(entries) {
@@ -25,4 +27,30 @@ export function parseReflog(out) {
     entries.push({ sha, ref: sel.ref, time: sel.time, subject, order: entries.length });
   }
   return entries;
+}
+
+// git log -g --all merges reflogs by date; inside one ref the output order is
+// newest first, so grouping keeps that order
+export function groupByRef(entries) {
+  const byRef = new Map();
+  for (const e of entries) {
+    if (!byRef.has(e.ref)) byRef.set(e.ref, []);
+    byRef.get(e.ref).push(e);
+  }
+  for (const list of byRef.values()) {
+    list.forEach((e, i) => {
+      e.newer = list[i - 1] ?? null;
+      e.older = list[i + 1] ?? null;
+    });
+  }
+  return byRef;
+}
+
+export async function readReflog(repo) {
+  const out = await git(
+    ['log', '-g', '--all', '--date=unix', '--no-show-signature', `--format=${REFLOG_FORMAT}`],
+    { cwd: repo.dir, baseEnv: repo.baseEnv },
+  );
+  const entries = parseReflog(out);
+  return { entries, byRef: groupByRef(entries) };
 }

@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
-import { parseReflog, formatReflog } from '../src/reflog.js';
+import { parseReflog, formatReflog, readReflog } from '../src/reflog.js';
+import { openRepo } from '../src/repo.js';
+import { buildDisasters } from './fixtures/disasters.js';
+import { removeDir } from './fixtures/repo.js';
 
 const hex = fc.stringMatching(/^[0-9a-f]{40}$/);
 const ref = fc.oneof(
@@ -35,4 +38,23 @@ test('parses a real line with a selector time', () => {
     subject: 'reset: moving to HEAD~2',
     order: 0,
   }]);
+});
+
+test('the reset entry time comes from the reflog, not the commit date', async () => {
+  const now = Date.UTC(2026, 10, 16, 12);
+  const fx = buildDisasters({ now });
+  try {
+    const log = await readReflog(await openRepo(fx.dir));
+    const main = log.byRef.get('refs/heads/main');
+    assert.equal(main[0].subject, 'reset: moving to HEAD~3');
+    assert.equal(main[0].time, fx.reset3.killedAt);
+    assert.equal(main[1].sha, fx.reset3.tip, 'next older entry holds the lost tip');
+    assert.equal(main[0].older, main[1]);
+    for (const list of log.byRef.values()) {
+      for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].time >= list[i].time);
+    }
+    assert.ok(log.byRef.has('HEAD'));
+  } finally {
+    removeDir(fx.dir);
+  }
 });

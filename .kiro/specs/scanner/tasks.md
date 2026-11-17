@@ -44,7 +44,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R1.1
   - First failing test: test/reflog.test.js "property: format then parse returns
     the same entries"
-- [ ] 3.2 reflog.js reads all reflogs, grouped by ref, newest first, with entry times
+- [x] 3.2 reflog.js reads all reflogs, grouped by ref, newest first, with entry times
   - Covers: R1.1, R1.6
   - First failing test: test/reflog.test.js "the reset entry time comes from the
     reflog, not the commit date"
