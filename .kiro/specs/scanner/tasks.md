@@ -48,7 +48,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R1.1, R1.6
   - First failing test: test/reflog.test.js "the reset entry time comes from the
     reflog, not the commit date"
-- [ ] 3.3 fsck.js parses and runs fsck --unreachable
+- [x] 3.3 fsck.js parses and runs fsck --unreachable
   - Covers: R3.1, R4.1, R1.12
   - First failing test: test/fsck.test.js "property: parse round trip, unknown
     lines ignored"
