@@ -71,7 +71,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R1.2, R1.4, R1.6
   - First failing test: test/scan-lost.test.js "one reset --hard HEAD~3 is one
     grave with 3 commits"
-- [ ] 4.4 walking skeleton: bin -> cli.js -> scan.js -> format.js
+- [x] 4.4 walking skeleton: bin -> cli.js -> scan.js -> format.js
   - graveyard and graveyard scan print the graves found so far, one plain text
     entry each. No filters, no --json. --version moves into cli.js, so bin only
     calls cli.run and exits with its code. Every later grave kind shows up in this
