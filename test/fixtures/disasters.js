@@ -102,6 +102,21 @@ function forcePushedRemote(d, now) {
   return { lost, kept, killedAt };
 }
 
+function deletedBranch(d, now) {
+  const t = now - 3 * DAY;
+  d.run(t, ['switch', '-q', '-c', 'feature/payments']);
+  const commits = [
+    d.commit(t, 'add a card payment client', { 'src/card.js': 'export function charge() {\n  return true;\n}\n' }),
+    d.commit(t + 30 * MINUTE, 'charge cards through the new client', {
+      'src/cart.js': 'import { charge } from "./card.js";\nexport function total(items) {\n  charge();\n  return items.reduce((a, i) => a + i.price, 0);\n}\n',
+    }),
+  ].reverse();
+  const lastSeen = now - 2 * DAY;
+  d.run(lastSeen, ['switch', '-q', 'main']);
+  d.run(lastSeen + MINUTE, ['branch', '-q', '-D', 'feature/payments']);
+  return { tip: commits[0], commits, lastSeen };
+}
+
 export function buildDisasters({ now = Date.now(), dir } = {}) {
   const root = dir ?? makeDir('graveyard-disasters-');
   const d = driver(root);
@@ -111,5 +126,6 @@ export function buildDisasters({ now = Date.now(), dir } = {}) {
   fx.refactor = refactor(d, now);
   fx.worktree = worktree(d, now);
   fx.remote = forcePushedRemote(d, now);
+  fx.deleted = deletedBranch(d, now);
   return fx;
 }

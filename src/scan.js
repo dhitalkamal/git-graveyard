@@ -5,6 +5,7 @@ import { openBatch } from './batch.js';
 import { parseCommit } from './objects.js';
 import { existing, lostSet } from './reach.js';
 import { groupChains, describeLost, splitLocal } from './lost.js';
+import { findDeletedBranches } from './branches.js';
 
 async function readCommits(cat, shas) {
   const objs = await Promise.all(shas.map((s) => cat.get(s)));
@@ -25,14 +26,24 @@ export function visibleLost(lost, entries, remotes) {
   return new Map([...lost].filter(([sha]) => !remote.has(sha)));
 }
 
-function lostGraves(lost, byRef, commits) {
+function lostGraves(lost, byRef, commits, branches) {
   const subjectOf = (sha) => commits.get(sha)?.subject ?? '';
+  const deleted = findDeletedBranches(byRef.get('HEAD') ?? [], branches).filter((b) => lost.has(b.tip));
+  const deletedByTip = new Map(deleted.map((b) => [b.tip, b]));
   const tipsByKiller = [...lost.keys()]
     .map((sha) => ({ sha, d: describeLost(sha, byRef, subjectOf) }))
     .filter((t) => t.d.killer)
     .sort((a, b) => b.d.diedAt - a.d.diedAt)
     .map((t) => t.sha);
-  return groupChains(lost, tipsByKiller).map(({ tip, commits: shas }) => {
+  return groupChains(lost, [...deletedByTip.keys(), ...tipsByKiller]).map(({ tip, commits: shas }) => {
+    const summaries = shas.map((s) => commitSummary(s, commits.get(s)));
+    const b = deletedByTip.get(tip);
+    if (b) {
+      return {
+        kind: 'deleted-branch', key: tip, headline: subjectOf(tip), origin: b.name,
+        killer: b.killer, diedAt: b.lastSeen, diedAtLabel: 'last seen', commits: summaries,
+      };
+    }
     const d = describeLost(tip, byRef, subjectOf);
     return {
       kind: 'lost-commits',
@@ -41,7 +52,8 @@ function lostGraves(lost, byRef, commits) {
       origin: d.origin,
       killer: d.killer,
       diedAt: d.diedAt,
-      commits: shas.map((s) => commitSummary(s, commits.get(s))),
+      diedAtLabel: null,
+      commits: summaries,
     };
   });
 }
@@ -55,7 +67,7 @@ export async function scan(dir, { now = Date.now(), remotes = false, baseEnv } =
     const candidates = await existing(check, [...new Set(log.entries.map((e) => e.sha))]);
     const lost = await lostSet(repo, candidates, live.shas);
     const commits = await readCommits(cat, [...lost.keys()]);
-    const graves = lostGraves(visibleLost(lost, log.entries, remotes), log.byRef, commits);
+    const graves = lostGraves(visibleLost(lost, log.entries, remotes), log.byRef, commits, live.branches);
     return graves.sort((a, b) => (b.diedAt ?? 0) - (a.diedAt ?? 0));
   } finally {
     await Promise.all([check.close(), cat.close()]);

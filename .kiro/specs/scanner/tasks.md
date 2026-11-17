@@ -102,7 +102,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R2.1, R2.2, R2.5
   - First failing test: test/branches.test.js "property: an existing branch is
     never reported"
-- [ ] 5.2 add branch -D to the fixture; it becomes one grave that claims its commits
+- [x] 5.2 add branch -D to the fixture; it becomes one grave that claims its commits
   - Covers: R2.3, R2.4, R2.6, R2.7, R2.8, R2.9
   - First failing test: test/scan-branches.test.js "a deleted branch with 2 commits
     is one grave with killer 'branch feature/payments deleted'"
