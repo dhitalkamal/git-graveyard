@@ -91,7 +91,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R1.15, R1.17
   - First failing test: test/lost.test.js "property: a commit is local exactly when
     a local reflog commit reaches it inside the lost set"
-- [ ] 4.8 add the force-pushed remote to the fixture; show it only with remotes
+- [x] 4.8 add the force-pushed remote to the fixture; show it only with remotes
   - Covers: R1.15, R1.16, R12.1
   - First failing test: test/scan-lost.test.js "a force-pushed remote commit is not
     a grave by default"

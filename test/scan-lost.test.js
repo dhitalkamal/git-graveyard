@@ -48,3 +48,15 @@ test('a commit checked out only in a linked worktree is not a grave', () => {
   assert.ok(!graves.some((g) => g.commits.some((c) => c.sha === sha)));
   assert.equal(git(fx.dir, 'status', '--porcelain').trim(), '', 'the worktree folder is excluded');
 });
+
+test('a force-pushed remote commit is not a grave by default', async () => {
+  assert.ok(fx.remote, 'the fixture has a force-pushed remote');
+  assert.ok(!graves.some((g) => g.commits.some((c) => c.sha === fx.remote.lost)));
+  const withRemotes = await scan(fx.dir, { now: NOW, remotes: true });
+  const g = withRemotes.find((x) => x.key === fx.remote.lost);
+  assert.ok(g, 'with remotes on it is a grave');
+  assert.equal(g.kind, 'lost-commits');
+  assert.equal(g.origin, 'origin/feature');
+  assert.equal(g.killer, 'fetch: forced-update');
+  assert.equal(g.diedAt, fx.remote.killedAt);
+});

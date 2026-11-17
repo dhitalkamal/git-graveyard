@@ -87,6 +87,21 @@ function worktree(d, now) {
   return { path: w.dir, sha };
 }
 
+// a teammate force-pushed origin/feature; the old commit lives only in that
+// remote-tracking reflog
+function forcePushedRemote(d, now) {
+  const fetchedAt = now - 6 * DAY;
+  const killedAt = now - 4 * DAY;
+  const tree = d.run(fetchedAt, ['rev-parse', 'HEAD^{tree}']);
+  const head = d.run(fetchedAt, ['rev-parse', 'HEAD']);
+  const lost = d.run(fetchedAt, ['commit-tree', tree, '-p', head, '-m', 'teammate: first try at search']);
+  const ref = 'refs/remotes/origin/feature';
+  d.run(fetchedAt, ['update-ref', '-m', 'fetch: storing head', ref, lost]);
+  const kept = d.run(killedAt, ['commit-tree', tree, '-p', head, '-m', 'teammate: search, second try']);
+  d.run(killedAt, ['update-ref', '-m', 'fetch: forced-update', ref, kept]);
+  return { lost, kept, killedAt };
+}
+
 export function buildDisasters({ now = Date.now(), dir } = {}) {
   const root = dir ?? makeDir('graveyard-disasters-');
   const d = driver(root);
@@ -95,5 +110,6 @@ export function buildDisasters({ now = Date.now(), dir } = {}) {
   fx.reset3 = resetThree(d, now);
   fx.refactor = refactor(d, now);
   fx.worktree = worktree(d, now);
+  fx.remote = forcePushedRemote(d, now);
   return fx;
 }

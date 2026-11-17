@@ -4,7 +4,7 @@ import { readReflog } from './reflog.js';
 import { openBatch } from './batch.js';
 import { parseCommit } from './objects.js';
 import { existing, lostSet } from './reach.js';
-import { groupChains, describeLost } from './lost.js';
+import { groupChains, describeLost, splitLocal } from './lost.js';
 
 async function readCommits(cat, shas) {
   const objs = await Promise.all(shas.map((s) => cat.get(s)));
@@ -15,6 +15,14 @@ async function readCommits(cat, shas) {
 
 export function commitSummary(sha, c) {
   return { sha, subject: c.subject, author: c.author?.name ?? '', date: c.author?.time ?? 0 };
+}
+
+// drop remote-only commits unless asked for them
+export function visibleLost(lost, entries, remotes) {
+  const seeds = entries.filter((e) => !e.ref.startsWith('refs/remotes/')).map((e) => e.sha);
+  const { remote } = splitLocal(lost, seeds);
+  if (remotes || !remote.size) return lost;
+  return new Map([...lost].filter(([sha]) => !remote.has(sha)));
 }
 
 function lostGraves(lost, byRef, commits) {
@@ -38,7 +46,7 @@ function lostGraves(lost, byRef, commits) {
   });
 }
 
-export async function scan(dir, { now = Date.now(), baseEnv } = {}) {
+export async function scan(dir, { now = Date.now(), remotes = false, baseEnv } = {}) {
   const repo = await openRepo(dir, { baseEnv });
   const [live, log] = await Promise.all([liveRefs(repo), readReflog(repo)]);
   const check = openBatch(repo.dir, { check: true, baseEnv });
@@ -47,7 +55,7 @@ export async function scan(dir, { now = Date.now(), baseEnv } = {}) {
     const candidates = await existing(check, [...new Set(log.entries.map((e) => e.sha))]);
     const lost = await lostSet(repo, candidates, live.shas);
     const commits = await readCommits(cat, [...lost.keys()]);
-    const graves = lostGraves(lost, log.byRef, commits);
+    const graves = lostGraves(visibleLost(lost, log.entries, remotes), log.byRef, commits);
     return graves.sort((a, b) => (b.diedAt ?? 0) - (a.diedAt ?? 0));
   } finally {
     await Promise.all([check.close(), cat.close()]);
