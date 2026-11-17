@@ -109,7 +109,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 6. Dropped stashes
 
-- [ ] 6.1 stash.js recognizes the stash shape
+- [x] 6.1 stash.js recognizes the stash shape
   - Covers: R3.2
   - First failing test: test/stash.test.js "property: only the stash shape is
     recognized"
