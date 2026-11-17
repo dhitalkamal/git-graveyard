@@ -175,7 +175,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R7.1, R7.2, R7.8, R7.10
   - First failing test: test/gc-time.test.js "property: a later now never gives
     more time left"
-- [ ] 11.3 pack-index.js finds a sha and its position in a .idx v2 file
+- [x] 11.3 pack-index.js finds a sha and its position in a .idx v2 file
   - Covers: R7.3, R7.11
   - First failing test: test/pack-index.test.js "property: every member is found at
     its sorted position"
