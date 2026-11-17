@@ -139,7 +139,7 @@ develop once, after all tasks pass and the user says ok.
   - Covers: R4.1, R4.5, R4.7, R4.8
   - First failing test: test/scan-ghosts.test.js "the discarded edit is a ghost of
     its file with its score"
-- [ ] 8.3 ghosts.js applies the 200, 512 KB and binary limits
+- [x] 8.3 ghosts.js applies the 200, 512 KB and binary limits
   - Covers: R4.2, R4.3, R4.6
   - First failing test: test/ghosts.test.js "a blob with a NUL byte is skipped"
 - [ ] 8.4 --no-ghosts skips ghosts and reads no unreachable trees
