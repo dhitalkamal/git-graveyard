@@ -59,7 +59,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 4. Lost commits
 
-- [ ] 4.1 lost.js groups the lost set into chains, one grave per commit
+- [x] 4.1 lost.js groups the lost set into chains, one grave per commit
   - Covers: R1.3, R1.9
   - First failing test: test/lost.test.js "property: every lost commit lands in
     exactly one grave"
