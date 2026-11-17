@@ -124,7 +124,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 7. Dangling commits
 
-- [ ] 7.1 add a commit-tree commit to the fixture; it is a lost commits grave
+- [x] 7.1 add a commit-tree commit to the fixture; it is a lost commits grave
   - Covers: R1.12, R1.13, R1.14, R1.17
   - First failing test: test/scan-dangling.test.js "a commit in no reflog has killer
     'reflog already expired'"

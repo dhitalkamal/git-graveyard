@@ -84,3 +84,24 @@ export function splitLocal(nodes, localSeeds) {
   const remote = new Set([...nodes.keys()].filter((s) => !local.has(s)));
   return { local, remote };
 }
+
+// unreachable commits that no reflog names or reaches: their reflog already
+// expired, or a rebase or cherry-pick was cut short
+export function danglingGraves(unreachable, exclude, summary) {
+  const nodes = new Map();
+  for (const [sha, c] of unreachable) if (!exclude.has(sha)) nodes.set(sha, c.parents);
+  return groupChains(nodes).map(({ tip, commits }) => {
+    const c = unreachable.get(tip);
+    return {
+      kind: 'lost-commits',
+      key: tip,
+      headline: c.subject,
+      origin: null,
+      killer: 'reflog already expired',
+      diedAt: null,
+      diedAtLabel: null,
+      seenAt: { label: 'committed at', at: c.committer?.time ?? 0 },
+      commits: commits.map((s) => summary(s, unreachable.get(s))),
+    };
+  });
+}

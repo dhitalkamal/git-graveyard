@@ -4,10 +4,10 @@ import { readReflog } from './reflog.js';
 import { openBatch } from './batch.js';
 import { parseCommit } from './objects.js';
 import { existing, lostSet } from './reach.js';
-import { groupChains, describeLost, splitLocal } from './lost.js';
+import { groupChains, describeLost, splitLocal, danglingGraves } from './lost.js';
 import { findDeletedBranches } from './branches.js';
 import { listUnreachable } from './fsck.js';
-import { stashGraves } from './stash.js';
+import { stashGraves, stashBranch } from './stash.js';
 import { listFiles } from './tree-walk.js';
 
 async function readCommits(cat, shas) {
@@ -61,6 +61,8 @@ function lostGraves(lost, byRef, commits, branches) {
   });
 }
 
+const restrict = (nodes, keep) => new Map([...nodes].filter(([sha]) => keep.has(sha)));
+
 export const timeOf = (g) => g.diedAt ?? g.seenAt?.at ?? 0;
 
 async function addUntracked(cat, grave, repo) {
@@ -78,10 +80,11 @@ export async function scan(dir, { now = Date.now(), remotes = false, baseEnv } =
   const check = openBatch(repo.dir, { check: true, baseEnv });
   const cat = openBatch(repo.dir, { baseEnv });
   try {
+    const candidates = await existing(check, [...new Set(log.entries.map((e) => e.sha))]);
+    const reflogReach = await lostSet(repo, candidates, live.shas);
     // refs/stash entries are stashes git stash list still shows, not lost work
-    const fromReflogs = log.entries.filter((e) => e.ref !== 'refs/stash').map((e) => e.sha);
-    const candidates = await existing(check, [...new Set(fromReflogs)]);
-    const lost = await lostSet(repo, candidates, live.shas);
+    const seeds = log.entries.filter((e) => e.ref !== 'refs/stash').map((e) => e.sha);
+    const lost = restrict(reflogReach, splitLocal(reflogReach, seeds).local);
     const commits = await readCommits(cat, [...lost.keys()]);
     const graves = lostGraves(visibleLost(lost, log.entries, remotes), log.byRef, commits, live.branches);
     const unreachable = await listUnreachable(repo);
@@ -90,6 +93,9 @@ export async function scan(dir, { now = Date.now(), remotes = false, baseEnv } =
     const stashes = stashGraves(loose, inReflog, commitSummary);
     for (const g of stashes.graves) await addUntracked(cat, g, repo);
     graves.push(...stashes.graves);
+    const exclude = new Set([...reflogReach.keys(), ...stashes.parents, ...stashes.graves.map((g) => g.key)]);
+    for (const [sha, c] of loose) if (stashBranch(c, (s) => loose.get(s)?.subject ?? '') !== null) exclude.add(sha);
+    graves.push(...danglingGraves(loose, exclude, commitSummary));
     return graves.sort((a, b) => timeOf(b) - timeOf(a));
   } finally {
     await Promise.all([check.close(), cat.close()]);

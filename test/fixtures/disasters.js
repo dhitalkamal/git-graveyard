@@ -145,6 +145,17 @@ function keptStashes(d, now) {
   return d.run(t, ['stash', 'list', '--format=%H']).split('\n');
 }
 
+// a commit no ref or reflog names, like an interrupted cherry-pick
+function dangling(d, now) {
+  const t = now - 5 * DAY;
+  const blob = d.run(t, ['hash-object', '-w', '--stdin'], 'export const shipping = 4.99;\n');
+  const tree = d.run(t, ['mktree'], `100644 blob ${blob}\tshipping.js\n`);
+  const head = d.run(t, ['rev-parse', 'HEAD']);
+  const sha = d.run(t, ['commit-tree', tree, '-p', head, '-m', 'cherry-pick the shipping fix']);
+  for (const s of [sha, tree, blob]) setObjectTime(d, s, t);
+  return { sha, committedAt: Math.floor(t / 1000) * 1000 };
+}
+
 export function buildDisasters({ now = Date.now(), dir } = {}) {
   const root = dir ?? makeDir('graveyard-disasters-');
   const d = driver(root);
@@ -157,5 +168,6 @@ export function buildDisasters({ now = Date.now(), dir } = {}) {
   fx.deleted = deletedBranch(d, now);
   fx.stash = droppedStash(d, now);
   fx.keptStashes = keptStashes(d, now);
+  fx.dangling = dangling(d, now);
   return fx;
 }
