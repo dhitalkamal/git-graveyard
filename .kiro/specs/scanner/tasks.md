@@ -9,7 +9,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 1. Running git
 
-- [ ] 1.1 git.js runs git with an argument array, the fixed env and -c flags
+- [x] 1.1 git.js runs git with an argument array, the fixed env and -c flags
   - Covers: R10.2, R10.3
   - First failing test: test/git.test.js "runs git with GIT_OPTIONAL_LOCKS=0 and
     the fixed -c flags" (a fake git on PATH prints its argv and env as JSON)
