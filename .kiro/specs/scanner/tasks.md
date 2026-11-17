@@ -167,7 +167,7 @@ develop once, after all tasks pass and the user says ok.
 
 ## 11. Time left
 
-- [ ] 11.1 gc-time.js parses gc expiry values
+- [x] 11.1 gc-time.js parses gc expiry values
   - Covers: R7.4, R7.5, R7.6, R7.7
   - First failing test: test/gc-time.test.js "property: <n>.<unit>.ago equals n
     times the unit"
