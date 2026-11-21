@@ -348,7 +348,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - Then: ward matched by tip; a trailer on a branch outside
     refs/heads/graveyard/ is ignored; unmatched graves get raisedOn null;
     property: marking changes no other field.
-- [ ] 8.3 scan.js reads the raised refs with one call
+- [x] 8.3 scan.js reads the raised refs with one call
   - Covers: R11.1, R11.6
   - First failing test: test/scan-raised.test.js "scan marks a stash raised when
     a graveyard branch tip carries its trailer, using one extra for-each-ref"

@@ -1,3 +1,5 @@
+import { git } from './git.js';
+
 // the tips of refs/heads/graveyard/ with their Graveyard-Revived trailer values
 export const TIPS_FORMAT = '%(refname)%1f%(objectname)%1f%(trailers:key=Graveyard-Revived,valueonly,unfold)%1e';
 
@@ -21,4 +23,10 @@ export function markRaised(graves, tips) {
     const hit = own.find((t) => t.revived.includes(grave.key) || (grave.kind === 'ward-snapshot' && t.sha === grave.key));
     return { ...grave, raisedOn: hit ? hit.ref.slice('refs/heads/'.length) : null };
   });
+}
+
+// one for-each-ref call, limited to the graveyard namespace
+export async function readTips(repo) {
+  const out = await git(['for-each-ref', `--format=${TIPS_FORMAT}`, NAMESPACE], { cwd: repo.dir, baseEnv: repo.baseEnv });
+  return parseTips(out);
 }
