@@ -169,7 +169,9 @@ User story: as a developer choosing which grave to raise, I want each grave to s
 clearly what it holds, so that I can pick the right one.
 
 1. WHEN a grave is reported THE SYSTEM SHALL give it: id, kind, headline, origin
-   branch, killer, died-at, commits, files, totals, time left and state.
+   branch, killer, died-at, commits, files, totals, time left, state and raisedOn.
+   raisedOn is the name of the graveyard/ branch that revive made for the grave, or
+   null (revive spec, R11).
 2. WHEN THE SYSTEM builds an id THE SYSTEM SHALL use c:<sha7> for lost commits and
    deleted branches (the tip), s:<sha7> for stashes, g:<sha7> for ghosts and
    w:<last segment of the ward ref name> for wards.
@@ -253,6 +255,13 @@ grave, so that I can see what I can still get back.
     git and try again." and exit 1.
 13. WHEN --remotes is given THE SYSTEM SHALL include graves from remote-tracking
     reflogs (1.16).
+14. WHEN a grave is raised (raisedOn is not null) and --all is not given THE SYSTEM
+    SHALL leave it out of the list and out of --big, --dying and --sort results.
+15. WHEN --all is given THE SYSTEM SHALL list raised graves too, print "raised on
+    <branch>" in place of time left and state, and give state "raised" and the
+    field raisedOn in --json. A raised grave never passes --dying and sorts with
+    "never" under --sort dying. --all is a scan option; show and revive do not take
+    it and always resolve raised graves.
 
 ## Requirement 9: graveyard show
 

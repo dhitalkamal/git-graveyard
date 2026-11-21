@@ -94,3 +94,21 @@ test('the CLI maps those errors to exit 1 and prints a usage line for no id', ()
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /part12\.js/);
 });
+
+test('show <id> of a raised stash prints it', async () => {
+  const own = buildDisasters({ now: NOW });
+  try {
+    const key = own.stash.sha;
+    const tree = git(own.dir, 'rev-parse', 'HEAD^{tree}').trim();
+    const tip = git(own.dir, 'commit-tree', tree, '-p', 'HEAD', '-F', '-', { input: `revive\n\nGraveyard-Revived: ${key}\n` }).trim();
+    git(own.dir, 'update-ref', 'refs/heads/graveyard/dropped-stash-by-hand', tip);
+    const raised = (await scan(own.dir, { now: NOW })).find((g) => g.key === key);
+    assert.equal(raised.raisedOn, 'graveyard/dropped-stash-by-hand');
+    const out = await showGrave(own.dir, raised.id, { now: NOW });
+    assert.match(out, /^\[stash\] s:/);
+    assert.match(out, /raised on graveyard\/dropped-stash-by-hand/);
+    assert.match(out, /^\+- partial refunds$/m);
+  } finally {
+    removeDir(own.dir);
+  }
+});

@@ -14,6 +14,7 @@ import { openObjectClock } from './object-time.js';
 import { readGc, applyTimeLeft } from './time-left.js';
 import { findGhosts } from './ghosts.js';
 import { wardGraves } from './wards.js';
+import { markRaised, readTips } from './raised.js';
 
 async function readCommits(cat, shas) {
   const objs = await Promise.all(shas.map((s) => cat.get(s)));
@@ -100,7 +101,8 @@ export async function scan(dir, { now = Date.now(), ghosts = true, remotes = fal
     await fillChanges(repo, cat, graves);
     const gc = await readGc(repo, warn);
     applyTimeLeft(graves, { entries: log.entries, clockOf: openObjectClock(repo), now, ...gc });
-    const full = graves.map((g) => ({ diedAtLabel: null, seenAt: null, guess: null, ...g }));
+    const tips = await readTips(repo);
+    const full = markRaised(graves.map((g) => ({ diedAtLabel: null, seenAt: null, guess: null, ...g })), tips);
     full.sort((a, b) => timeOf(b) - timeOf(a));
     assignIds(full);
     return full;

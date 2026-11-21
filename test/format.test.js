@@ -113,3 +113,20 @@ test('property: dying holds exactly when the label says 3 days or fewer', () => 
     if (days) assert.equal(days <= 3, ms <= 3 * DAY);
   }));
 });
+
+test('a raised grave prints raised on <branch> in place of time left and state', () => {
+  const out = formatGrave(grave({ raisedOn: 'graveyard/dropped-stash-1a2b3c4' }));
+  assert.match(out, /^    raised on graveyard\/dropped-stash-1a2b3c4$/m);
+  assert.doesNotMatch(out, /time left|estimate|dying|safe/);
+  assert.match(formatGrave(grave({ raisedOn: null })), /time left:/);
+});
+
+test('json state is raised and raisedOn is the branch', async () => {
+  const { toJson } = await import('../src/format.js');
+  const [raised] = toJson([grave({ raisedOn: 'graveyard/x', state: 'dying', commits: [] })]);
+  assert.equal(raised.state, 'raised');
+  assert.equal(raised.raisedOn, 'graveyard/x');
+  const [plain] = toJson([grave({ raisedOn: null, commits: [] })]);
+  assert.equal(plain.state, 'dying');
+  assert.equal(plain.raisedOn, null);
+});

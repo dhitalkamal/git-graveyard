@@ -33,6 +33,7 @@ function timeLine(g) {
 }
 
 function leftLine(g) {
+  if (g.raisedOn) return `raised on ${g.raisedOn}`;
   const { ms, rough } = g.timeLeft;
   const note = ms !== null && rough ? 'estimate, rough guess' : 'estimate';
   return `time left: ${formatDuration(ms)} (${note}), ${g.state}`;
@@ -81,5 +82,6 @@ export function toJson(graves) {
     diedAt: g.diedAt === null ? null : iso(g.diedAt),
     seenAt: g.seenAt ? { ...g.seenAt, at: iso(g.seenAt.at) } : null,
     commits: g.commits.map((c) => ({ ...c, date: iso(c.date) })),
+    ...(g.raisedOn ? { state: 'raised' } : {}),
   }));
 }

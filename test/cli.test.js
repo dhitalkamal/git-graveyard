@@ -171,3 +171,70 @@ test('--dying and --big keep only graves that pass, --sort orders them', () => {
     removeDir(fx.dir);
   }
 });
+
+test('graveyard revive <id> in the fixture prints the branch and exits 0', () => {
+  const fx = buildDisasters({ now: NOW });
+  try {
+    const id = `c:${fx.reset3.tip.slice(0, 7)}`;
+    const r = graveyard(fx.dir, ['revive', id]);
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stdout, new RegExp(`graveyard/lost-commits-${fx.reset3.tip.slice(0, 7)}`));
+    assert.equal(execFileSync('git', ['rev-parse', `refs/heads/graveyard/lost-commits-${fx.reset3.tip.slice(0, 7)}`], { cwd: fx.dir, encoding: 'utf8' }).trim(), fx.reset3.tip);
+    assert.doesNotMatch(r.stdout, /[^\x20-\x7e\n]/);
+  } finally {
+    removeDir(fx.dir);
+  }
+});
+
+test('graveyard revive with no id exits 1 and prints the usage line', () => {
+  const r = graveyard(makeRepo(), ['revive']);
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /usage: graveyard revive <id> \[--json\]/);
+});
+
+test('revive exits 1 for a ReviveError and 2 for IndexGuard and GitRefused', async () => {
+  const { run } = await import('../src/cli.js');
+  const sink = () => ({ text: '', write(t) { this.text += t; } });
+  const code = async (error) => {
+    const err = sink();
+    const c = await run(['revive', 'c:abc1234'], { cwd: '/', out: sink(), err, revive: async () => { throw error; } });
+    return { c, err: err.text };
+  };
+  const { PathClash } = await import('../src/revive-errors.js');
+  const { IndexGuard, GitRefused } = await import('../src/gitw.js');
+  assert.equal((await code(new PathClash('g:abc1234', 'x'))).c, 1);
+  assert.equal((await code(new IndexGuard('/x', 'bad'))).c, 2);
+  assert.equal((await code(new GitRefused(['checkout']))).c, 2);
+  assert.match((await code(new PathClash('g:abc1234', 'x'))).err, /already exists in HEAD/);
+});
+
+test('a scan warning reaches stderr during revive', async () => {
+  const { run } = await import('../src/cli.js');
+  const sink = () => ({ text: '', write(t) { this.text += t; } });
+  const err = sink();
+  const code = await run(['revive', 'c:abc1234'], {
+    cwd: '/', out: sink(), err,
+    revive: async (dir, id, { warn }) => { warn('gc.pruneExpire is odd'); return { branch: 'graveyard/x', id, kind: 'lost-commits', target: 'a'.repeat(40) }; },
+  });
+  assert.equal(code, 0);
+  assert.match(err.text, /gc\.pruneExpire is odd/);
+});
+
+test('graveyard revive --json prints one object and nothing else on stdout; text mode prints the next commands', () => {
+  const fx = buildDisasters({ now: NOW });
+  try {
+    const tip = fx.reset3.tip;
+    const json = graveyard(fx.dir, ['revive', `c:${tip.slice(0, 7)}`, '--json']);
+    assert.equal(json.code, 0, json.stderr);
+    const obj = JSON.parse(json.stdout);
+    assert.deepEqual(Object.keys(obj), ['branch', 'id', 'kind', 'target', 'next']);
+    assert.equal(obj.target, tip);
+    assert.equal(obj.next.length, 4);
+    assert.match(obj.next[3], /^git cherry-pick [0-9a-f]{7}\.\.[0-9a-f]{7}$/);
+    const text = graveyard(fx.dir, ['revive', `c:${fx.refactor.tip.slice(0, 7)}`]);
+    assert.equal(text.code, 0, text.stderr);
+    assert.match(text.stdout, /\nnext:\n  git switch graveyard\/lost-commits-[0-9a-f]{7}\n  git diff HEAD\.\.\./);
+  } finally {
+    removeDir(fx.dir);
+  }
+});

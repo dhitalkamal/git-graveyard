@@ -40,5 +40,31 @@ test('a bad or missing sort value, an extra word and an unknown command are usag
   assert.throws(() => parseArgs(['--sort', 'oldest']), (e) => /unknown sort oldest\. Valid: newest, dying, biggest/.test(e.message));
   assert.throws(() => parseArgs(['--sort']), /--sort needs a value/);
   assert.throws(() => parseArgs(['scan', 'extra']), UsageError);
-  assert.throws(() => parseArgs(['revive']), (e) => /unknown command revive\. Valid: scan, show/.test(e.message));
+  assert.throws(() => parseArgs(['raise']), (e) => /unknown command raise\. Valid: scan, show, revive/.test(e.message));
+});
+
+test('revive with no id is a UsageError with the usage line', () => {
+  assert.throws(() => parseArgs(['revive']), (e) => e instanceof UsageError
+    && e.message === 'usage: graveyard revive <id> [--json]. Run graveyard scan to list ids.');
+});
+
+test('revive with two ids is a usage error, with one id and --json it parses', () => {
+  assert.throws(() => parseArgs(['revive', 'c:abc1234', 'c:def5678']), (e) => e instanceof UsageError && /usage: graveyard revive <id>/.test(e.message));
+  assert.deepEqual(parseArgs(['revive', 'c:abc1234']), { command: 'revive', id: 'c:abc1234', options: { json: false } });
+  assert.deepEqual(parseArgs(['revive', '--json', 'c:abc1234']), { command: 'revive', id: 'c:abc1234', options: { json: true } });
+});
+
+test('revive with an unknown option names it and lists --json', () => {
+  for (const flag of ['--all', '--force', '-x']) {
+    assert.throws(() => parseArgs(['revive', 'c:abc1234', flag]), (e) => e instanceof UsageError
+      && e.message === `unknown option ${flag}. Valid: --json`);
+  }
+});
+
+test('scan accepts --all, show and revive do not', () => {
+  assert.equal(parseArgs(['scan', '--all']).options.all, true);
+  assert.equal(parseArgs(['--all']).options.all, true);
+  assert.equal(parseArgs(['scan']).options.all, false);
+  assert.throws(() => parseArgs(['show', 'c:abc1234', '--all']), (e) => e instanceof UsageError && /unknown option --all/.test(e.message));
+  assert.throws(() => parseArgs(['revive', 'c:abc1234', '--all']), (e) => e instanceof UsageError && /unknown option --all/.test(e.message));
 });
