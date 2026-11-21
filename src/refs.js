@@ -10,7 +10,7 @@ export function parseForEachRef(out) {
 }
 
 export function parseWorktreeHeads(out) {
-  return out.split('\n').filter((l) => l.startsWith('HEAD ')).map((l) => l.slice(5).trim());
+  return out.split('\n').filter((l) => l.startsWith('HEAD ')).map((l) => l.slice(5).trim()).filter((sha) => !/^0+$/.test(sha));
 }
 
 async function headOf(repo) {

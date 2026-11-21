@@ -262,6 +262,10 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R8.1
   - First failing test: test/revive.test.js "a ghost on a detached HEAD sits on
     the detached commit and HEAD does not move"
+- [x] 6.18a scan skips the all-zero HEAD of an unborn worktree
+  - Covers: R8.2 (the scan fix that 6.19 asked for)
+  - First failing test: test/refs.test.js "an unborn worktree HEAD of all zeros
+    is not a live sha"
 - [ ] 6.19 revive on an unborn HEAD
   - Covers: R8.2
   - First failing test: test/revive.test.js "lost commits, deleted branch, stash

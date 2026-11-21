@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 import { openRepo } from '../src/repo.js';
-import { liveRefs } from '../src/refs.js';
+import { liveRefs, parseWorktreeHeads } from '../src/refs.js';
 import { makeRepo, removeDir, git } from './fixtures/repo.js';
 
 test('includes the HEAD of a detached linked worktree', async () => {
@@ -51,4 +51,9 @@ test('an unborn HEAD gives no shas', async () => {
   } finally {
     removeDir(repo);
   }
+});
+
+test('an unborn worktree HEAD of all zeros is not a live sha', () => {
+  const out = `worktree /a\nHEAD ${'0'.repeat(40)}\nbranch refs/heads/limbo\n\nworktree /b\nHEAD ${'1'.repeat(40)}\ndetached\n\nworktree /c\nHEAD ${'0'.repeat(64)}\n`;
+  assert.deepEqual(parseWorktreeHeads(out), ['1'.repeat(40)]);
 });
