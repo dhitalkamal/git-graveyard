@@ -412,7 +412,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - Rename the titles of the tests that prove these promises to start with the
     tag, then the test passes. R10.1 is checked by a second test: no test file
     under test/ named revive* touches process.cwd() as a repo.
-- [ ] 9.4 verify: npm test green in a plain shell, style and size checks
+- [x] 9.4 verify: npm test green in a plain shell, style and size checks
   - First failing test: none (verification task)
   - Run npm test in a plain shell outside the agent sandbox and report it. Run
     LC_ALL=C grep -n '[^ -~]' on changed files, and scripts/check-size.mjs.
