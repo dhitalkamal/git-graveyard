@@ -405,7 +405,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - Covers: R9.4
   - First failing test: test/read-only.test.js "scan and show after a revive
     leave refs, index, config and work tree byte for byte unchanged"
-- [ ] 9.3 promise tests carry their tags
+- [x] 9.3 promise tests carry their tags
   - Covers: R10.1, R10.2
   - First failing test: test/promises.test.js "test titles with [R4.3], [R5.1],
     [R5.6], [R6.5], [R7.3], [R9.3] and [R11.1] exist"

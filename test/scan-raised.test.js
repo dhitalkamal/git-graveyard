@@ -19,7 +19,7 @@ export function handBranch(dir, name, key) {
   return sha;
 }
 
-test('scan marks a stash raised when a graveyard branch tip carries its trailer, using one extra for-each-ref', async () => {
+test('[R11.1] scan marks a stash raised when a graveyard branch tip carries its trailer, using one extra for-each-ref', async () => {
   await withDisasters(async (fx) => {
     const shim = makeLoggingGit();
     try {
