@@ -63,3 +63,38 @@ test('after revive the ghost blob is reachable and is not listed', async () => {
     assert.equal(keysOf(await rescan(fx)).has(fx.ghost.blob), false);
   });
 });
+
+const cli = (fx, ...args) => spawnSync(process.execPath, [bin, ...args], { cwd: fx.dir, encoding: 'utf8' });
+
+test('a revived stash is hidden, listed with --all as raised on <branch>, revivable again, and listed as dying again after the branch is deleted', async () => {
+  await withDisasters(async (fx, graves) => {
+    const stash = graves.find((g) => g.key === fx.stash.sha);
+    const first = await revive(fx.dir, stash.id, { now: NOW, warn: () => {} });
+    assert.equal(first.branch, `graveyard/dropped-stash-${fx.stash.sha.slice(0, 7)}`);
+    assert.doesNotMatch(cli(fx, 'scan').stdout, new RegExp(stash.id));
+    const all = cli(fx, 'scan', '--all').stdout;
+    assert.match(all, new RegExp(`${stash.id}[^\\n]*\\n[^\\n]*\\n[^\\n]*\\n[^\\n]*\\n    raised on ${first.branch}\\n`));
+    const json = JSON.parse(cli(fx, 'scan', '--all', '--json').stdout).find((g) => g.id === stash.id);
+    assert.equal(json.state, 'raised');
+    assert.equal(json.raisedOn, first.branch);
+    assert.doesNotMatch(cli(fx, 'scan', '--dying').stdout, new RegExp(stash.id));
+    const second = await revive(fx.dir, stash.id, { now: NOW, warn: () => {} });
+    assert.equal(second.branch, `${first.branch}-2`);
+    assert.equal(git(fx.dir, 'rev-parse', `refs/heads/${first.branch}`).trim(), first.target);
+    git(fx.dir, 'branch', '-q', '-D', first.branch, second.branch);
+    const back = cli(fx, 'scan').stdout;
+    assert.match(back, new RegExp(stash.id));
+    assert.doesNotMatch(back, /raised on/);
+  });
+});
+
+test('a revived ward is hidden by its tip, and listed with --all as raised on <branch>', async () => {
+  await withDisasters(async (fx, graves) => {
+    const ward = graves.find((g) => g.key === fx.ward.sha);
+    const result = await revive(fx.dir, ward.id, { now: NOW, warn: () => {} });
+    assert.doesNotMatch(cli(fx, 'scan').stdout, new RegExp(ward.id));
+    assert.match(cli(fx, 'scan', '--all').stdout, new RegExp(`${ward.id}[\\s\\S]*?raised on ${result.branch}\\n`));
+    const again = await revive(fx.dir, ward.id, { now: NOW, warn: () => {} });
+    assert.equal(again.branch, `${result.branch}-2`);
+  });
+});

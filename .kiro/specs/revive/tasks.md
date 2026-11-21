@@ -378,7 +378,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - Covers: R11.8
   - First failing test: test/scan-raised.test.js "after revive the ghost blob is
     reachable and is not listed"
-- [ ] 8.9 the raised cycle for a stash
+- [x] 8.9 the raised cycle for a stash
   - Covers: R11.2, R11.11
   - First failing test: test/scan-raised.test.js "a revived stash is hidden,
     listed with --all as raised on <branch>, revivable again, and listed as
