@@ -396,7 +396,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
 
 ## 9. Closing checks
 
-- [ ] 9.1 branch names across repeated revives
+- [x] 9.1 branch names across repeated revives
   - Covers: R4.1, R4.6
   - First failing test: test/revive.test.js "a stash revived twice gets
     graveyard/dropped-stash-<sha7> then -2, the first branch unchanged"

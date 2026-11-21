@@ -160,3 +160,25 @@ test('the result carries the commit count, the base of the range and the unborn 
     assert.equal(stash.base, null);
   });
 });
+
+test('[R4.1] a stash revived twice gets graveyard/dropped-stash-<sha7> then -2, the first branch unchanged', async () => {
+  await withDisasters(async (fx, graves) => {
+    const stash = graves.find((g) => g.key === fx.stash.sha);
+    const first = await reviveChecked(fx, stash);
+    const second = await reviveChecked(fx, stash);
+    const base = `graveyard/dropped-stash-${fx.stash.sha.slice(0, 7)}`;
+    assert.equal(first.branch, base);
+    assert.equal(second.branch, `${base}-2`);
+    assert.equal(git(fx.dir, 'rev-parse', `refs/heads/${base}`).trim(), first.target);
+    assert.equal(git(fx.dir, 'rev-parse', `refs/heads/${base}-2`).trim(), second.target);
+    assert.match(git(fx.dir, 'log', '-1', '--format=%B', second.target), new RegExp(`Graveyard-Revived: ${fx.stash.sha}`));
+  });
+});
+
+test('[R4.6] a lost commits grave revived twice fails the second time because it is gone from scan', async () => {
+  await withDisasters(async (fx, graves) => {
+    const grave = graves.find((g) => g.key === fx.reset3.tip);
+    await reviveChecked(fx, grave);
+    await assert.rejects(() => revive(fx.dir, grave.id, { now: NOW, warn: () => {} }), { name: 'UsageError' });
+  });
+});
