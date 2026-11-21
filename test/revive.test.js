@@ -1,11 +1,12 @@
 import { test } from 'node:test';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { revive } from '../src/revive.js';
 import { Pruned, ReviveError } from '../src/revive-errors.js';
 import { scan } from '../src/scan.js';
 import { buildDisasters } from './fixtures/disasters.js';
+import { makeLoggingGit } from './fixtures/logging-git.js';
 import { snapshotState, compareState } from './fixtures/protected-state.js';
 import { bareRepo } from './fixtures/repo-states.js';
 import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
@@ -212,5 +213,28 @@ test('[R5.9] BranchBlocked after the stash commit was built leaves protected sta
     assert.deepEqual(compareState(before, snapshotState(fx.dir)), []);
     assert.equal(git(fx.dir, 'rev-list', '--objects', '--all').split('\n').length, objects);
     assert.ok(countObjects(fx.dir) > looseBefore, 'the recovery commit and trees stay as unreachable objects');
+  });
+});
+
+test('a git shim on PATH logs no checkout, switch, reset, restore or index write outside GIT_INDEX_FILE', async () => {
+  await withDisasters(async (fx, graves) => {
+    const shim = makeLoggingGit();
+    const tmp = makeDir('graveyard-tmproot-');
+    try {
+      for (const key of [fx.reset3.tip, fx.deleted.tip, fx.ward.sha, fx.stash.sha, fx.ghost.blob]) {
+        await revive(fx.dir, graves.find((g) => g.key === key).id, { now: NOW, warn: () => {}, baseEnv: shim.baseEnv, tmpdir: tmp });
+      }
+      const calls = shim.calls();
+      assert.ok(calls.length > 20, `the shim saw ${calls.length} calls`);
+      const forbidden = ['checkout', 'switch', 'reset', 'restore', 'clean', 'add', 'commit', 'merge', 'rebase', 'stash', 'apply', 'cherry-pick', 'push', 'fetch', 'gc', 'prune'];
+      assert.deepEqual(calls.filter((c) => forbidden.includes(c.sub)), []);
+      assert.deepEqual(calls.filter((c) => c.sub === 'config' && !c.argv.includes('--get')), []);
+      const indexCommands = calls.filter((c) => ['read-tree', 'update-index', 'write-tree'].includes(c.sub));
+      assert.ok(indexCommands.length >= 6);
+      for (const c of indexCommands) assert.ok(c.index.startsWith(`${realpathSync(tmp)}/graveyard-revive-`) || c.index.startsWith(`${tmp}/graveyard-revive-`), c.index);
+      const writers = new Set(['read-tree', 'update-index', 'write-tree', 'commit-tree', 'update-ref', 'rev-parse', 'for-each-ref', 'cat-file', 'ls-tree', 'log', 'rev-list', 'fsck', 'worktree', 'diff-tree', 'diff', 'var', 'config', 'hash-object']);
+      assert.deepEqual(calls.filter((c) => c.sub === 'hash-object' && c.argv.includes('-w')), []);
+      assert.deepEqual([...new Set(calls.map((c) => c.sub))].filter((s) => !writers.has(s)), []);
+    } finally { removeDir(shim.dir); removeDir(tmp); }
   });
 });

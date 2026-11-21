@@ -233,7 +233,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
     are unchanged for every kind"
   - Then the failure case: BranchBlocked after the stash commit was built leaves
     the same protected state, and the recovery objects still exist.
-- [ ] 6.13 revive runs no forbidden git command
+- [x] 6.13 revive runs no forbidden git command
   - Covers: R5.3
   - First failing test: test/revive.test.js "a git shim on PATH logs no
     checkout, switch, reset, restore or index write outside GIT_INDEX_FILE"
