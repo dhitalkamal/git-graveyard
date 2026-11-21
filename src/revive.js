@@ -5,6 +5,7 @@ import { git } from './git.js';
 import { openRepo } from './repo.js';
 import { openWriter } from './gitw.js';
 import { planRevive } from './revive-plan.js';
+import { stashCommit } from './recovery.js';
 import { createBranch } from './branch-write.js';
 import { scan as scanRepo } from './scan.js';
 import { resolveGrave } from './ids.js';
@@ -44,14 +45,17 @@ export async function revive(dir, id, { baseEnv, warn, now = Date.now(), scan = 
   await preflight(dir, baseEnv);
   const grave = await findGrave(dir, id, { scan, baseEnv, warn, now });
   const plan = planRevive(grave);
-  if (plan.type !== 'ref') throw new Error(`revive of ${grave.kind} is not built yet`);
+  if (plan.type === 'ghost') throw new Error('revive of a ghost file is not built yet');
   const repo = await openRepo(dir, { baseEnv });
   await checkObjects(repo, plan);
   const tempDir = await mkdtemp(join(tmpdir, 'graveyard-revive-'));
   try {
     const w = openWriter({ repo, tempDir, baseEnv });
-    const branch = await createBranch({ repo, w, base: plan.base, target: plan.target, id: plan.id });
-    return { branch, id: plan.id, kind: plan.kind, target: plan.target, grave, plan };
+    let target = plan.target;
+    let skipped = 0;
+    if (plan.type === 'stash') ({ commit: target, skipped } = await stashCommit({ repo, w, tempDir, plan }));
+    const branch = await createBranch({ repo, w, base: plan.base, target, id: plan.id });
+    return { branch, id: plan.id, kind: plan.kind, target, skipped, grave, plan };
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }

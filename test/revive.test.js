@@ -133,3 +133,18 @@ test('a pruned target gives Pruned, exit 1 and no branch', async () => {
     assert.ok(new Pruned('c:x', 'abcdef0') instanceof ReviveError);
   } finally { removeDir(dir); }
 });
+
+test('the stash branch tip is the recovery commit and holds the untracked file', async () => {
+  await withDisasters(async (fx, graves) => {
+    const grave = graves.find((g) => g.kind === 'dropped-stash' && g.key === fx.stash.sha);
+    const result = await reviveChecked(fx, grave);
+    assert.equal(result.branch, `graveyard/dropped-stash-${fx.stash.sha.slice(0, 7)}`);
+    const tip = git(fx.dir, 'rev-parse', `refs/heads/${result.branch}`).trim();
+    assert.equal(tip, result.target);
+    assert.notEqual(tip, fx.stash.sha);
+    const parent = git(fx.dir, 'rev-parse', `${fx.stash.sha}^1`).trim();
+    const changes = git(fx.dir, 'diff-tree', '-r', '--name-status', parent, tip).trim().split('\n').sort();
+    assert.deepEqual(changes, ['A\tnotes/refund-ideas.md', 'M\tsrc/cart.js']);
+    assert.match(git(fx.dir, 'log', '-1', '--format=%B', tip), new RegExp(`Graveyard-Revived: ${fx.stash.sha}`));
+  });
+});

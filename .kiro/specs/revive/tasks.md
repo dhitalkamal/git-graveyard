@@ -214,7 +214,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R1.5
   - First failing test: test/revive.test.js "a pruned target gives Pruned, exit
     1 and no branch"
-- [ ] 6.9 revive a dropped stash grave
+- [x] 6.9 revive a dropped stash grave
   - Covers: R2.7, R2.8
   - First failing test: test/revive.test.js "the stash branch tip is the
     recovery commit and holds the untracked file"
