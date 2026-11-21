@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { revive } from '../src/revive.js';
+import { Pruned, ReviveError } from '../src/revive-errors.js';
 import { scan } from '../src/scan.js';
 import { buildDisasters } from './fixtures/disasters.js';
 import { snapshotState, compareState } from './fixtures/protected-state.js';
@@ -118,4 +119,17 @@ test('a ward grave is revived at the ward commit', async () => {
     assert.equal(git(fx.dir, 'rev-parse', `refs/heads/${result.branch}`).trim(), fx.ward.sha);
     assert.equal(git(fx.dir, 'rev-parse', `refs/graveyard/ward/${fx.ward.name}`).trim(), fx.ward.sha);
   });
+});
+
+test('a pruned target gives Pruned, exit 1 and no branch', async () => {
+  const dir = makeRepo();
+  try {
+    const gone = 'deadbee'.padEnd(40, '1');
+    const grave = { ...fake('lost-commits', gone, 'gone'), commits: [{ sha: gone }] };
+    const before = git(dir, 'for-each-ref');
+    await assert.rejects(() => revive(dir, grave.id, { scan: async () => [grave] }), (e) => e.name === 'Pruned'
+      && e.message === `cannot revive ${grave.id}: object deadbee was pruned by git. Nothing was created.`);
+    assert.equal(git(dir, 'for-each-ref'), before);
+    assert.ok(new Pruned('c:x', 'abcdef0') instanceof ReviveError);
+  } finally { removeDir(dir); }
 });

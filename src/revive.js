@@ -9,11 +9,24 @@ import { createBranch } from './branch-write.js';
 import { scan as scanRepo } from './scan.js';
 import { resolveGrave } from './ids.js';
 import { UsageError } from './args.js';
-import { BareRepo } from './revive-errors.js';
+import { BareRepo, Pruned } from './revive-errors.js';
 
 async function preflight(dir, baseEnv) {
   const out = await git(['rev-parse', '--is-bare-repository'], { cwd: dir, baseEnv });
   if (out.trim() === 'true') throw new BareRepo(dir);
+}
+
+// the objects a plan names must still exist, or nothing is created
+async function checkObjects(repo, plan) {
+  const shas = [plan.target, plan.source, plan.blob].filter(Boolean);
+  for (const sha of shas) {
+    try {
+      await git(['cat-file', '-e', sha], { cwd: repo.top ?? repo.dir, baseEnv: repo.baseEnv });
+    } catch (e) {
+      if (e.name === 'GitFailed') throw new Pruned(plan.id, sha);
+      throw e;
+    }
+  }
 }
 
 async function findGrave(dir, id, { scan, baseEnv, warn, now }) {
@@ -33,6 +46,7 @@ export async function revive(dir, id, { baseEnv, warn, now = Date.now(), scan = 
   const plan = planRevive(grave);
   if (plan.type !== 'ref') throw new Error(`revive of ${grave.kind} is not built yet`);
   const repo = await openRepo(dir, { baseEnv });
+  await checkObjects(repo, plan);
   const tempDir = await mkdtemp(join(tmpdir, 'graveyard-revive-'));
   try {
     const w = openWriter({ repo, tempDir, baseEnv });

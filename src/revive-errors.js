@@ -31,3 +31,10 @@ export class BareRepo extends ReviveError {
     super(`bare repository: ${dir}. Run graveyard revive from a repo with a work tree.`);
   }
 }
+
+export class Pruned extends ReviveError {
+  constructor(id, sha) {
+    super(`cannot revive ${id}: object ${sha.slice(0, 7)} was pruned by git. Nothing was created.`);
+    this.sha = sha;
+  }
+}

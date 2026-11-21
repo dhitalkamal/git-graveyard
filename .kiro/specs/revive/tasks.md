@@ -210,7 +210,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R1.3
   - First failing test: test/revive.test.js "a ward grave is revived at the ward
     commit"
-- [ ] 6.8 revive fails when the object was pruned
+- [x] 6.8 revive fails when the object was pruned
   - Covers: R1.5
   - First failing test: test/revive.test.js "a pruned target gives Pruned, exit
     1 and no branch"
