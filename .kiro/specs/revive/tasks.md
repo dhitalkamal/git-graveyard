@@ -22,7 +22,7 @@ Rules for every task:
 
 gitw.js is the only file that starts a git command that writes.
 
-- [ ] 1.1 gitw.js runs only the five allowlisted commands
+- [x] 1.1 gitw.js runs only the five allowlisted commands
   - Covers: R9.2, R5.3
   - First failing test: test/gitw.test.js "refuses git checkout before it starts
     git" (a fake git on PATH proves nothing was spawned)
