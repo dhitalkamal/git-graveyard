@@ -15,6 +15,11 @@ cemetery are separate.
   has no single commit that holds what the user wants.
 - temporary index: a throwaway index file named by GIT_INDEX_FILE, in a temp
   directory, never inside the repo.
+- temp directory: the fresh directory under os.tmpdir() that revive creates for
+  one run.
+- trailer: the line "Graveyard-Revived: <full grave key>" at the end of a recovery
+  commit message.
+- raised: a grave that a revive already brought back on a branch.
 - protected state: HEAD (the symbolic ref and its sha), the index file bytes, the
   output of git status --porcelain, and every ref other than the new branch.
 
@@ -30,7 +35,8 @@ that git keeps it and I can look at it.
 3. WHEN the user revives a ward snapshot grave THE SYSTEM SHALL create a branch
    whose tip is the ward commit.
 4. WHEN a branch is created for 1.1, 1.2 or 1.3 THE SYSTEM SHALL NOT create any new
-   commit, because the target already exists.
+   commit, because the target already exists. For 1.1 and 1.2 the new branch makes
+   the commits reachable, so no trailer is needed. For 1.3 see 11.4.
 5. WHEN the target commit object is no longer in the repo THE SYSTEM SHALL create
    nothing, say the object was pruned, and exit 1.
 
@@ -53,8 +59,8 @@ stashed changes, so that I can cherry-pick or diff them.
    temporary index and git commit-tree, and SHALL NOT read, write or lock the
    repo's real index.
 6. WHEN the recovery commit is built THE SYSTEM SHALL use the subject
-   "graveyard: revive stash <sha7>, <headline>" and a body that names the stash
-   commit's full sha.
+   "graveyard: revive stash <sha7>, <headline>", a body that names the stash
+   commit's full sha, and the trailer Graveyard-Revived: <full stash commit sha>.
 7. WHEN the branch is created THE SYSTEM SHALL point it at the recovery commit.
 8. WHEN git diff compares the first parent of the recovery commit with the recovery
    commit THE SYSTEM SHALL show the tracked changes and the untracked files of the
@@ -80,8 +86,8 @@ version saved as a commit, so that I can read it without it replacing my file.
    add the new file, and SHALL fail with a clear message and exit 1 only when the
    exact path exists as a different object.
 7. WHEN the recovery commit is built THE SYSTEM SHALL use the subject
-   "graveyard: revive ghost file <sha7>, <headline>" and a body that names the
-   blob's full sha.
+   "graveyard: revive ghost file <sha7>, <headline>", a body that names the
+   blob's full sha, and the trailer Graveyard-Revived: <full blob sha>.
 8. WHEN the branch is created THE SYSTEM SHALL point it at the recovery commit.
 9. WHEN revive finishes THE SYSTEM SHALL NOT have written the recovered file into
    the work tree.
@@ -104,8 +110,10 @@ that revive cannot destroy anything.
 5. WHEN a name cannot be created because a ref is in the way, such as a branch
    called graveyard, THE SYSTEM SHALL create nothing, name the blocking ref, and
    exit 1.
-6. WHEN the same grave is revived twice THE SYSTEM SHALL create two branches, the
-   second with suffix -2, each pointing at its own commit for stashes and ghosts.
+6. WHEN a dropped stash or a ward is revived twice THE SYSTEM SHALL create two
+   branches, the second with suffix -2. A lost commits, deleted branch or ghost
+   grave is gone from scan after the first revive, so a second revive of it fails
+   under 7.2.
 
 ## Requirement 5: what revive never touches
 
@@ -124,11 +132,16 @@ that I cannot make things worse.
 4. WHEN revive writes objects THE SYSTEM SHALL write only the commit, tree and
    blob objects of the recovery commit.
 5. WHEN revive writes refs THE SYSTEM SHALL write only the new refs/heads branch.
-6. WHEN revive runs git THE SYSTEM SHALL NOT run hooks, SHALL NOT sign the commit,
-   SHALL NOT change git config and SHALL NOT talk to the network.
-7. WHEN the user's config sets commit.gpgsign THE SYSTEM SHALL still build the
+6. WHEN revive runs a git command that writes THE SYSTEM SHALL pass
+   -c core.hooksPath=/dev/null, the null device, on every such command, because
+   update-ref runs the reference-transaction hook. A test SHALL install a
+   reference-transaction hook that writes a marker file, run revive for every
+   grave kind, and prove the marker file does not exist.
+7. WHEN revive runs git THE SYSTEM SHALL NOT sign the commit, SHALL NOT change git
+   config and SHALL NOT talk to the network.
+8. WHEN the user's config sets commit.gpgsign THE SYSTEM SHALL still build the
    recovery commit unsigned, and SHALL say so in the output.
-8. WHEN revive fails after it wrote objects THE SYSTEM SHALL leave those objects,
+9. WHEN revive fails after it wrote objects THE SYSTEM SHALL leave those objects,
    because they are unreachable and git gc removes them.
 
 ## Requirement 6: output
@@ -145,8 +158,7 @@ next.
    commit THE SYSTEM SHALL print git cherry-pick <oldest>^..<newest> as well.
 4. WHEN the grave is a ghost THE SYSTEM SHALL print the path of the recovered file,
    so that the user can find it.
-5. WHEN a time left estimate is printed THE SYSTEM SHALL NOT print one, because the
-   grave is safe once the branch exists.
+5. WHEN revive succeeds THE SYSTEM SHALL NOT print a time left.
 6. WHEN revive succeeds THE SYSTEM SHALL exit 0.
 7. WHEN the user runs graveyard revive with --json THE SYSTEM SHALL print only one
    JSON object with branch, id, kind, target and next, and nothing else on stdout.
@@ -156,8 +168,10 @@ next.
 User story: as a developer, I want a mistyped id to fail clearly, so that I raise
 the right grave.
 
-1. WHEN the user runs graveyard revive <id> THE SYSTEM SHALL scan the repo, resolve
-   the id as in the scanner spec (R6.4) and revive that grave.
+1. WHEN the user runs graveyard revive <id> THE SYSTEM SHALL scan the repo with
+   remotes on, ghosts on and raised graves included (the --all of 11.2), resolve
+   the id as in the scanner spec (R6.4) and revive that grave, so that any id that
+   graveyard scan --remotes --all printed can be revived.
 2. WHEN the id matches no grave THE SYSTEM SHALL print "no grave matches <id>. Run
    graveyard scan to list graves." and exit 1.
 3. WHEN the id matches more than one grave THE SYSTEM SHALL print the matching ids,
@@ -212,7 +226,14 @@ that the scanner promise still holds.
    commit-tree, write-tree, read-tree and update-index with a temporary index,
    hash-object -w, mktree, and update-ref with an all-zero old value. Any other
    command SHALL throw before it starts.
-3. WHEN the test for 9.1 runs THE SYSTEM SHALL prove that scan and show leave the
+3. WHEN the write runner is asked to run read-tree, update-index or write-tree
+   THE SYSTEM SHALL refuse, before it starts git, unless GIT_INDEX_FILE is set to
+   a path inside the temp directory that this revive run created. The runner
+   SHALL compare real paths, so that "..", a relative path and a symlink out of
+   the temp directory are refused too. Tests SHALL cover: unset, a path in the
+   repo, a path in os.tmpdir() outside the temp directory, a ".." path and a
+   symlink.
+4. WHEN the test for 9.1 runs THE SYSTEM SHALL prove that scan and show leave the
    repo unchanged after revive exists.
 
 ## Requirement 10: tests and fixtures
@@ -222,16 +243,58 @@ the shared fixture.
 
 1. WHEN tests run revive THE SYSTEM SHALL use the disaster fixture of the scanner
    spec (R12 there) and throwaway repos under os.tmpdir(), never the cwd repo.
-2. WHEN a promise in 4.3, 5.1, 6.2 or 7.3 is tested THE SYSTEM SHALL have a test
+2. WHEN a promise in 4.3, 5.1, 5.6, 6.2, 7.3, 9.3 or 11.1 is tested THE SYSTEM SHALL have a test
    that names the promise in its title.
 3. WHEN the fixture has no bare repo, unborn repo or detached repo THE SYSTEM SHALL
    add small builders for them to test/fixtures, not copies in test files.
 
+## Requirement 11: raised graves (changes the scanner spec)
+
+This requirement changes the scanner, not only revive. It adds a field and an
+option to scanner/requirements.md (R6, R8) and a step to scanner/design.md. The
+scanner stays read-only. When this spec is built, update the scanner spec in the
+same branch.
+
+User story: as a developer who revived a grave, I want scan to stop listing it as
+about to die, so that the list shows only work that is still at risk.
+
+1. WHEN the scanner runs THE SYSTEM SHALL read the tip of every branch under
+   refs/heads/graveyard/ with git for-each-ref and its trailers, and collect every
+   Graveyard-Revived value. This is a read command from the scanner's allowlist.
+2. WHEN a grave's key equals a collected trailer value THE SYSTEM SHALL mark the
+   grave as raised, with raisedOn set to the branch name. WHEN several branches
+   name the same key THE SYSTEM SHALL use the first in refname order.
+3. WHEN scan or show runs without --all THE SYSTEM SHALL hide raised graves from
+   scan, and show SHALL still accept the id of a raised grave.
+4. WHEN a ward grave's key equals the tip of a branch under refs/heads/graveyard/
+   THE SYSTEM SHALL mark it raised too, because a branch at a ward commit has no
+   trailer (1.4).
+5. WHEN --all is given THE SYSTEM SHALL list raised graves too, show "raised on
+   <branch>" in place of time left and state, and give state "raised" in --json,
+   with the field raisedOn.
+6. WHEN a grave is not raised THE SYSTEM SHALL set raisedOn to null, so that every
+   record keeps every field.
+7. WHEN a lost commits or deleted branch grave is revived THE SYSTEM SHALL need no
+   trailer, because the new branch makes the commits reachable and scan no longer
+   reports them.
+8. WHEN a ghost grave is revived THE SYSTEM SHALL need no scanner change, because
+   the blob is reachable through the recovery tree and is no longer unreachable.
+   The trailer is still written (3.7) so that the history says where the file
+   came from.
+9. WHEN only the trailer text on a branch outside refs/heads/graveyard/ names a
+   key THE SYSTEM SHALL ignore it, so that a pasted trailer cannot hide a grave.
+10. WHEN the user commits on top of a revived branch THE SYSTEM SHALL read only the
+    tip, so the grave is listed again. This limit is known and accepted.
+11. WHEN tests cover raised graves THE SYSTEM SHALL prove: a revived stash is hidden
+    by default, listed with --all as "raised on <branch>", still resolvable by
+    revive, and listed again after the branch is deleted.
+
 ## Out of scope
 
 - Switching to the new branch, merging or cherry-picking. The user types those.
-- Removing the grave. A ward ref stays, and a stash or ghost stays listed until git
-  prunes its object, because the recovery commit does not reach it.
+- Removing the grave. A ward ref stays. A revived stash or ward is hidden by scan
+  through 11, but its object stays until git prunes it. A revived ghost's blob is
+  reachable through the recovery tree, so it disappears from scan by itself.
 - Reviving from the browser cemetery.
 - Choosing the branch name. A --name option may come later.
 - Reviving several graves in one run.
