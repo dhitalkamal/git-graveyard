@@ -374,7 +374,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - Covers: R11.7
   - First failing test: test/scan-raised.test.js "after revive the 3-commit
     grave and the deleted branch grave are not listed even with --all"
-- [ ] 8.8 a revived ghost vanishes from scan
+- [x] 8.8 a revived ghost vanishes from scan
   - Covers: R11.8
   - First failing test: test/scan-raised.test.js "after revive the ghost blob is
     reachable and is not listed"

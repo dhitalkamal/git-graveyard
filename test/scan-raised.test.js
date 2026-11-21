@@ -52,3 +52,14 @@ test('after revive the 3-commit grave and the deleted branch grave are not liste
     assert.doesNotMatch(stdout, new RegExp(`c:${fx.reset3.tip.slice(0, 7)}|c:${fx.deleted.tip.slice(0, 7)}`));
   });
 });
+
+test('after revive the ghost blob is reachable and is not listed', async () => {
+  await withDisasters(async (fx, graves) => {
+    const ghost = graves.find((g) => g.key === fx.ghost.blob);
+    assert.ok(ghost);
+    const result = await revive(fx.dir, ghost.id, { now: NOW, warn: () => {} });
+    assert.equal(git(fx.dir, 'rev-parse', `${result.target}:${result.path}`).trim(), fx.ghost.blob);
+    assert.equal(git(fx.dir, 'fsck', '--unreachable', '--no-reflogs').includes(fx.ghost.blob), false);
+    assert.equal(keysOf(await rescan(fx)).has(fx.ghost.blob), false);
+  });
+});
