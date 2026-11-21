@@ -219,3 +219,22 @@ test('a scan warning reaches stderr during revive', async () => {
   assert.equal(code, 0);
   assert.match(err.text, /gc\.pruneExpire is odd/);
 });
+
+test('graveyard revive --json prints one object and nothing else on stdout; text mode prints the next commands', () => {
+  const fx = buildDisasters({ now: NOW });
+  try {
+    const tip = fx.reset3.tip;
+    const json = graveyard(fx.dir, ['revive', `c:${tip.slice(0, 7)}`, '--json']);
+    assert.equal(json.code, 0, json.stderr);
+    const obj = JSON.parse(json.stdout);
+    assert.deepEqual(Object.keys(obj), ['branch', 'id', 'kind', 'target', 'next']);
+    assert.equal(obj.target, tip);
+    assert.equal(obj.next.length, 4);
+    assert.match(obj.next[3], /^git cherry-pick [0-9a-f]{7}\.\.[0-9a-f]{7}$/);
+    const text = graveyard(fx.dir, ['revive', `c:${fx.refactor.tip.slice(0, 7)}`]);
+    assert.equal(text.code, 0, text.stderr);
+    assert.match(text.stdout, /\nnext:\n  git switch graveyard\/lost-commits-[0-9a-f]{7}\n  git diff HEAD\.\.\./);
+  } finally {
+    removeDir(fx.dir);
+  }
+});
