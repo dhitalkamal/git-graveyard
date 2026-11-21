@@ -198,7 +198,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R1.1, R1.4, R7.1
   - First failing test: test/revive.test.js "the 3-commit reset grave is revived
     on graveyard/lost-commits-<sha7> at the newest commit with no new commit"
-- [ ] 6.5 revive resolves ids from a scan with remotes on
+- [x] 6.5 revive resolves ids from a scan with remotes on
   - Covers: R7.1
   - First failing test: test/revive.test.js "the id of the force-pushed remote
     grave from scan --remotes can be revived"

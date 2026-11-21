@@ -88,3 +88,14 @@ test('the 3-commit reset grave is revived on graveyard/lost-commits-<sha7> at th
     assert.equal(countObjects(fx.dir), objectsBefore);
   });
 });
+
+test('the id of the force-pushed remote grave from scan --remotes can be revived', async () => {
+  await withDisasters(async (fx, graves) => {
+    const grave = graves.find((g) => g.key === fx.remote.lost);
+    assert.ok(grave, 'the remote grave is listed with remotes on');
+    const plain = await scan(fx.dir, { now: NOW, warn: () => {} });
+    assert.equal(plain.some((g) => g.key === fx.remote.lost), false);
+    const result = await reviveChecked(fx, grave);
+    assert.equal(git(fx.dir, 'rev-parse', `refs/heads/${result.branch}`).trim(), fx.remote.lost);
+  });
+});
