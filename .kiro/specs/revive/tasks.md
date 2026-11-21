@@ -194,7 +194,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - First failing test: test/revive.test.js "an ambiguous id lists every
     candidate with kind and headline and creates nothing"
   - Then the unknown id message.
-- [ ] 6.4 revive a lost commits grave
+- [x] 6.4 revive a lost commits grave
   - Covers: R1.1, R1.4, R7.1
   - First failing test: test/revive.test.js "the 3-commit reset grave is revived
     on graveyard/lost-commits-<sha7> at the newest commit with no new commit"

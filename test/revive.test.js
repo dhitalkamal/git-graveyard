@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { revive } from '../src/revive.js';
+import { scan } from '../src/scan.js';
+import { buildDisasters } from './fixtures/disasters.js';
+import { snapshotState, compareState } from './fixtures/protected-state.js';
 import { bareRepo } from './fixtures/repo-states.js';
 import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
 
@@ -48,4 +51,40 @@ test('an unknown id says no grave matches and how to list graves', async () => {
     await assert.rejects(() => revive(dir, 'c:deadbee', { scan: async () => [] }), (e) => e.name === 'UsageError'
       && e.message === 'no grave matches c:deadbee. Run graveyard scan to list graves.');
   } finally { removeDir(dir); }
+});
+
+function countObjects(dir) {
+  const v = Object.fromEntries(git(dir, 'count-objects', '-v').trim().split('\n').map((l) => l.split(': ')));
+  return Number(v.count) + Number(v['in-pack']);
+}
+
+const NOW = Date.UTC(2026, 10, 16, 12);
+
+async function withDisasters(fn) {
+  const fx = buildDisasters({ now: NOW });
+  try {
+    const graves = await scan(fx.dir, { now: NOW, remotes: true, warn: () => {} });
+    await fn(fx, graves);
+  } finally { removeDir(fx.dir); }
+}
+
+async function reviveChecked(fx, grave, opts = {}) {
+  const before = snapshotState(fx.dir);
+  const result = await revive(fx.dir, grave.id, { now: NOW, warn: () => {}, ...opts });
+  const problems = compareState(before, snapshotState(fx.dir), { newRefs: [`refs/heads/${result.branch}`] });
+  assert.deepEqual(problems, []);
+  return result;
+}
+
+test('the 3-commit reset grave is revived on graveyard/lost-commits-<sha7> at the newest commit with no new commit', async () => {
+  await withDisasters(async (fx, graves) => {
+    const grave = graves.find((g) => g.kind === 'lost-commits' && g.key === fx.reset3.tip);
+    const objectsBefore = countObjects(fx.dir);
+    const result = await reviveChecked(fx, grave);
+    assert.equal(result.branch, `graveyard/lost-commits-${fx.reset3.tip.slice(0, 7)}`);
+    assert.equal(git(fx.dir, 'rev-parse', `refs/heads/${result.branch}`).trim(), fx.reset3.tip);
+    assert.equal(result.target, fx.reset3.tip);
+    assert.equal(result.id, grave.id);
+    assert.equal(countObjects(fx.dir), objectsBefore);
+  });
 });
