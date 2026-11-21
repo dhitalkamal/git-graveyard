@@ -370,7 +370,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - Covers: R11.3
   - First failing test: test/show.test.js "show <id> of a raised stash prints
     it"
-- [ ] 8.7 lost commits and deleted branches vanish from scan after revive
+- [x] 8.7 lost commits and deleted branches vanish from scan after revive
   - Covers: R11.7
   - First failing test: test/scan-raised.test.js "after revive the 3-commit
     grave and the deleted branch grave are not listed even with --all"
