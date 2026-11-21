@@ -99,7 +99,7 @@ No git in these tasks.
   - Covers: R1.1, R1.2, R1.3, R1.4
   - First failing test: test/revive-plan.test.js "a lost commits plan targets
     the newest commit and builds no commit"
-- [ ] 3.5 revive-plan.js plans stash and ghost, with message and trailer
+- [x] 3.5 revive-plan.js plans stash and ghost, with message and trailer
   - Covers: R2.1, R2.6, R3.7
   - First failing test: test/revive-plan.test.js "a stash message ends with
     Graveyard-Revived: <full stash sha> as its own paragraph"
