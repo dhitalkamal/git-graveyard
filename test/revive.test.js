@@ -99,3 +99,13 @@ test('the id of the force-pushed remote grave from scan --remotes can be revived
     assert.equal(git(fx.dir, 'rev-parse', `refs/heads/${result.branch}`).trim(), fx.remote.lost);
   });
 });
+
+test('the deleted feature branch is revived at its old tip', async () => {
+  await withDisasters(async (fx, graves) => {
+    const grave = graves.find((g) => g.kind === 'deleted-branch' && g.key === fx.deleted.tip);
+    const result = await reviveChecked(fx, grave);
+    assert.equal(result.branch, `graveyard/deleted-branch-${fx.deleted.tip.slice(0, 7)}`);
+    assert.equal(git(fx.dir, 'rev-parse', `refs/heads/${result.branch}`).trim(), fx.deleted.tip);
+    assert.equal(git(fx.dir, 'rev-list', '--count', `${fx.deleted.tip}^{commit}`, '^main').trim(), '2');
+  });
+});

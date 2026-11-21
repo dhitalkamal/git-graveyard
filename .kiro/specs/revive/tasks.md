@@ -202,7 +202,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R7.1
   - First failing test: test/revive.test.js "the id of the force-pushed remote
     grave from scan --remotes can be revived"
-- [ ] 6.6 revive a deleted branch grave
+- [x] 6.6 revive a deleted branch grave
   - Covers: R1.2
   - First failing test: test/revive.test.js "the deleted feature branch is
     revived at its old tip"
