@@ -383,7 +383,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - First failing test: test/scan-raised.test.js "a revived stash is hidden,
     listed with --all as raised on <branch>, revivable again, and listed as
     dying again after the branch is deleted"
-- [ ] 8.10 a commit on top of a revived branch brings the grave back
+- [x] 8.10 a commit on top of a revived branch brings the grave back
   - Covers: R11.10
   - First failing test: test/scan-raised.test.js "after a commit on the revived
     branch the stash grave is listed again (known limit)"

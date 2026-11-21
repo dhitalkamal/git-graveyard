@@ -98,3 +98,18 @@ test('a revived ward is hidden by its tip, and listed with --all as raised on <b
     assert.equal(again.branch, `${result.branch}-2`);
   });
 });
+
+test('after a commit on the revived branch the stash grave is listed again (known limit)', async () => {
+  await withDisasters(async (fx, graves) => {
+    const stash = graves.find((g) => g.key === fx.stash.sha);
+    const result = await revive(fx.dir, stash.id, { now: NOW, warn: () => {} });
+    const ref = `refs/heads/${result.branch}`;
+    assert.equal(keysOf(await rescan(fx)).has(fx.stash.sha), true, 'raised graves stay in the scan result');
+    assert.equal((await rescan(fx)).find((g) => g.key === fx.stash.sha).raisedOn, result.branch);
+    const next = git(fx.dir, 'commit-tree', `${ref}^{tree}`, '-p', ref, '-m', 'work on top').trim();
+    git(fx.dir, 'update-ref', ref, next);
+    const again = (await rescan(fx)).find((g) => g.key === fx.stash.sha);
+    assert.equal(again.raisedOn, null);
+    assert.match(cli(fx, 'scan').stdout, new RegExp(stash.id));
+  });
+});
