@@ -38,7 +38,7 @@ gitw.js is the only file that starts a git command that writes.
   - First failing test: test/gitw.test.js "every call starts with -c
     core.hooksPath=/dev/null and -c commit.gpgsign=false" (fake git prints its
     argv)
-- [ ] 1.4 gitw.js accepts update-ref in one form only
+- [x] 1.4 gitw.js accepts update-ref in one form only
   - Covers: R4.3, R5.5, R9.2
   - First failing test: test/gitw.test.js "refuses update-ref with a non-zero
     old value"

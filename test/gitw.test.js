@@ -5,7 +5,8 @@ import { devNull } from 'node:os';
 import assert from 'node:assert/strict';
 import { openWriter } from '../src/gitw.js';
 import { makeFakeGit } from './fixtures/fake-git.js';
-import { makeDir, removeDir } from './fixtures/repo.js';
+import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
+import { openRepo } from '../src/repo.js';
 
 function setup() {
   const fake = makeFakeGit();
@@ -87,4 +88,59 @@ test('[R5.6] every call starts with hooks and signing turned off', async () => {
     assert.equal(fake.calls().length, 2);
     for (const call of fake.calls()) assert.ok(call.startsWith(head), call);
   } finally { done(); }
+});
+
+const Z40 = '0'.repeat(40);
+const SHA = 'a'.repeat(40);
+const goodRef = ['update-ref', '-m', 'graveyard: revive c:1a2b3c4', 'refs/heads/graveyard/lost-commits-1a2b3c4', SHA, Z40];
+
+test('[R4.3] refuses update-ref with a non-zero old value', async () => {
+  const { fake, w, done } = setup();
+  try {
+    const bad = [...goodRef.slice(0, 5), 'b'.repeat(40)];
+    await assert.rejects(() => w.run(bad), { name: 'GitRefused' });
+    await assert.rejects(() => w.run([...goodRef.slice(0, 5), '0'.repeat(64)]), { name: 'GitRefused' });
+    assert.deepEqual(fake.calls(), []);
+  } finally { done(); }
+});
+
+test('refuses update-ref outside refs/heads/graveyard/, without -m or with another message', async () => {
+  const { fake, w, done } = setup();
+  try {
+    const refused = [
+      ['update-ref', '-m', goodRef[2], 'refs/heads/main', SHA, Z40],
+      ['update-ref', '-m', goodRef[2], 'refs/graveyard/ward/1', SHA, Z40],
+      ['update-ref', goodRef[3], SHA, Z40],
+      ['update-ref', '-m', 'move it', goodRef[3], SHA, Z40],
+      ['update-ref', '-d', goodRef[3]],
+      [...goodRef, 'extra'],
+    ];
+    for (const args of refused) await assert.rejects(() => w.run(args), { name: 'GitRefused' }, args.join(' '));
+    assert.deepEqual(fake.calls(), []);
+    await w.run(goodRef);
+    assert.equal(fake.calls().length, 1);
+  } finally { done(); }
+});
+
+test('a sha-256 repo needs a 64 character zero old id', async () => {
+  const fake = makeFakeGit();
+  const w = openWriter({ repo: { dir: '/', top: '/', format: 'sha256' }, tempDir: fake.dir, baseEnv: fake.baseEnv });
+  try {
+    await assert.rejects(() => w.run(goodRef), { name: 'GitRefused' });
+    await w.run([...goodRef.slice(0, 4), 'c'.repeat(64), '0'.repeat(64)]);
+    assert.equal(fake.calls().length, 1);
+  } finally { removeDir(fake.dir); }
+});
+
+test('the new branch reflog first line is graveyard: revive <id>', async () => {
+  const dir = makeRepo();
+  const tempDir = makeDir('graveyard-temp-');
+  try {
+    const head = git(dir, 'rev-parse', 'HEAD').trim();
+    const w = openWriter({ repo: await openRepo(dir), tempDir });
+    await w.run(['update-ref', '-m', 'graveyard: revive c:1a2b3c4', 'refs/heads/graveyard/x-1', head, Z40]);
+    const log = git(dir, 'reflog', 'show', '--format=%gs', 'refs/heads/graveyard/x-1').trim();
+    assert.equal(log, 'graveyard: revive c:1a2b3c4');
+    await assert.rejects(() => w.run(['update-ref', '-m', 'graveyard: revive c:1a2b3c4', 'refs/heads/graveyard/x-1', head, Z40]));
+  } finally { removeDir(dir); removeDir(tempDir); }
 });

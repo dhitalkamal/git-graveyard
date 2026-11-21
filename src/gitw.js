@@ -22,8 +22,18 @@ const OFF = ['-c', `core.hooksPath=${devNull}`, '-c', 'commit.gpgsign=false', '-
 const NEEDS_INDEX = new Set(['read-tree', 'update-index', 'write-tree']);
 const ALLOWED = new Set(['read-tree', 'update-index', 'write-tree', 'commit-tree', 'update-ref']);
 
-export function checkWrite(args) {
+const zeroOf = (format) => '0'.repeat(format === 'sha256' ? 64 : 40);
+
+function checkUpdateRef(args, format) {
+  const [, flag, message, ref, next, old, ...extra] = args;
+  const ok = flag === '-m' && message?.startsWith('graveyard: revive ') && ref?.startsWith('refs/heads/graveyard/')
+    && /^[0-9a-f]+$/.test(next ?? '') && next.length === zeroOf(format).length && old === zeroOf(format) && !extra.length;
+  if (!ok) throw new GitRefused(args);
+}
+
+export function checkWrite(args, format) {
   if (!ALLOWED.has(args[0])) throw new GitRefused(args);
+  if (args[0] === 'update-ref') checkUpdateRef(args, format);
 }
 
 // the index file must sit directly in the temp directory this run created
@@ -52,7 +62,7 @@ function spawnWrite(args, { cwd, env }) {
 
 export function openWriter({ repo, tempDir, baseEnv = process.env }) {
   async function run(args, { input, indexFile } = {}) {
-    checkWrite(args);
+    checkWrite(args, repo.format);
     const env = { ...baseEnv, ...FIXED_ENV };
     delete env.GIT_INDEX_FILE;
     if (NEEDS_INDEX.has(args[0])) {
