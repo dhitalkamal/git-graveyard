@@ -22,3 +22,11 @@ export function formatRevive(r) {
   ];
   return `${lines.join('\n')}\n`;
 }
+
+export function toJson(r) {
+  return { branch: r.branch, id: r.id, kind: r.kind, target: r.target, next: nextCommands(r) };
+}
+
+export function formatReviveJson(r) {
+  return `${JSON.stringify(toJson(r), null, 2)}\n`;
+}

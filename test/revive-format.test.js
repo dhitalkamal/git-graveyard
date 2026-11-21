@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatRevive } from '../src/revive-format.js';
+import { formatRevive, formatReviveJson, nextCommands, toJson } from '../src/revive-format.js';
 
 const sha = (c) => c.repeat(40);
 const lost = (extra = {}) => ({
@@ -46,4 +46,16 @@ test('[R6.5] the output has no time left, estimate or state', () => {
     const out = formatRevive(r);
     assert.doesNotMatch(out, /time left|estimate|prune|state|dying|safe|\bleft\b/i);
   }
+});
+
+test('json is one object with branch, id, kind, target and next', () => {
+  const r = lost({ commitCount: 3, base: sha('b'), target: sha('a') });
+  const obj = toJson(r);
+  assert.deepEqual(Object.keys(obj), ['branch', 'id', 'kind', 'target', 'next']);
+  assert.equal(obj.branch, r.branch);
+  assert.equal(obj.target, sha('a'));
+  assert.deepEqual(obj.next, nextCommands(r));
+  assert.ok(Array.isArray(obj.next) && obj.next.length === 4);
+  assert.equal(formatReviveJson(r), `${JSON.stringify(obj, null, 2)}\n`);
+  assert.doesNotMatch(formatReviveJson(r), /[^\x20-\x7e\n]/);
 });

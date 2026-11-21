@@ -313,7 +313,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R6.5
   - First failing test: test/revive-format.test.js "[R6.5] the output has no
     time left, estimate or state"
-- [ ] 7.6 revive-format.js --json
+- [x] 7.6 revive-format.js --json
   - Covers: R6.7
   - First failing test: test/revive-format.test.js "json is one object with
     branch, id, kind, target and next"
