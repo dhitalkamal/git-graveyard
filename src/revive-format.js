@@ -15,6 +15,7 @@ export function formatRevive(r) {
   const lines = [
     `[raised] ${r.id} ${r.kind} on branch ${r.branch}`,
     `target: ${short(r.target)}`,
+    ...(r.path ? [`recovered file: ${r.path}`] : []),
     '',
     'next:',
     ...nextCommands(r).map((c) => `  ${c}`),

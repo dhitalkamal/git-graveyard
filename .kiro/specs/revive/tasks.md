@@ -305,7 +305,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - First failing test: test/revive-format.test.js "a 3-commit grave also prints
     git cherry-pick <base7>..<newest7>"
   - A root-commit grave leaves the range line out.
-- [ ] 7.4 revive-format.js prints the recovered file for a ghost
+- [x] 7.4 revive-format.js prints the recovered file for a ghost
   - Covers: R6.4
   - First failing test: test/revive-format.test.js "a ghost result prints
     recovered file: <path>"

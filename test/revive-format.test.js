@@ -32,3 +32,10 @@ test('a root-commit grave and a one-commit grave leave the range line out', () =
   assert.doesNotMatch(formatRevive(lost({ commitCount: 3, base: null, target: sha('a') })), /cherry-pick \w+\.\./);
   assert.doesNotMatch(formatRevive(lost({ commitCount: 1, base: sha('b'), target: sha('a') })), /cherry-pick \w+\.\./);
 });
+
+test('a ghost result prints recovered file: <path>', () => {
+  const path = 'recovered/abcdef0/src/cart.js';
+  const out = formatRevive(lost({ kind: 'ghost-file', id: 'g:abcdef0', branch: 'graveyard/ghost-file-abcdef0', path }));
+  assert.match(out, /^recovered file: recovered\/abcdef0\/src\/cart\.js$/m);
+  assert.doesNotMatch(formatRevive(lost()), /recovered file/);
+});
