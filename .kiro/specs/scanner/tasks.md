@@ -216,7 +216,7 @@ These tasks extend the skeleton from 4.4. They do not create cli.js or format.js
   - Covers: R7.9, R8.1, R8.9, R7.11
   - First failing test: test/format.test.js "every time left says estimate, a rough
     one says rough guess"
-- [ ] 13.3 cli.js parses every flag of scan and show
+- [x] 13.3 cli.js parses every flag of scan and show
   - Covers: R8.10, R8.13
   - First failing test: test/cli.test.js "property: any unknown flag is a
     UsageError"

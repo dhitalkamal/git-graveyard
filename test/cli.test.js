@@ -39,3 +39,39 @@ test('graveyard scan in the fixture prints the 3-commit grave', () => {
     removeDir(fx.dir);
   }
 });
+
+test('graveyard --remotes shows the force-pushed remote commit, plain scan does not', () => {
+  const fx = buildDisasters({ now: NOW });
+  try {
+    const plain = graveyard(fx.dir, ['scan']);
+    const withRemotes = graveyard(fx.dir, ['scan', '--remotes']);
+    assert.equal(withRemotes.code, 0, withRemotes.stderr);
+    assert.doesNotMatch(plain.stdout, /teammate: first try at search/);
+    assert.match(withRemotes.stdout, /teammate: first try at search/);
+    assert.match(withRemotes.stdout, /fetch: forced-update/);
+  } finally {
+    removeDir(fx.dir);
+  }
+});
+
+test('--no-ghosts hides ghost graves', () => {
+  const fx = buildDisasters({ now: NOW });
+  try {
+    assert.match(graveyard(fx.dir, ['scan']).stdout, /\[ghost\]/);
+    assert.doesNotMatch(graveyard(fx.dir, ['scan', '--no-ghosts']).stdout, /\[ghost\]/);
+  } finally {
+    removeDir(fx.dir);
+  }
+});
+
+test('an unknown flag exits 1 and names it and the valid ones', () => {
+  const fx = buildDisasters({ now: NOW });
+  try {
+    const r = graveyard(fx.dir, ['scan', '--cwd-test']);
+    assert.equal(r.code, 1);
+    assert.equal(r.stdout, '');
+    assert.match(r.stderr, /unknown option --cwd-test\. Valid: .*--remotes/);
+  } finally {
+    removeDir(fx.dir);
+  }
+});
