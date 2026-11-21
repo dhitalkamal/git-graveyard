@@ -35,3 +35,25 @@ test('a taken name gives -2, then -3', async () => {
     assert.equal(git(s.dir, 'branch', '--list', 'graveyard/*').split('\n').filter(Boolean).length, 3);
   } finally { s.done(); }
 });
+
+test('[R4.4] a ref created after the first try makes it use -2 and keeps the other branch', async () => {
+  const s = await setup();
+  try {
+    git(s.dir, 'commit', '-q', '--allow-empty', '-m', 'second');
+    const other = git(s.dir, 'rev-parse', 'HEAD').trim();
+    let first = true;
+    const racing = {
+      async run(args) {
+        if (first) {
+          first = false;
+          git(s.dir, 'update-ref', `refs/heads/${BASE}`, other);
+        }
+        return s.w.run(args);
+      },
+    };
+    const name = await createBranch({ repo: s.repo, w: racing, base: BASE, target: s.head, id: 'c:1a2b3c4' });
+    assert.equal(name, `${BASE}-2`);
+    assert.equal(git(s.dir, 'rev-parse', `refs/heads/${BASE}`).trim(), other);
+    assert.equal(git(s.dir, 'rev-parse', `refs/heads/${BASE}-2`).trim(), s.head);
+  } finally { s.done(); }
+});

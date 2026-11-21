@@ -119,7 +119,7 @@ Real git in a throwaway repo; hooks and signing are off through gitw.js.
   - Covers: R4.2
   - First failing test: test/branch-write.test.js "a taken name gives -2, then
     -3"
-- [ ] 4.3 branch-write.js survives a name taken between tries
+- [x] 4.3 branch-write.js survives a name taken between tries
   - Covers: R4.4
   - First failing test: test/branch-write.test.js "a ref created after the first
     try makes it use -2" (the runner is wrapped to create the ref just before
