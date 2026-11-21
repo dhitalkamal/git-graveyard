@@ -1,4 +1,6 @@
 import { test } from 'node:test';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { revive } from '../src/revive.js';
 import { Pruned, ReviveError } from '../src/revive-errors.js';
@@ -147,4 +149,26 @@ test('the stash branch tip is the recovery commit and holds the untracked file',
     assert.deepEqual(changes, ['A\tnotes/refund-ideas.md', 'M\tsrc/cart.js']);
     assert.match(git(fx.dir, 'log', '-1', '--format=%B', tip), new RegExp(`Graveyard-Revived: ${fx.stash.sha}`));
   });
+});
+
+test('the ghost branch holds recovered/<sha7>/<guessed path>, and blob.txt when there is no guess', async () => {
+  await withDisasters(async (fx, graves) => {
+    const grave = graves.find((g) => g.kind === 'ghost-file' && g.key === fx.ghost.blob);
+    const result = await reviveChecked(fx, grave);
+    const sha7 = fx.ghost.blob.slice(0, 7);
+    const path = grave.guess ? `recovered/${sha7}/${grave.guess.path}` : `recovered/${sha7}/blob.txt`;
+    assert.equal(git(fx.dir, 'rev-parse', `refs/heads/${result.branch}:${path}`).trim(), fx.ghost.blob);
+    assert.equal(result.path, path);
+    assert.equal(existsSync(join(fx.dir, 'recovered')), false);
+    const head = git(fx.dir, 'rev-parse', 'HEAD').trim();
+    assert.equal(git(fx.dir, 'diff-tree', '-r', '--name-status', head, result.target).trim(), `A\t${path}`);
+  });
+  const dir = makeRepo();
+  try {
+    const blob = git(dir, 'hash-object', '-w', '--stdin', { input: 'orphan\n' }).trim();
+    const grave = { ...fake('ghost-file', blob, 'Staged file, owner unknown'), id: `g:${blob.slice(0, 7)}`, guess: null };
+    const result = await revive(dir, grave.id, { scan: async () => [grave] });
+    assert.equal(result.path, `recovered/${blob.slice(0, 7)}/blob.txt`);
+    assert.equal(git(dir, 'show', `${result.branch}:recovered/${blob.slice(0, 7)}/blob.txt`), 'orphan\n');
+  } finally { removeDir(dir); }
 });

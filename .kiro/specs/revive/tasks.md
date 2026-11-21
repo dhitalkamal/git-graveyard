@@ -218,7 +218,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R2.7, R2.8
   - First failing test: test/revive.test.js "the stash branch tip is the
     recovery commit and holds the untracked file"
-- [ ] 6.10 revive a ghost grave
+- [x] 6.10 revive a ghost grave
   - Covers: R3.8, R3.2, R3.3
   - First failing test: test/revive.test.js "the ghost branch holds
     recovered/<sha7>/<guessed path>, and blob.txt when there is no guess"
