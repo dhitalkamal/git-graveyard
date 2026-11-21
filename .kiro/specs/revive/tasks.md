@@ -88,7 +88,7 @@ No git in these tasks.
   - Covers: R4.2
   - First failing test: test/branch-name.test.js "candidates are base, base-2,
     base-3 in order and never repeat"
-- [ ] 3.3 branch-name.js recoveredPath
+- [x] 3.3 branch-name.js recoveredPath
   - Covers: R3.2, R3.3, R8.10
   - First failing test: test/branch-name.test.js "a guessed path goes under
     recovered/<sha7>/"

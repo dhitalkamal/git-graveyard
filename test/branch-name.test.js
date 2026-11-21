@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fc from 'fast-check';
-import { baseName, candidates } from '../src/branch-name.js';
+import { baseName, candidates, recoveredPath } from '../src/branch-name.js';
 
 const KINDS = ['lost-commits', 'deleted-branch', 'dropped-stash', 'ghost-file', 'ward-snapshot'];
 const hex = fc.stringMatching(/^[0-9a-f]{40}$/);
@@ -33,4 +33,29 @@ test('[R4.2] candidates are base, base-2, base-3 in order and never repeat', () 
     assert.equal(list[0], 'graveyard/ghost-file-abcdef0');
     list.slice(1).forEach((name, i) => assert.equal(name, `graveyard/ghost-file-abcdef0-${i + 2}`));
   }));
+});
+
+const ghost = (path) => ({ kind: 'ghost-file', key: 'abcdef0123456789abcdef0123456789abcdef01', guess: path === undefined ? null : { path, score: 90 } });
+
+test('[R3.2] a guessed path goes under recovered/<sha7>/', () => {
+  assert.equal(recoveredPath(ghost('src/cart.js')), 'recovered/abcdef0/src/cart.js');
+});
+
+test('[R3.3] no guess, and unsafe guesses, give blob.txt', () => {
+  assert.equal(recoveredPath(ghost()), 'recovered/abcdef0/blob.txt');
+  for (const bad of ['', '/etc/passwd', 'a/../b', '..', '.', 'a/./b', '.git/config', 'sub/.GIT/x', 'a\0b', 'a//b', 'dir/']) {
+    assert.equal(recoveredPath(ghost(bad)), 'recovered/abcdef0/blob.txt', JSON.stringify(bad));
+  }
+});
+
+test('[R8.10] property: the result never leaves recovered/<sha7>/ and keeps odd names', () => {
+  fc.assert(fc.property(fc.string({ minLength: 0, maxLength: 30 }), (p) => {
+    const out = recoveredPath(ghost(p));
+    assert.ok(out.startsWith('recovered/abcdef0/'));
+    const parts = out.split('/');
+    assert.ok(!parts.includes('..') && !parts.includes('.') && !parts.some((x) => x.toLowerCase() === '.git') && !out.includes('\0'));
+  }));
+  for (const odd of ['a b.txt', 'line\nbreak.txt', '-dash.txt', 'dir with space/-x y']) {
+    assert.equal(recoveredPath(ghost(odd)), `recovered/abcdef0/${odd}`);
+  }
 });
