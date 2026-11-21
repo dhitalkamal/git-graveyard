@@ -84,7 +84,7 @@ No git in these tasks.
   - Covers: R4.1
   - First failing test: test/branch-name.test.js "property: the base name passes
     git check-ref-format for every kind and sha"
-- [ ] 3.2 branch-name.js lists suffix candidates
+- [x] 3.2 branch-name.js lists suffix candidates
   - Covers: R4.2
   - First failing test: test/branch-name.test.js "candidates are base, base-2,
     base-3 in order and never repeat"
