@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
-import { ghostCommit } from '../src/recovery.js';
+import { ghostCommit, stashCommit } from '../src/recovery.js';
 import { planRevive } from '../src/revive-plan.js';
 import { openWriter } from '../src/gitw.js';
 import { openRepo } from '../src/repo.js';
@@ -87,5 +87,29 @@ test('[R8.3] an unborn HEAD gives a root commit with only the recovered file', a
     assert.equal(git(s.dir, 'ls-tree', '-r', '--name-only', commit).trim(), `recovered/${grave.key.slice(0, 7)}/src/new.js`);
     assert.equal(git(s.dir, 'symbolic-ref', 'HEAD').trim(), 'refs/heads/main');
     assert.equal(git(s.dir, 'for-each-ref').trim(), '');
+  } finally { s.done(); }
+});
+
+function dropStash(dir, { untracked = {} } = {}) {
+  writeFileSync(join(dir, 'a.txt'), 'a changed\n');
+  for (const [file, text] of Object.entries(untracked)) {
+    mkdirSync(dirname(join(dir, file)), { recursive: true });
+    writeFileSync(join(dir, file), text);
+  }
+  git(dir, 'stash', 'push', '-q', ...(Object.keys(untracked).length ? ['-u'] : []));
+  const key = git(dir, 'rev-parse', 'stash@{0}').trim();
+  git(dir, 'stash', 'drop', '-q');
+  return { kind: 'dropped-stash', id: `s:${key.slice(0, 7)}`, key, headline: 'WIP on main: first' };
+}
+
+test('the stash recovery commit has the stash tree and the first parent as its only parent', async () => {
+  const s = await setup();
+  try {
+    const grave = dropStash(s.dir);
+    const { commit } = await stashCommit({ repo: s.repo, w: s.w, tempDir: s.tempDir, plan: planRevive(grave) });
+    assert.equal(git(s.dir, 'rev-list', '--parents', '-1', commit).trim().split(' ').length, 2);
+    assert.equal(git(s.dir, 'rev-parse', `${commit}^`).trim(), git(s.dir, 'rev-parse', `${grave.key}^1`).trim());
+    assert.equal(git(s.dir, 'rev-parse', `${commit}^{tree}`).trim(), git(s.dir, 'rev-parse', `${grave.key}^{tree}`).trim());
+    assert.match(git(s.dir, 'log', '-1', '--format=%s', commit), /^graveyard: revive stash [0-9a-f]{7}, /);
   } finally { s.done(); }
 });

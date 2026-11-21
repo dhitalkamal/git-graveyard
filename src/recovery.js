@@ -48,3 +48,19 @@ export async function ghostCommit({ repo, w, tempDir, plan }) {
   const commit = (await w.run(['commit-tree', tree, ...parents], { input: plan.message })).trim();
   return { commit, path: plan.path };
 }
+
+async function parentsOf(repo, sha) {
+  const text = await read(repo, ['cat-file', 'commit', sha]);
+  const header = text.split('\n\n')[0];
+  return header.split('\n').filter((l) => l.startsWith('parent ')).map((l) => l.slice(7));
+}
+
+// the stash tree on top of the commit the stash was made from
+export async function stashCommit({ repo, w, tempDir, plan }) {
+  const indexFile = join(tempDir, 'index');
+  const [base] = await parentsOf(repo, plan.source);
+  await w.run(['read-tree', plan.source], { indexFile });
+  const tree = (await w.run(['write-tree'], { indexFile })).trim();
+  const commit = (await w.run(['commit-tree', tree, '-p', base], { input: plan.message })).trim();
+  return { commit, skipped: 0 };
+}

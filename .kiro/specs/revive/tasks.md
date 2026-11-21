@@ -158,7 +158,7 @@ recovery.js, with a temporary index. Each test also checks that the temp directo
   - Covers: R8.3
   - First failing test: test/recovery.test.js "an unborn HEAD gives a root
     commit with only the recovered file"
-- [ ] 5.5 stash commit: stash tree, parent is the stash first parent
+- [x] 5.5 stash commit: stash tree, parent is the stash first parent
   - Covers: R2.1, R2.2
   - First failing test: test/recovery.test.js "the stash recovery commit has the
     stash tree and the first parent as its only parent"
