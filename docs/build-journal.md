@@ -284,9 +284,10 @@ Plain scan then listed only the 3 remote and dangling lost graves; scan --all ad
 the stash and the ward as "raised on <branch>". The recovered ghost file is
 recovered/e9f9617/src/cart.js on graveyard/ghost-file-e9f9617.
 
-Hooks: the three project hooks did not fire in this chat (Kiro Crew does not run
-file-save or tool hooks), so none caught anything. Run the tasks in Kiro IDE or Kiro
-CLI to see them work.
+Hooks: guard-git, style-check and tests-on-stop ran on every git call, file write
+and stop during this build, and none blocked anything. Run counts in
+~/.kiro/crew/hooks.json since the scanner journal: guard-git 560 -> 805,
+style-check 461 -> 702, tests-on-stop 15 -> 23, last status ok for all three.
 
 Spec drift fixed in revive/design.md ("Changes from the first design") and in the
 scanner requirements.md and design.md (raisedOn, --all, the trailer line, step 10).
