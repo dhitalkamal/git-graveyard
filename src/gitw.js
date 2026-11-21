@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { lstatSync, realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute } from 'node:path';
+import { devNull } from 'node:os';
 import { GIT_FLAGS, FIXED_ENV, GitMissing, failureOf } from './git.js';
 
 export class GitRefused extends Error {
@@ -17,6 +18,7 @@ export class IndexGuard extends Error {
   }
 }
 
+const OFF = ['-c', `core.hooksPath=${devNull}`, '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false'];
 const NEEDS_INDEX = new Set(['read-tree', 'update-index', 'write-tree']);
 const ALLOWED = new Set(['read-tree', 'update-index', 'write-tree', 'commit-tree', 'update-ref']);
 
@@ -45,7 +47,7 @@ export function checkIndex(file, tempDir) {
 }
 
 function spawnWrite(args, { cwd, env }) {
-  return spawn('git', [...GIT_FLAGS, ...args], { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
+  return spawn('git', [...OFF, ...GIT_FLAGS, ...args], { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
 }
 
 export function openWriter({ repo, tempDir, baseEnv = process.env }) {

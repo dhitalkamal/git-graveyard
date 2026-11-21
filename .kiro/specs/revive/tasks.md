@@ -33,7 +33,7 @@ gitw.js is the only file that starts a git command that writes.
   - Then one test per case: a path in the repo, a path in os.tmpdir() outside
     the temp directory, a ".." path, a relative path, a symlinked directory, a
     symlinked index file. Each fails first, then passes.
-- [ ] 1.3 gitw.js puts hooks and signing off on every call
+- [x] 1.3 gitw.js puts hooks and signing off on every call
   - Covers: R5.6, R5.7
   - First failing test: test/gitw.test.js "every call starts with -c
     core.hooksPath=/dev/null and -c commit.gpgsign=false" (fake git prints its

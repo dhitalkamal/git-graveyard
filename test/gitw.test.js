@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import { symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { devNull } from 'node:os';
 import assert from 'node:assert/strict';
 import { openWriter } from '../src/gitw.js';
 import { makeFakeGit } from './fixtures/fake-git.js';
@@ -75,4 +76,15 @@ test('[R9.3] the index guard refuses every path outside the temp directory', asy
     await w.run(['read-tree', 'abc'], { indexFile: join(tempDir, 'index') });
     assert.equal(fake.calls().length, 1);
   } finally { done(); removeDir(other); removeDir(target); }
+});
+
+test('[R5.6] every call starts with hooks and signing turned off', async () => {
+  const { fake, tempDir, w, done } = setup();
+  try {
+    await w.run(['commit-tree', 'abc']);
+    await w.run(['write-tree'], { indexFile: join(tempDir, 'index') });
+    const head = `-c core.hooksPath=${devNull} -c commit.gpgsign=false -c tag.gpgsign=false -c `;
+    assert.equal(fake.calls().length, 2);
+    for (const call of fake.calls()) assert.ok(call.startsWith(head), call);
+  } finally { done(); }
 });
