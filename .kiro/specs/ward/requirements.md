@@ -16,7 +16,8 @@ This spec changes the scanner in one place (R14).
 - snapshot: the act of making a ward.
 - guarded command: the destructive git command a ward was made for. A manual
   snapshot has none.
-- destructive: a git command that matches R1.
+- destructive: a git command that R1 answers yes for, or answers maybe for and
+  R1.23 resolves to yes.
 - work tree state: every tracked file as it is on disk, every untracked file that
   is not ignored, and every tracked file that was deleted on disk shown as deleted.
   Staged and unstaged edits are both in it, because disk holds both.
@@ -35,7 +36,8 @@ destroy work to be caught, however it is spelled, so that no loss slips past the
 ward.
 
 The check takes the arguments of one git call (the words after the program name)
-and answers yes or no. It is a pure function.
+and answers yes, no or maybe. It is a pure function. Maybe is resolved by one git
+call in ward run, ward hook and the shim (R1.21 to R1.23).
 
 1. WHEN the subcommand is reset and an argument before any "--" is --hard, --merge
    or --keep THE SYSTEM SHALL answer yes. The flag may come before or after the
@@ -71,31 +73,61 @@ and answers yes or no. It is a pure function.
 13. WHEN the subcommand is gc and --prune or --prune=<value> is given, and the value
     is not "never" THE SYSTEM SHALL answer yes.
 14. WHEN the subcommand is filter-branch or filter-repo THE SYSTEM SHALL answer yes.
-15. WHEN git global options come before the subcommand THE SYSTEM SHALL skip them
+15. WHEN the subcommand is rm and -f or --force is given (also inside a cluster
+    such as -rf or -fr) THE SYSTEM SHALL answer yes, except when --cached is
+    given, or -n or --dry-run is given, which answer no. A plain rm answers no,
+    because git refuses to remove a file with local changes.
+16. WHEN git global options come before the subcommand THE SYSTEM SHALL skip them
     and judge the real subcommand. The options are -C <dir>, -c <key=value>,
     --git-dir <dir>, --git-dir=<dir>, --work-tree (both forms), --namespace
     (both forms), --super-prefix (both forms), --config-env (both forms), --bare,
     --no-pager, -p, --paginate, --no-replace-objects, --literal-pathspecs and
     the other flags that take no value. Any number of them, in any order, SHALL
     NOT change the answer.
-16. WHEN an option of a destructive command comes after "--" THE SYSTEM SHALL treat
+17. WHEN an option of a destructive command comes after "--" THE SYSTEM SHALL treat
     it as a path (git reset -- --hard answers no).
-17. WHEN the call is any other command or form THE SYSTEM SHALL answer no. At least
+18. WHEN the call is any other command or form THE SYSTEM SHALL answer no. At least
     these answer no: status, log, diff, show, commit, push, add, reset (no flag),
-    reset --soft, reset --mixed, reset HEAD <path>, checkout <branch>, checkout -b
-    <name>, switch <branch>, switch -c <name>, restore --staged <path>, stash,
+    reset --soft, reset --mixed, reset HEAD <path>, checkout -b <name>,
+    checkout -B <name>, checkout --orphan <name>, switch <branch>, switch -c <name>, restore --staged <path>, stash,
     stash push, stash pop, stash apply, stash list, branch, branch -d <name>,
-    branch --list, clean -n, clean --dry-run, worktree add, worktree list,
+    branch --list, clean -n, clean --dry-run, rm, rm --cached <path>,
+    rm -n <path>, worktree add, worktree list,
     worktree remove <path>, reflog, reflog show, gc, gc --no-prune, gc
     --prune=never.
-18. WHEN the answer is yes THE SYSTEM SHALL also return the guarded command text,
+    checkout <word> and checkout <word> without "--" answer maybe (R1.21), and
+    resolve to no when the word names a commit (checkout main).
+19. WHEN the answer is yes THE SYSTEM SHALL also return the guarded command text,
     the words from the program name on, joined by single spaces, with any word that
     holds white space wrapped in single quotes, with control characters replaced
     by spaces and cut to 200 characters.
-19. WHEN the answer is no THE SYSTEM SHALL return no guarded command.
+20. WHEN the answer is no THE SYSTEM SHALL return no guarded command.
+
+21. WHEN the subcommand is checkout, no argument is "--" or ".", no -f or --force
+    is given, no -b, -B or --orphan is given, and a non-option word is present
+    THE SYSTEM SHALL answer maybe. This is the form git checkout src/app.js, the
+    most common way to discard edits without "--". An option that takes a value
+    (--conflict <style>, --pathspec-from-file <file>) does not make its value a
+    non-option word. WHEN --pathspec-from-file is given THE SYSTEM SHALL answer yes.
+22. WHEN a checkout call has two or more non-option words and no "--" THE SYSTEM
+    SHALL answer yes, because after the first word git reads paths (git checkout
+    HEAD src/app.js overwrites the file).
+23. WHEN ward run, ward hook or the shim gets maybe for a call with one non-option
+    word THE SYSTEM SHALL run git rev-parse --verify --quiet --end-of-options
+    "<word>^{commit}" in the repo that R2.6 names, through the read runner. WHEN
+    it prints a commit id and exits 0 the word is a revision and the call answers
+    no. In every other case (no commit, an error, a timeout, an old git that does
+    not know the option) the word is a path and the call answers yes. A word that
+    git would resolve only through its remote-branch shortcut is read as a path:
+    a snapshot too many is accepted, a snapshot too few is not. Tests SHALL cover
+    "git checkout src/app.js" (yes) and "git checkout main" (no) in a throwaway
+    repo, and a word that starts with "-" or holds a newline or a shell
+    character, which SHALL reach git as one argument.
 
 Known limit: git aliases (alias.nuke = reset --hard) and scripts that call git are
-not seen. R10 and R8 cannot read them. This is stated in the README when the ward
+not seen. R10 and R8 cannot read them. The abort commands merge --abort, rebase
+--abort, cherry-pick --abort and am --abort are not guarded, although in some
+states they reset uncommitted changes. This is stated in the README when the ward
 is built.
 
 ## Requirement 2: reading a shell command line
@@ -110,7 +142,8 @@ ward to find the git call inside the line, so that a compound line is guarded to
 2. WHEN a simple command starts with VAR=value assignments or with sudo, command,
    exec, env or nohup THE SYSTEM SHALL skip them and judge the next word.
 3. WHEN the program word has the base name git or git.exe, with or without a
-   directory, THE SYSTEM SHALL judge the call with R1.
+   directory, THE SYSTEM SHALL judge the call with R1, including the resolution of maybe
+   (R1.23).
 4. WHEN a simple command is sh, bash or zsh with -c and a script word THE SYSTEM
    SHALL judge the script by the same rules, to a depth of 3.
 5. WHEN a simple command is "cd <dir>" THE SYSTEM SHALL resolve later simple
@@ -236,9 +269,11 @@ file for a ward.
    SHALL NOT talk to the network.
 7. WHEN a snapshot fails after it wrote objects THE SYSTEM SHALL leave them. They
    are unreachable and git gc removes them.
-8. WHEN git runs as a ward's own call THE SYSTEM SHALL use the program named by
-   GRAVEYARD_REAL_GIT when it is set, else git on PATH, so that the shim cannot
-   catch a call of the ward.
+8. WHEN git runs as a ward's own call (the snapshot and the rev-parse of R1.23)
+   THE SYSTEM SHALL use the program named by GRAVEYARD_REAL_GIT when it is set,
+   else git on PATH, and SHALL set GRAVEYARD_SHIM_ACTIVE=1 in the environment of
+   that call only, so that the shim cannot catch a call of the ward. The ward
+   SHALL NOT put GRAVEYARD_SHIM_ACTIVE in the environment of the user's command.
 
 ## Requirement 6: graveyard ward snapshot
 
@@ -295,8 +330,9 @@ first and then run exactly what I typed.
    <program>. Check the name and PATH." and exit 127, or 126 when it cannot be
    executed.
 8. WHEN no command follows "--" THE SYSTEM SHALL print the usage and exit 1.
-9. WHEN the command is not destructive THE SYSTEM SHALL NOT make a snapshot, and
-   SHALL NOT start git.
+9. WHEN the check answers no THE SYSTEM SHALL make no snapshot and run no git of
+   its own, and the user's command still runs. The only git call before a command
+   is the rev-parse of R1.23, and only for maybe.
 10. WHEN graveyard ward run starts git itself for the snapshot THE SYSTEM SHALL do
     so before the command and SHALL NOT start it again after.
 
@@ -393,25 +429,35 @@ PATH that guards the same commands, so that nothing runs unwarded.
 6. WHEN no real git is found THE SYSTEM SHALL print "git not found on PATH. Install
    git and try again." and exit 127.
 7. WHEN the shim runs a git call THE SYSTEM SHALL skip the global options (as in
-   R1.15) and read the subcommand in pure shell, without starting Node.
-8. WHEN the subcommand is not one of reset, clean, checkout, switch, restore, stash,
-   branch, worktree, reflog, gc, filter-branch or filter-repo THE SYSTEM SHALL
+   R1.16) and read the subcommand in pure shell, without starting Node.
+8. WHEN the subcommand is not one of reset, clean, checkout, switch, restore, rm,
+   stash, branch, worktree, reflog, gc, filter-branch or filter-repo THE SYSTEM SHALL
    replace itself with real git (exec), with the arguments unchanged. No Node
-   starts. Every call that R1 answers yes for SHALL be in the set above, and a
+   starts. Every call that R1 answers yes or maybe for SHALL be in the set above, and a
    property test SHALL prove it.
 9. WHEN the subcommand is in the set THE SYSTEM SHALL run graveyard ward run --
    <real git> <arguments> through the node and bin paths written at install time.
    The exact check of R1 happens there.
 10. WHEN the node or bin path no longer exists THE SYSTEM SHALL run real git directly,
     so that a broken shim never blocks git.
-11. WHEN the shim runs THE SYSTEM SHALL set GRAVEYARD_REAL_GIT to the real git it
-    found and GRAVEYARD_SHIM_ACTIVE to 1. WHEN GRAVEYARD_SHIM_ACTIVE is already 1
-    THE SYSTEM SHALL run real git at once, so that the shim can never call itself,
-    also through a symlink, a copy on PATH or a nested call.
+11. WHEN the shim starts graveyard ward run THE SYSTEM SHALL set GRAVEYARD_REAL_GIT
+    to the real git it found, and SHALL NOT set GRAVEYARD_SHIM_ACTIVE or any other
+    variable. WHEN it execs real git directly it SHALL change no variable at all.
+    WHEN GRAVEYARD_SHIM_ACTIVE is 1 (only the ward's own calls carry it, R5.8)
+    THE SYSTEM SHALL run real git at once.
+    The shim can never call itself because of R10.5: it skips its own folder and
+    every file with its marker, also through a symlink or a copy on PATH. It does
+    not rely on a variable, so a git hook, a rebase -x command or a script that
+    runs git again goes through the shim and is guarded. A test SHALL install a
+    pre-commit hook that runs git reset --hard, run git commit through the shim
+    with the shim folder first on PATH, and prove that a ward exists with the
+    guarded command "git reset --hard". A second test SHALL do the same with
+    git rebase -x "git reset --hard".
 12. WHEN the shim passes arguments THE SYSTEM SHALL pass each one unchanged: empty
     words, spaces, quotes, dollar signs, backslashes, globs, newlines and a leading
-    dash. It SHALL pass stdin, stdout, stderr and the environment through, and exit
-    with the exit code of git. A property test SHALL prove this for generated
+    dash. It SHALL pass stdin, stdout, stderr and the environment through, with
+    GRAVEYARD_REAL_GIT as the only change (R10.11), and exit with the exit code
+    of git. A property test SHALL prove this for generated
     arguments.
 13. WHEN the folder path holds spaces or quotes THE SYSTEM SHALL write the script so
     that the paths in it are quoted for sh, and a test SHALL cover such a folder.
@@ -462,6 +508,7 @@ with its tag.
    exit code.
 2. WHEN the command runs THE SYSTEM SHALL pass the arguments, the environment, the
    working directory, the stdio and the exit code unchanged (R7.5, R7.6, R10.12).
+   The only environment change is GRAVEYARD_REAL_GIT, set by the shim (R10.11).
 3. WHEN the hook runs THE SYSTEM SHALL answer "allow" in every case, as in R8.6.
 4. WHEN a ward takes longer than the time limit of R8.9 THE SYSTEM SHALL give up and
    run the command. The limit applies to run and to the shim as well.
@@ -547,12 +594,14 @@ shared fixture and with throwaway paths only.
    generated argument orders, global options and flag spellings: git status never
    matches, and every spelling of reset --hard, reset --merge and reset --keep
    always matches, with any global options before it and any revision or path
-   around it.
+   around it, and every spelling of rm -f (-f, --force, -rf, -fr) answers yes
+   while the same call with --cached answers no. A checkout with a non-option
+   word and no "--" never answers no before resolution.
 6. WHEN the shim is tested THE SYSTEM SHALL use fast-check to prove that any list of
    arguments reaches a fake git unchanged, and that every destructive call reaches
    the runner.
 7. WHEN a promise of this spec is tested THE SYSTEM SHALL start the test title with
-   its tag: [R5.1], [R5.5], [R7.5], [R8.6], [R10.8], [R10.11], [R10.12], [R11.6],
+   its tag: [R5.1], [R5.5], [R7.5], [R8.6], [R7.9], [R10.8], [R10.11], [R10.12], [R11.6],
    [R12.1] and [R13.3]. A test SHALL fail when one of these tags has no test, as
    the revive tests do.
 8. WHEN a test needs a repo state that the fixture lacks (unborn, detached, bare,
