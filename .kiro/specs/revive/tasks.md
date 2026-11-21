@@ -258,7 +258,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R5.8
   - First failing test: test/revive.test.js "with commit.gpgsign=true the result
     has unsigned true"
-- [ ] 6.18 revive on a detached HEAD
+- [x] 6.18 revive on a detached HEAD
   - Covers: R8.1
   - First failing test: test/revive.test.js "a ghost on a detached HEAD sits on
     the detached commit and HEAD does not move"
