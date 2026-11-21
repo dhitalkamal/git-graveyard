@@ -6,7 +6,7 @@ import { revive } from '../src/revive.js';
 import { scan } from '../src/scan.js';
 import { detachedRepo, linkedRepo, noIdentityRepo, plainGit } from './fixtures/repo-states.js';
 import { snapshotState, compareState } from './fixtures/protected-state.js';
-import { git, makeRepo, removeDir } from './fixtures/repo.js';
+import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
 
 function ghostIn(dir, text = 'orphan\n', path = 'src/x.js') {
   const blob = git(dir, 'hash-object', '-w', '--stdin', { input: text }).trim();
@@ -119,4 +119,38 @@ test('a stash revive in a repo with no identity is authored by Graveyard <gravey
     assert.match(body, /^committer Graveyard <graveyard@localhost> /m);
     assert.deepEqual(readFileSync(join(dir, '.git', 'config')), config);
   } finally { removeDir(dir); removeDir(home); }
+});
+
+function sha256Repo() {
+  const dir = makeDir('graveyard-sha256-');
+  try {
+    git(dir, 'init', '-q', '-b', 'main', '--object-format=sha256');
+  } catch {
+    removeDir(dir);
+    return null;
+  }
+  writeFileSync(join(dir, 'a.txt'), 'a\n');
+  git(dir, 'add', 'a.txt');
+  git(dir, 'commit', '-q', '-m', 'first');
+  return dir;
+}
+
+test('a sha-256 repo gets a 64 character zero old id and a working branch', async (t) => {
+  const dir = sha256Repo();
+  if (!dir) {
+    t.skip('this git cannot make sha-256 repos');
+    return;
+  }
+  try {
+    const ghost = ghostIn(dir);
+    const head = git(dir, 'rev-parse', 'HEAD').trim();
+    const lost = { kind: 'lost-commits', key: head, id: `c:${head.slice(0, 7)}`, headline: 'x', commits: [{ sha: head }], files: [] };
+    assert.equal(head.length, 64);
+    for (const grave of [ghost, lost]) {
+      const result = await revive(dir, grave.id, { scan: async () => [ghost, lost] });
+      assert.equal(git(dir, 'rev-parse', `refs/heads/${result.branch}`).trim(), result.target);
+      assert.equal(result.target.length, 64);
+    }
+    assert.equal(git(dir, 'rev-parse', '--show-object-format').trim(), 'sha256');
+  } finally { removeDir(dir); }
 });

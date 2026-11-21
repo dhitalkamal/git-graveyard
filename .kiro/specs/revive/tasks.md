@@ -279,7 +279,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R8.8
   - First failing test: test/revive.test.js "a stash revive in a repo with no
     identity is authored by Graveyard <graveyard@localhost>"
-- [ ] 6.22 revive in a sha-256 repo
+- [x] 6.22 revive in a sha-256 repo
   - Covers: R8.9
   - First failing test: test/revive.test.js "a sha-256 repo gets a 64 character
     zero old id and a working branch"
