@@ -300,7 +300,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R6.1, R6.2
   - First failing test: test/revive-format.test.js "prints git switch, git diff
     and git cherry-pick with the real branch and target"
-- [ ] 7.3 revive-format.js prints the cherry-pick range for several commits
+- [x] 7.3 revive-format.js prints the cherry-pick range for several commits
   - Covers: R6.3
   - First failing test: test/revive-format.test.js "a 3-commit grave also prints
     git cherry-pick <base7>..<newest7>"

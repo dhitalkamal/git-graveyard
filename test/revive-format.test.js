@@ -21,3 +21,14 @@ test('prints git switch, git diff and git cherry-pick with the real branch and t
     '',
   ].join('\n'));
 });
+
+test('a 3-commit grave also prints git cherry-pick <base7>..<newest7>', () => {
+  const out = formatRevive(lost({ commitCount: 3, base: sha('b'), target: sha('a') }));
+  assert.match(out, /^  git cherry-pick bbbbbbb\.\.aaaaaaa$/m);
+  assert.match(out, /^  git cherry-pick aaaaaaa$/m);
+});
+
+test('a root-commit grave and a one-commit grave leave the range line out', () => {
+  assert.doesNotMatch(formatRevive(lost({ commitCount: 3, base: null, target: sha('a') })), /cherry-pick \w+\.\./);
+  assert.doesNotMatch(formatRevive(lost({ commitCount: 1, base: sha('b'), target: sha('a') })), /cherry-pick \w+\.\./);
+});

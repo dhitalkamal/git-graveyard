@@ -7,6 +7,7 @@ export function nextCommands(r) {
     `git switch ${r.branch}`,
     `git diff HEAD...${r.branch}`,
     `git cherry-pick ${target}`,
+    ...(r.commitCount > 1 && r.base ? [`git cherry-pick ${short(r.base)}..${target}`] : []),
   ];
 }
 
