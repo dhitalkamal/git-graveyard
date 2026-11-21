@@ -22,7 +22,9 @@ revive(dir, id, { scan, baseEnv, warn }) runs these steps in order:
    (recovery.js), then delete the temp directory.
 8. Create the branch with update-ref and an all-zero old value, trying -2, -3 and so
    on (branch-write.js).
-9. Return { branch, id, kind, target, next, unsigned }. cli.js prints it.
+9. Return { branch, id, kind, target, skipped, path, commitCount, base, unborn,
+   unsigned, grave, plan }. cli.js prints it with revive-format.js, and next is
+   worked out there from these fields.
 
 Steps 1 to 6 write nothing. Only steps 7 and 8 write: new commit and tree objects,
 then one ref.
@@ -283,7 +285,7 @@ branch:
 New read command, allowed in the scanner:
 
 ```
-git for-each-ref --format=%(refname)%1f%(objectname)%1f%(trailers:key=Graveyard-Revived,valueonly,unfold,separator=%1d)%1e refs/heads/graveyard/
+git for-each-ref --format=%(refname)%1f%(objectname)%1f%(trailers:key=Graveyard-Revived,valueonly,unfold)%1e refs/heads/graveyard/
 ```
 
 raised.js parses it. Rules:
@@ -359,3 +361,41 @@ true in the repo, so git var fails.
 | R9 | The write runner |
 | R10 | Test plan; test helpers |
 | R11 | Scanner changes; Test plan |
+
+## Changes from the first design
+
+What the build changed, with the task that did it.
+
+- The trailer for-each-ref line has no separator option. git 2.54 printed "%1d" as
+  literal text, so values come one per line and raised.js splits on newlines (8.1).
+- gitw.js checks the exact forms of update-index (-z --index-info), read-tree (one
+  commit-ish, no flag) and write-tree (no argument), not only the command name. This
+  was added after task 1.6 as its own commit. update-ref also checks the old id
+  length against the object format.
+- git commit-tree never reads commit.gpgsign, so the -c commit.gpgsign=false flag is a
+  second guard, not the one that stops signing. revive.js reads the setting itself
+  to set unsigned (6.16, 6.17). The test proves it with a gpg.program marker and by
+  adding -S on purpose.
+- createBranch takes an optional exists(ref) function. Tests use it to reach the
+  1000-name limit without making 1000 refs (4.5).
+- revive.js checks that the objects a plan names exist before it creates anything
+  (Pruned, 6.8). It returns commitCount and base (first parent of the oldest commit)
+  for the cherry-pick range, and unborn for the unborn variant (7.7a).
+- Error classes: ReviveError and its subclasses are in src/revive-errors.js.
+  GitRefused and IndexGuard are in src/gitw.js and are not ReviveErrors, so the cli
+  gives them exit 2. UsageError for ids comes from args.js.
+- Scan crashed on an unborn HEAD because git worktree list prints an all-zero HEAD
+  for it. refs.js now skips it (6.18a). Git cannot read the HEAD reflog while HEAD is
+  unborn, so a deleted branch is then listed as lost commits. Revive works the same
+  either way. This is a known limit (6.19).
+- A second revive of a lost commits, deleted branch or ghost grave fails with "no
+  grave matches", because the first one made the work reachable (R4.6, 9.1).
+- Lost commits, deleted branch and ghost graves leave scan by reachability and are
+  not listed even with --all. Only a stash or ward stays in the result as raised,
+  by trailer or tip (8.7, 8.8, 8.9).
+- Test layout: revive.test.js, revive-safety.test.js and revive-states.test.js share
+  test/fixtures/revive-helpers.js, because one file would pass 300 lines. Task
+  titles that name test/revive.test.js live in one of the three. logging-git.js is a
+  git shim that logs each call and runs the real git (6.13).
+- revive-format.js also holds toJson and formatReviveJson (7.6). cli.js has a
+  runRevive function and prints with --json.
