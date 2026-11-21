@@ -110,7 +110,7 @@ No git in these tasks.
 
 Real git in a throwaway repo; hooks and signing are off through gitw.js.
 
-- [ ] 4.1 branch-write.js creates the branch at the target
+- [x] 4.1 branch-write.js creates the branch at the target
   - Covers: R4.3
   - First failing test: test/branch-write.test.js "creates
     refs/heads/graveyard/lost-commits-1a2b3c4 at the target with the reflog
