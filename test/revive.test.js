@@ -109,3 +109,13 @@ test('the deleted feature branch is revived at its old tip', async () => {
     assert.equal(git(fx.dir, 'rev-list', '--count', `${fx.deleted.tip}^{commit}`, '^main').trim(), '2');
   });
 });
+
+test('a ward grave is revived at the ward commit', async () => {
+  await withDisasters(async (fx, graves) => {
+    const grave = graves.find((g) => g.kind === 'ward-snapshot' && g.key === fx.ward.sha);
+    const result = await reviveChecked(fx, grave);
+    assert.equal(result.branch, `graveyard/ward-snapshot-${fx.ward.sha.slice(0, 7)}`);
+    assert.equal(git(fx.dir, 'rev-parse', `refs/heads/${result.branch}`).trim(), fx.ward.sha);
+    assert.equal(git(fx.dir, 'rev-parse', `refs/graveyard/ward/${fx.ward.name}`).trim(), fx.ward.sha);
+  });
+});

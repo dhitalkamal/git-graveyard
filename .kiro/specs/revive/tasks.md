@@ -206,7 +206,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R1.2
   - First failing test: test/revive.test.js "the deleted feature branch is
     revived at its old tip"
-- [ ] 6.7 revive a ward snapshot grave
+- [x] 6.7 revive a ward snapshot grave
   - Covers: R1.3
   - First failing test: test/revive.test.js "a ward grave is revived at the ward
     commit"
