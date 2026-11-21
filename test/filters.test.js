@@ -62,3 +62,20 @@ test('sort does not change its input and an unknown mode throws', () => {
   assert.deepEqual(gs, copy);
   assert.throws(() => sortGraves(gs, 'oldest'), /sort/);
 });
+
+test('raised graves are dropped without all and kept with it', () => {
+  const mk = (key, raisedOn) => ({ key, raisedOn, totals: { files: 20, added: 500, removed: 0 }, timeLeft: { ms: DAY }, diedAt: 1, seenAt: null });
+  const list = [mk('a', null), mk('b', 'graveyard/x'), mk('c', null)];
+  assert.deepEqual(filterGraves(list).map((g) => g.key), ['a', 'c']);
+  assert.deepEqual(filterGraves(list, { all: true }).map((g) => g.key), ['a', 'b', 'c']);
+  assert.deepEqual(filterGraves(list, { big: true }).map((g) => g.key), ['a', 'c']);
+});
+
+test('a raised grave never passes dying, and sort dying puts it with never', () => {
+  const raised = { key: 'r', raisedOn: 'graveyard/x', timeLeft: { ms: 1000 } };
+  const soon = { key: 's', raisedOn: null, timeLeft: { ms: 2000 } };
+  const never = { key: 'n', raisedOn: null, timeLeft: { ms: null } };
+  assert.equal(isDying(raised), false);
+  assert.deepEqual(filterGraves([raised, soon], { all: true, dying: true }).map((g) => g.key), ['s']);
+  assert.deepEqual(sortGraves([raised, never, soon], 'dying').map((g) => g.key), ['s', 'r', 'n']);
+});

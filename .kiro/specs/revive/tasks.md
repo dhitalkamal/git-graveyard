@@ -354,7 +354,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
     a graveyard branch tip carries its trailer, using one extra for-each-ref"
   - The branch is built by hand with commit-tree in the test. Every record has
     raisedOn.
-- [ ] 8.4 filters.js hides raised graves unless all
+- [x] 8.4 filters.js hides raised graves unless all
   - Covers: R11.3
   - First failing test: test/filters.test.js "raised graves are dropped without
     all and kept with it"
