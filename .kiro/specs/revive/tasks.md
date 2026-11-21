@@ -222,7 +222,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R3.8, R3.2, R3.3
   - First failing test: test/revive.test.js "the ghost branch holds
     recovered/<sha7>/<guessed path>, and blob.txt when there is no guess"
-- [ ] 6.11 revive removes its temp directory
+- [x] 6.11 revive removes its temp directory
   - Covers: R5.2
   - First failing test: test/revive.test.js "the temp directory is gone after
     success and after a failure"

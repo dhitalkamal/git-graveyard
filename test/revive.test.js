@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { revive } from '../src/revive.js';
@@ -171,4 +171,20 @@ test('the ghost branch holds recovered/<sha7>/<guessed path>, and blob.txt when 
     assert.equal(result.path, `recovered/${blob.slice(0, 7)}/blob.txt`);
     assert.equal(git(dir, 'show', `${result.branch}:recovered/${blob.slice(0, 7)}/blob.txt`), 'orphan\n');
   } finally { removeDir(dir); }
+});
+
+test('the temp directory is gone after success and after a failure', async () => {
+  await withDisasters(async (fx, graves) => {
+    const tmp = makeDir('graveyard-tmproot-');
+    try {
+      git(fx.dir, 'branch', 'graveyard');
+      const ghost = graves.find((g) => g.key === fx.ghost.blob);
+      await assert.rejects(() => revive(fx.dir, ghost.id, { now: NOW, warn: () => {}, tmpdir: tmp }), { name: 'BranchBlocked' });
+      assert.deepEqual(readdirSync(tmp), []);
+      git(fx.dir, 'branch', '-q', '-d', 'graveyard');
+      const stash = graves.find((g) => g.key === fx.stash.sha);
+      await revive(fx.dir, stash.id, { now: NOW, warn: () => {}, tmpdir: tmp });
+      assert.deepEqual(readdirSync(tmp), []);
+    } finally { removeDir(tmp); }
+  });
 });
