@@ -246,6 +246,6 @@ These tasks extend the skeleton from 4.4. They do not create cli.js or format.js
   - Covers: R12.6, R12.7, R12.8
   - First failing test: test/sandbox.test.js "refuses a non-empty folder without
     the marker"
-- [ ] 15.2 build journal entry for the scanner
+- [x] 15.2 build journal entry for the scanner
   - Covers: none (project rule)
   - First failing test: none; append docs/build-journal.md

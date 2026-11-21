@@ -125,3 +125,101 @@ All three hooks are registered on the Hooks page.
   in <path>", "Appended the text to the <path> file."), tested first. A live probe
   still came back ok, so the real payload differs from that guess. Next step:
   capture one real PostToolUse payload, then fix it test first.
+
+## 2026-11-21 - scanner (branch feat/scanner)
+
+What was built: the read-only scanner and the scan and show commands, 49 tasks, one
+commit each, test first. 204 tests pass. src has 28 files, the largest is
+src/lost.js at 123 lines. Nothing is merged yet.
+
+- Finding work: git.js runs git through execFile with a fixed env and a read-only
+  subcommand list. batch.js serves objects from one cat-file process. reflog.js,
+  fsck.js, objects.js, reach.js and lost.js find lost commits, split local from
+  remote-only ones, and name the killer from the newer reflog entry (never the
+  commit date). branches.js, stash.js, ghosts.js and seance.js find deleted
+  branches, dropped stashes and ghost files (Jaccard score against HEAD files).
+  wards.js reads refs/graveyard/ward/*.
+- Describing work: changes.js counts files and lines with diff-tree. gc-time.js,
+  pack-index.js, pack-mtimes.js, object-time.js and time-left.js estimate time left
+  from the reflog, a loose file, a cruft .mtimes file or a plain pack. ids.js gives
+  every grave a unique id and resolves sha prefixes.
+- Faces: args.js, filters.js, format.js, show.js, diffs.js and cli.js give
+  graveyard scan (--json, --big, --dying, --sort, --remotes, --no-ghosts) and
+  graveyard show <id>. Unknown flags exit 1 and name the valid ones. Every time left
+  says "estimate", and a rough one says "rough guess".
+- Fixture and sandbox: test/fixtures/disasters.js builds one repo with a reset that
+  drops 3 commits, a 12-file refactor, a deleted branch, a dropped stash with an
+  untracked file, a staged-then-discarded edit, a dangling commit, a linked
+  worktree that must not show, a force-pushed remote and a ward snapshot, with
+  packed modes cruft and plain. npm run sandbox builds it in ../graveyard-sandbox.
+
+Hooks. What is on record, nothing more:
+- guard-git blocked a real git push --force from the chat on 2026-11-16, before this
+  build. That is the only live catch in the record.
+- tests-on-stop prints nothing when tests are green, so a clean build shows no
+  output from it. No red Stop block is on record for the scanner tasks.
+- style-check was still not flagging live files at the last check (the dashboard
+  PostToolUse payload is not fully known). The scanner build did not rely on it:
+  after each task, LC_ALL=C grep -n '[^ -~]' on the changed files printed nothing.
+- No hook output appeared in this chat for tasks 9.1 to 15.1. I cannot say which
+  hooks fired in tasks 1.1 to 8.4, because nothing about them was written down.
+- Two blocks came from the Kiro Crew host, not from a repo hook. A safety policy
+  refused a shell heredoc because the test text contained the words of a
+  destructive git command (test data, not a command that ran), and an earlier one
+  refused text that looked like a git push. Both were fixed by writing the file with
+  the file tool. A batch guard also declined one test run that raced a file write,
+  and it was run again.
+
+What the property tests found: no bug in src. They found one bug in the tests
+twice: fast-check builds records with a null prototype, so assert.deepEqual against
+plain objects failed (tasks 1 to 5, and again in task 10.1). Both were fixed in the
+test by copying the records. Properties cover the reflog, fsck, objects, pack index,
+pack mtimes, gc-time, lost, branches, stash, seance, ids, changes, filters, args
+and format modules.
+
+The stash bug task 6.3 caught: the older of two stashes that git stash list still
+shows came back as a lost commits grave, because its commit lives only in the
+refs/stash reflog. The fix: run rev-list once over every reflog commit and keep
+only what the non-stash reflog commits reach. The same result feeds the dangling
+path, so a stash's index and untracked parents never become "reflog already
+expired" graves.
+
+The 8.3 mutation check: task 8.3 had no red run, because task 8.2 had already built
+the 200, 512 KB and binary limits. I broke isBinary on purpose, the test went red,
+and I restored the file with git checkout. Later tasks used the same method when a
+test passed at once: 11.5 (cruft path forced to the pack file time: the ghost test
+showed 14.6 days left, not 2), 12.3 (dying state turned into fading: "no dying
+grave"), 14.1 (scan appends to .git/config: both read-only tests failed) and 14.2
+(a 6 second delay: "scan took 6117 ms"; the first try, one git process per
+object, did not fail, because only 100 distinct shas exist).
+
+First dogfood find: graveyard scan in this repo found the pre-amend "add typed git
+errors", 994a47f. I checked it with plain git before writing this. git cat-file -t
+994a47f is commit, no branch contains it, and the HEAD reflog shows "commit: add
+typed git errors" at 06:19:41 +0545 and "commit (amend): add typed git errors" at
+06:19:49 +0545, which made 056cfca. The scanner prints killer "commit (amend): add
+typed git errors" (the whole reflog subject, which starts with "commit (amend)"),
+died 2026-11-17 00:34 UTC, and about 26 days left on 2026-11-21.
+
+End-of-build check on the sandbox (npm run sandbox, then the CLI inside it): each
+fixture disaster has the right kind, killer, died-at, time left and state. I did
+not trust the scanner for this. A script read the expected values with plain git:
+reflog times from git log -g --date=unix, loose object times with stat, and the
+30 day and 2 week lengths from the defaults, then compared them with the --json
+output. All 8 disasters match, and the 2 worktree HEADs are not graves. The check
+also found a real bug: time left was rounded down, so a ghost with 2 days left
+read "about 1 day". Rounding up fixed it and keeps the label in step with the
+dying cut-off (commit c3dc724, test first).
+
+Spec drift fixed in design.md: src/reach.js, ^<sha> lines on stdin, refs/stash
+reflog entries reachable but never candidates, src/tree-walk.js (added in 6.2,
+removed in 10.2), readCounts() in batch.js, the ghost source pair with blobs at both
+ends, pickNewest and parseLsTree in ghosts.js, args.js, time-left.js, diffs.js,
+show.js, the output format, and the error table. requirements.md R6.2 now says the
+ward id is the last ref segment.
+
+Kiro features used:
+- Spec-driven work: requirements.md, design.md and tasks.md in .kiro/specs/scanner,
+  one box ticked per commit.
+- Steering files with inclusion: always for the style, tech, structure and git rules.
+- Hooks for git guarding, style and tests (see the record above).
