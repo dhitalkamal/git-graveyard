@@ -341,7 +341,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - Covers: R11.1
   - First failing test: test/raised.test.js "property: format then parse returns
     the same refs, shas and trailer values"
-- [ ] 8.2 raised.js marks raised graves
+- [x] 8.2 raised.js marks raised graves
   - Covers: R11.2, R11.4, R11.6, R11.9
   - First failing test: test/raised.test.js "a grave whose key is in a trailer
     gets raisedOn the first branch in refname order"

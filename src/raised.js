@@ -11,3 +11,14 @@ export function parseTips(out) {
     return { ref, sha, revived: trailers.split('\n').filter(Boolean) };
   });
 }
+
+const NAMESPACE = 'refs/heads/graveyard/';
+
+// pure: returns new records with raisedOn set to a branch name or null
+export function markRaised(graves, tips) {
+  const own = tips.filter((t) => t.ref.startsWith(NAMESPACE)).sort((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
+  return graves.map((grave) => {
+    const hit = own.find((t) => t.revived.includes(grave.key) || (grave.kind === 'ward-snapshot' && t.sha === grave.key));
+    return { ...grave, raisedOn: hit ? hit.ref.slice('refs/heads/'.length) : null };
+  });
+}
