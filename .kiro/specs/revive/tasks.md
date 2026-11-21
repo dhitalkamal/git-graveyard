@@ -317,7 +317,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R6.7
   - First failing test: test/revive-format.test.js "json is one object with
     branch, id, kind, target and next"
-- [ ] 7.7 revive-format.js unborn and unsigned variants
+- [x] 7.7 revive-format.js unborn and unsigned variants
   - Covers: R5.8, Design: Output
   - First failing test: test/revive-format.test.js "an unborn HEAD prints git
     log <branch> and no git diff or cherry-pick line"

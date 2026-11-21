@@ -59,3 +59,20 @@ test('json is one object with branch, id, kind, target and next', () => {
   assert.equal(formatReviveJson(r), `${JSON.stringify(obj, null, 2)}\n`);
   assert.doesNotMatch(formatReviveJson(r), /[^\x20-\x7e\n]/);
 });
+
+test('an unborn HEAD prints git log <branch> and no git diff or cherry-pick line', () => {
+  const out = formatRevive(lost({ unborn: true }));
+  assert.match(out, /^  git switch graveyard\/lost-commits-1a2b3c4$/m);
+  assert.match(out, /^  git log graveyard\/lost-commits-1a2b3c4$/m);
+  assert.doesNotMatch(out, /git diff|cherry-pick/);
+});
+
+test('an unsigned recovery commit adds the line "recovery commit is unsigned."', () => {
+  assert.match(formatRevive(lost({ unsigned: true })), /^recovery commit is unsigned\.$/m);
+  assert.doesNotMatch(formatRevive(lost()), /unsigned/);
+});
+
+test('skipped untracked paths are reported', () => {
+  assert.match(formatRevive(lost({ skipped: 2 })), /^skipped 2 untracked paths that clash with tracked ones$/m);
+  assert.match(formatRevive(lost({ skipped: 1 })), /^skipped 1 untracked path that clashes with a tracked one$/m);
+});
