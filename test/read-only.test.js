@@ -62,3 +62,29 @@ test('scan in a cruft packed repo changes nothing either', async () => {
     removeDir(fx.dir);
   }
 });
+
+function importsOf(file) {
+  const text = readFileSync(file, 'utf8');
+  return [...text.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)].map((m) => join(file, '..', m[1]));
+}
+
+function reachable(entry) {
+  const seen = new Set();
+  const todo = [entry];
+  while (todo.length) {
+    const f = todo.pop();
+    if (seen.has(f)) continue;
+    seen.add(f);
+    todo.push(...importsOf(f));
+  }
+  return seen;
+}
+
+test('no import path from scan.js or show.js to gitw.js', () => {
+  const src = join(import.meta.dirname, '..', 'src');
+  for (const entry of ['scan.js', 'show.js']) {
+    const files = [...reachable(join(src, entry))];
+    assert.ok(files.length > 5, `${entry} walk found only ${files.length} files`);
+    assert.deepEqual(files.filter((f) => /gitw\.js$/.test(f)), [], entry);
+  }
+});

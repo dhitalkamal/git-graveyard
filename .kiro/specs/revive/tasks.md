@@ -52,7 +52,7 @@ gitw.js is the only file that starts a git command that writes.
     <graveyard@localhost> when git var fails"
   - Also: a GIT_INDEX_FILE in the caller environment never reaches commit-tree
     or update-ref.
-- [ ] 1.6 scan and show cannot reach gitw.js
+- [x] 1.6 scan and show cannot reach gitw.js
   - Covers: R9.1
   - First failing test: test/read-only.test.js "no import path from scan.js or
     show.js to gitw.js"
