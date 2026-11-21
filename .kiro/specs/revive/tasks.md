@@ -144,7 +144,7 @@ recovery.js, with a temporary index. Each test also checks that the temp directo
     tree plus recovered/<sha7>/<path>"
   - Check with git diff-tree: exactly one added path, every other path
     unchanged.
-- [ ] 5.2 ghost commit leaves the work tree alone
+- [x] 5.2 ghost commit leaves the work tree alone
   - Covers: R3.9
   - First failing test: test/recovery.test.js "the recovered file is not written
     to the work tree"

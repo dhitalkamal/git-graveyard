@@ -1,4 +1,6 @@
 import { test } from 'node:test';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { ghostCommit } from '../src/recovery.js';
 import { planRevive } from '../src/revive-plan.js';
@@ -28,5 +30,18 @@ test('the ghost commit tree is the HEAD tree plus recovered/<sha7>/<path>', asyn
     assert.equal(changes, `A\trecovered/${grave.key.slice(0, 7)}/src/new.js`);
     assert.equal(git(s.dir, 'show', `${commit}:recovered/${grave.key.slice(0, 7)}/src/new.js`), 'old version\n');
     assert.match(git(s.dir, 'log', '-1', '--format=%B', commit), /Graveyard-Revived: [0-9a-f]{40}/);
+  } finally { s.done(); }
+});
+
+test('[R3.9] the recovered file is not written to the work tree', async () => {
+  const s = await setup();
+  try {
+    const grave = ghostGrave(s.dir, 'old version\n');
+    const before = git(s.dir, 'status', '--porcelain', '--ignored');
+    const { commit } = await ghostCommit({ repo: s.repo, w: s.w, tempDir: s.tempDir, plan: planRevive(grave) });
+    assert.ok(commit);
+    assert.equal(existsSync(join(s.dir, 'recovered')), false);
+    assert.equal(git(s.dir, 'status', '--porcelain', '--ignored'), before);
+    assert.equal(git(s.dir, 'rev-parse', 'HEAD').trim(), git(s.dir, 'rev-parse', `${commit}^`).trim());
   } finally { s.done(); }
 });
