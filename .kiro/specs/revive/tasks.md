@@ -387,7 +387,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - Covers: R11.10
   - First failing test: test/scan-raised.test.js "after a commit on the revived
     branch the stash grave is listed again (known limit)"
-- [ ] 8.11 scanner spec files updated
+- [x] 8.11 scanner spec files updated
   - Covers: Design: Scanner changes
   - First failing test: test/spec-sync.test.js "scanner requirements.md and
     design.md name raisedOn, --all and the trailer for-each-ref line"

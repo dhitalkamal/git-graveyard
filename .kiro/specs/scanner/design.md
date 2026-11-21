@@ -25,7 +25,8 @@ order:
 8. Count files and lines per grave (changes.js).
 9. Work out time left and state from now (gc-time.js, object-time.js,
    time-left.js).
-10. Fill the record defaults, sort newest first and assign ids (ids.js).
+10. Fill the record defaults, mark raised graves (raised.js, one for-each-ref call
+    over refs/heads/graveyard/), sort newest first and assign ids (ids.js).
 
 show(dir, id) runs scan, resolves the id, then builds the full diff for that one
 grave (show.js, diffs.js). Diffs are never built during a scan (R6.8).
@@ -88,13 +89,14 @@ bin/graveyard.js only calls cli.run(process.argv.slice(2)) and exits with its co
   timeLeft: { ms: number | null,     // null means never
               clock: 'reflog' | 'object' | 'cruft' | 'pack' | 'never',
               rough: boolean, estimate: true },
-  state: 'fresh' | 'fading' | 'dying',
+  state: 'fresh' | 'fading' | 'dying',   // --json prints 'raised' when raisedOn is set
+  raisedOn: string | null,           // graveyard/<kind>-<sha7> branch made by revive
   guess: { path, score } | null,     // ghosts only, score is a whole percent
   source: { pairs: [[from, to, label]] }  // what to diff; internal, not in --json
 }
 ```
 
-scan() fills diedAtLabel, seenAt and guess with null when a kind does not set them,
+scan() fills diedAtLabel, seenAt, guess and raisedOn with null when a kind does not set them,
 so every record has every field. A ward sets its own id (w:<last ref segment>); ids.js
 keeps it and assigns the others.
 
@@ -130,6 +132,7 @@ Output is parsed with -z or %x1f and %x1e separators, never with spaces.
 | git rev-parse --git-dir --git-common-dir --show-toplevel --show-object-format | find the repo and its paths; exit 128 means not a repo (R8.11) |
 | git rev-parse --git-path objects | objects dir, right for linked worktrees too |
 | git for-each-ref --format=%(objectname)%1f%(*objectname)%1f%(refname)%1e | live refs, tags peeled; ward refs are picked from the same output (R5.1) |
+| git for-each-ref --format=%(refname)%1f%(objectname)%1f%(trailers:key=Graveyard-Revived,valueonly,unfold)%1e refs/heads/graveyard/ | tips and Graveyard-Revived trailers of revived branches (raised.js, revive R11). Values print one per line; no separator option is needed |
 | git rev-parse --verify -q HEAD | HEAD; empty on an unborn branch |
 | git worktree list --porcelain | HEAD of every linked worktree (R1.11) |
 | git log -g --all --date=unix --no-show-signature --format=%H%x1f%gD%x1f%gs%x1e | every reflog entry: new sha, ref with entry time, subject (R1.1) |
@@ -398,6 +401,24 @@ with no guess shows the blob as a new file named unknown-<sha7>.
 
 --json prints a JSON array of the records without source. Times (diedAt, seenAt.at,
 commit dates) are ISO 8601 strings; timeLeft.ms stays a number or null.
+
+## Raised graves (added by the revive build)
+
+- raised.js marks a grave raised when its key is a Graveyard-Revived trailer value on
+  the tip of a branch under refs/heads/graveyard/, or, for a ward, when its key is
+  such a tip. raisedOn is the first matching branch in refname order, without the
+  refs/heads/ prefix. A trailer on any other ref is ignored.
+- scan() always returns raised graves, marked. filters.js drops them unless --all
+  is given. show and revive call scan directly and see them.
+- Lost commits, deleted branches and ghosts are not raised by trailer: the new branch
+  makes their commits or blob reachable, so scan stops reporting them at all, with or
+  without --all. Only stashes and wards stay in the result as raised.
+- Only the tip is read, so a commit on top of a revived branch brings the stash grave
+  back into the list (known limit).
+- With an unborn HEAD git cannot read the HEAD reflog, so a deleted branch is listed
+  as lost commits there (known limit).
+- liveRefs ignores the all-zero HEAD that git worktree list prints for an unborn
+  worktree.
 
 ## Changes from the first design
 
