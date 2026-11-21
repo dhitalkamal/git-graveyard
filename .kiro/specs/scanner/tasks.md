@@ -220,7 +220,7 @@ These tasks extend the skeleton from 4.4. They do not create cli.js or format.js
   - Covers: R8.10, R8.13
   - First failing test: test/cli.test.js "property: any unknown flag is a
     UsageError"
-- [ ] 13.4 graveyard scan gains filters, --json and every exit code
+- [x] 13.4 graveyard scan gains filters, --json and every exit code
   - Covers: R8.1, R8.2, R8.9, R8.11, R8.12
   - First failing test: test/cli.test.js "outside a repo it prints the message and
     exits 1"

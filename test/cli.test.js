@@ -4,7 +4,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildDisasters } from './fixtures/disasters.js';
-import { removeDir } from './fixtures/repo.js';
+import { tmpdir } from 'node:os';
+import { removeDir, makeDir, makeRepo } from './fixtures/repo.js';
 
 const root = new URL('..', import.meta.url);
 const bin = fileURLToPath(new URL('bin/graveyard.js', root));
@@ -71,6 +72,101 @@ test('an unknown flag exits 1 and names it and the valid ones', () => {
     assert.equal(r.code, 1);
     assert.equal(r.stdout, '');
     assert.match(r.stderr, /unknown option --cwd-test\. Valid: .*--remotes/);
+  } finally {
+    removeDir(fx.dir);
+  }
+});
+
+function envWith(extra = {}) {
+  return { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', ...extra };
+}
+
+test('outside a repo it prints the message and exits 1', () => {
+  const dir = makeDir('graveyard-norepo-');
+  try {
+    const r = spawnSync(process.execPath, [bin], {
+      cwd: dir, encoding: 'utf8', env: envWith({ GIT_CEILING_DIRECTORIES: tmpdir() }),
+    });
+    assert.equal(r.status, 1);
+    assert.equal(r.stdout, '');
+    assert.match(r.stderr, /^not a git repository: .+\. Run graveyard from inside a repo\.\n$/);
+  } finally {
+    removeDir(dir);
+  }
+});
+
+test('with git off PATH it prints the message and exits 1', () => {
+  const dir = makeDir('graveyard-nogit-');
+  try {
+    const r = spawnSync(process.execPath, [bin], { cwd: dir, encoding: 'utf8', env: envWith({ PATH: '' }) });
+    assert.equal(r.status, 1);
+    assert.equal(r.stderr, 'git not found on PATH. Install git and try again.\n');
+  } finally {
+    removeDir(dir);
+  }
+});
+
+test('a git failure mid-scan exits 2 with the first stderr line', async () => {
+  const { run } = await import('../src/cli.js');
+  const { GitFailed } = await import('../src/git.js');
+  const lines = [];
+  const code = await run([], {
+    scan: async () => { throw new GitFailed('fsck', 'error: bad object\nmore'); },
+    out: { write() {} }, err: { write: (s) => lines.push(s) },
+  });
+  assert.equal(code, 2);
+  assert.equal(lines.join(''), 'git fsck failed: error: bad object. Run git fsck to check the repo.\n');
+});
+
+test('an empty repo prints no graves found and exits 0', () => {
+  const dir = makeRepo();
+  try {
+    const r = graveyard(dir, []);
+    assert.equal(r.code, 0);
+    assert.equal(r.stdout, 'no graves found\n');
+    assert.equal(graveyard(dir, ['--json']).stdout, '[]\n');
+  } finally {
+    removeDir(dir);
+  }
+});
+
+test('--json prints only a JSON array, no source, times as ISO strings', () => {
+  const fx = buildDisasters({ now: Date.now() });
+  try {
+    const r = graveyard(fx.dir, ['--json']);
+    assert.equal(r.code, 0, r.stderr);
+    const graves = JSON.parse(r.stdout);
+    assert.ok(Array.isArray(graves) && graves.length >= 5);
+    for (const g of graves) {
+      assert.ok(!('source' in g), g.id);
+      assert.ok(g.diedAt === null || /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(g.diedAt), g.id);
+      if (g.seenAt) assert.match(g.seenAt.at, /^\d{4}-\d\d-\d\dT/);
+      for (const c of g.commits) assert.match(c.date, /^\d{4}-\d\d-\d\dT/);
+    }
+    const lost = graves.find((g) => g.key === fx.reset3.tip);
+    assert.equal(lost.diedAt, new Date(Math.floor(fx.reset3.killedAt / 1000) * 1000).toISOString());
+  } finally {
+    removeDir(fx.dir);
+  }
+});
+
+test('--dying and --big keep only graves that pass, --sort orders them', () => {
+  const fx = buildDisasters({ now: Date.now() });
+  try {
+    const all = JSON.parse(graveyard(fx.dir, ['--json']).stdout);
+    const dying = JSON.parse(graveyard(fx.dir, ['--json', '--dying']).stdout);
+    assert.ok(dying.length > 0 && dying.length < all.length);
+    for (const g of dying) assert.ok(g.timeLeft.ms !== null && g.timeLeft.ms <= 3 * 86400000, g.id);
+    const big = JSON.parse(graveyard(fx.dir, ['--json', '--big']).stdout);
+    assert.ok(big.length > 0 && big.length < all.length);
+    for (const g of big) assert.ok(g.totals.added + g.totals.removed >= 100 || g.totals.files >= 10, g.id);
+    const both = JSON.parse(graveyard(fx.dir, ['--json', '--big', '--dying']).stdout);
+    assert.deepEqual(both.map((g) => g.id), big.filter((g) => dying.some((d) => d.id === g.id)).map((g) => g.id));
+    const sorted = JSON.parse(graveyard(fx.dir, ['--json', '--sort', 'dying']).stdout);
+    const left = sorted.map((g) => g.timeLeft.ms ?? Infinity);
+    assert.deepEqual(left, [...left].sort((a, b) => a - b));
+    const biggest = JSON.parse(graveyard(fx.dir, ['--json', '--sort=biggest']).stdout);
+    assert.equal(biggest[0].id, 'c:' + fx.refactor.tip.slice(0, 7));
   } finally {
     removeDir(fx.dir);
   }

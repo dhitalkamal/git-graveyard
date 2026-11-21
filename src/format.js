@@ -71,3 +71,15 @@ export function formatScan(graves) {
   if (!graves.length) return 'no graves found\n';
   return `${graves.map(formatGrave).join('\n\n')}\n`;
 }
+
+const iso = (ms) => new Date(ms).toISOString();
+
+// grave records for --json: no source, times as ISO 8601 strings
+export function toJson(graves) {
+  return graves.map(({ source, ...g }) => ({
+    ...g,
+    diedAt: g.diedAt === null ? null : iso(g.diedAt),
+    seenAt: g.seenAt ? { ...g.seenAt, at: iso(g.seenAt.at) } : null,
+    commits: g.commits.map((c) => ({ ...c, date: iso(c.date) })),
+  }));
+}

@@ -85,3 +85,15 @@ test('scan output joins graves and is plain ASCII', () => {
   assert.equal(out.split('\n\n').length, 2);
   assert.doesNotMatch(out, /[^\x20-\x7e\n]/);
 });
+
+test('toJson drops source and turns times into ISO strings', async () => {
+  const { toJson } = await import('../src/format.js');
+  const g = grave({ source: { pairs: [] }, seenAt: { label: 'staged at', at: T }, commits: [{ sha: 'a', date: T }] });
+  const [j] = toJson([g]);
+  assert.ok(!('source' in j));
+  assert.equal(j.diedAt, '2026-10-20T12:00:00.000Z');
+  assert.deepEqual(j.seenAt, { label: 'staged at', at: '2026-10-20T12:00:00.000Z' });
+  assert.equal(j.commits[0].date, '2026-10-20T12:00:00.000Z');
+  assert.equal(toJson([grave({ diedAt: null, commits: [] })])[0].diedAt, null);
+  assert.ok('source' in g, 'the input is not changed');
+});
