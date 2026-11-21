@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
 import { symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { devNull } from 'node:os';
@@ -143,4 +144,40 @@ test('the new branch reflog first line is graveyard: revive <id>', async () => {
     assert.equal(log, 'graveyard: revive c:1a2b3c4');
     await assert.rejects(() => w.run(['update-ref', '-m', 'graveyard: revive c:1a2b3c4', 'refs/heads/graveyard/x-1', head, Z40]));
   } finally { removeDir(dir); removeDir(tempDir); }
+});
+
+function bareEnv(home) {
+  const env = {};
+  for (const [k, v] of Object.entries(process.env)) if (!k.startsWith('GIT_')) env[k] = v;
+  return { ...env, HOME: home, XDG_CONFIG_HOME: home, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_SYSTEM: devNull };
+}
+
+test('commit-tree uses Graveyard <graveyard@localhost> when git var fails', async () => {
+  const dir = makeDir('graveyard-noid-');
+  const home = makeDir('graveyard-home-');
+  const tempDir = makeDir('graveyard-temp-');
+  try {
+    const baseEnv = bareEnv(home);
+    execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir, env: baseEnv });
+    execFileSync('git', ['config', 'user.useConfigOnly', 'true'], { cwd: dir, env: baseEnv });
+    assert.throws(() => execFileSync('git', ['var', 'GIT_AUTHOR_IDENT'], { cwd: dir, env: baseEnv, stdio: 'pipe' }));
+    const tree = execFileSync('git', ['hash-object', '-t', 'tree', '-w', '--stdin'], { cwd: dir, env: baseEnv, input: '' }).toString().trim();
+    const w = openWriter({ repo: await openRepo(dir, { baseEnv }), tempDir, baseEnv });
+    const sha = (await w.run(['commit-tree', tree], { input: 'x\n' })).trim();
+    const body = execFileSync('git', ['cat-file', '-p', sha], { cwd: dir, env: baseEnv }).toString();
+    assert.match(body, /^author Graveyard <graveyard@localhost> /m);
+    assert.match(body, /^committer Graveyard <graveyard@localhost> /m);
+    assert.equal(execFileSync('git', ['config', '--local', '--list'], { cwd: dir, env: baseEnv }).toString().includes('graveyard'), false);
+  } finally { removeDir(dir); removeDir(home); removeDir(tempDir); }
+});
+
+test('a GIT_INDEX_FILE in the caller environment never reaches commit-tree or update-ref', async () => {
+  const fake = makeFakeGit();
+  const w = openWriter({ repo: { dir: '/', top: '/', format: 'sha1' }, tempDir: fake.dir, baseEnv: { ...fake.baseEnv, GIT_INDEX_FILE: '/real/repo/.git/index' } });
+  try {
+    await w.run(['commit-tree', 'abc']);
+    await w.run(goodRef);
+    assert.equal(fake.raw().includes('/real/repo'), false);
+    assert.ok(fake.raw().includes('index=unset'));
+  } finally { removeDir(fake.dir); }
 });

@@ -46,7 +46,7 @@ gitw.js is the only file that starts a git command that writes.
     refuses a message that does not start with "graveyard: revive ", accepts the
     exact form, and a real-git test "the new branch reflog first line is
     graveyard: revive <id>".
-- [ ] 1.5 gitw.js identity fallback, and no inherited GIT_INDEX_FILE
+- [x] 1.5 gitw.js identity fallback, and no inherited GIT_INDEX_FILE
   - Covers: R8.8
   - First failing test: test/gitw.test.js "commit-tree uses Graveyard
     <graveyard@localhost> when git var fails"

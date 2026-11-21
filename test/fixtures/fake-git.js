@@ -15,7 +15,7 @@ export function makeFakeGit() {
   return {
     dir,
     baseEnv,
-    calls: () => (existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter((l) => l && !/^(index|author)=/.test(l)) : []),
+    calls: () => (existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter((l) => l && !/^(index|author)=/.test(l) && !/ var GIT_/.test(l)) : []),
     raw: () => (existsSync(log) ? readFileSync(log, 'utf8') : ''),
   };
 }

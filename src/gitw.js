@@ -60,7 +60,47 @@ function spawnWrite(args, { cwd, env }) {
   return spawn('git', [...OFF, ...GIT_FLAGS, ...args], { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
 }
 
+const FALLBACK_IDENTITY = {
+  GIT_AUTHOR_NAME: 'Graveyard', GIT_AUTHOR_EMAIL: 'graveyard@localhost',
+  GIT_COMMITTER_NAME: 'Graveyard', GIT_COMMITTER_EMAIL: 'graveyard@localhost',
+};
+
+function exec(args, { cwd, env, input }) {
+  return new Promise((resolve, reject) => {
+    const child = spawnWrite(args, { cwd, env });
+    const out = [];
+    const err = [];
+    let failed = false;
+    child.stdout.on('data', (d) => out.push(d));
+    child.stderr.on('data', (d) => err.push(d));
+    child.on('error', (e) => {
+      failed = true;
+      reject(e.code === 'ENOENT' ? new GitMissing() : e);
+    });
+    child.on('close', (code) => {
+      if (failed) return;
+      if (code !== 0) reject(failureOf(args, code, Buffer.concat(err).toString(), cwd));
+      else resolve(Buffer.concat(out).toString('utf8'));
+    });
+    child.stdin.on('error', () => {});
+    child.stdin.end(input ?? '');
+  });
+}
+
 export function openWriter({ repo, tempDir, baseEnv = process.env }) {
+  const cwd = repo.top ?? repo.dir;
+  let identity = null;
+  // git var is a read; it picks the identity git itself would use
+  const findIdentity = async (env) => {
+    try {
+      await exec(['var', 'GIT_AUTHOR_IDENT'], { cwd, env });
+      await exec(['var', 'GIT_COMMITTER_IDENT'], { cwd, env });
+      return {};
+    } catch {
+      return FALLBACK_IDENTITY;
+    }
+  };
+
   async function run(args, { input, indexFile } = {}) {
     checkWrite(args, repo.format);
     const env = { ...baseEnv, ...FIXED_ENV };
@@ -69,25 +109,11 @@ export function openWriter({ repo, tempDir, baseEnv = process.env }) {
       checkIndex(indexFile, tempDir);
       env.GIT_INDEX_FILE = indexFile;
     }
-    return new Promise((resolve, reject) => {
-      const child = spawnWrite(args, { cwd: repo.top ?? repo.dir, env });
-      const out = [];
-      const err = [];
-      let failed = false;
-      child.stdout.on('data', (d) => out.push(d));
-      child.stderr.on('data', (d) => err.push(d));
-      child.on('error', (e) => {
-        failed = true;
-        reject(e.code === 'ENOENT' ? new GitMissing() : e);
-      });
-      child.on('close', (code) => {
-        if (failed) return;
-        if (code !== 0) reject(failureOf(args, code, Buffer.concat(err).toString(), repo.dir));
-        else resolve(Buffer.concat(out).toString('utf8'));
-      });
-      child.stdin.on('error', () => {});
-      child.stdin.end(input ?? '');
-    });
+    if (args[0] === 'commit-tree') {
+      identity ??= await findIdentity(env);
+      Object.assign(env, identity);
+    }
+    return exec(args, { cwd, env, input });
   }
   return { run };
 }
