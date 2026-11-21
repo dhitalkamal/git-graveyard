@@ -49,6 +49,15 @@ export async function ghostCommit({ repo, w, tempDir, plan }) {
   return { commit, path: plan.path };
 }
 
+// "<mode> <type> <sha>\t<path>" records, NUL separated
+function parseTree(out) {
+  return out.split('\0').filter(Boolean).map((rec) => {
+    const [meta, path] = [rec.slice(0, rec.indexOf('\t')), rec.slice(rec.indexOf('\t') + 1)];
+    const [mode, type, sha] = meta.split(' ');
+    return { mode, type, sha, path };
+  });
+}
+
 async function parentsOf(repo, sha) {
   const text = await read(repo, ['cat-file', 'commit', sha]);
   const header = text.split('\n\n')[0];
@@ -58,8 +67,13 @@ async function parentsOf(repo, sha) {
 // the stash tree on top of the commit the stash was made from
 export async function stashCommit({ repo, w, tempDir, plan }) {
   const indexFile = join(tempDir, 'index');
-  const [base] = await parentsOf(repo, plan.source);
+  const [base, , third] = await parentsOf(repo, plan.source);
   await w.run(['read-tree', plan.source], { indexFile });
+  if (third) {
+    const entries = parseTree(await read(repo, ['ls-tree', '-r', '-z', third]));
+    const input = entries.map((e) => `${e.mode} ${e.sha}\t${e.path}\0`).join('');
+    await w.run(['update-index', '-z', '--index-info'], { indexFile, input });
+  }
   const tree = (await w.run(['write-tree'], { indexFile })).trim();
   const commit = (await w.run(['commit-tree', tree, '-p', base], { input: plan.message })).trim();
   return { commit, skipped: 0 };

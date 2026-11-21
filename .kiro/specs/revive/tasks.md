@@ -162,7 +162,7 @@ recovery.js, with a temporary index. Each test also checks that the temp directo
   - Covers: R2.1, R2.2
   - First failing test: test/recovery.test.js "the stash recovery commit has the
     stash tree and the first parent as its only parent"
-- [ ] 5.6 stash commit adds the untracked files
+- [x] 5.6 stash commit adds the untracked files
   - Covers: R2.3, R2.8
   - First failing test: test/recovery.test.js "git diff parent..recovery lists
     the tracked changes and the untracked file, nothing else"

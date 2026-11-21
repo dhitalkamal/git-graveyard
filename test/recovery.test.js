@@ -113,3 +113,15 @@ test('the stash recovery commit has the stash tree and the first parent as its o
     assert.match(git(s.dir, 'log', '-1', '--format=%s', commit), /^graveyard: revive stash [0-9a-f]{7}, /);
   } finally { s.done(); }
 });
+
+test('[R2.8] git diff parent..recovery lists the tracked changes and the untracked file, nothing else', async () => {
+  const s = await setup();
+  try {
+    const grave = dropStash(s.dir, { untracked: { 'notes/ideas.md': 'idea\n', 'top.txt': 'top\n' } });
+    const { commit } = await stashCommit({ repo: s.repo, w: s.w, tempDir: s.tempDir, plan: planRevive(grave) });
+    const changes = git(s.dir, 'diff-tree', '-r', '--name-status', `${commit}^`, commit).trim().split('\n').sort();
+    assert.deepEqual(changes, ['A\tnotes/ideas.md', 'A\ttop.txt', 'M\ta.txt']);
+    assert.equal(git(s.dir, 'show', `${commit}:notes/ideas.md`), 'idea\n');
+    assert.equal(git(s.dir, 'rev-list', '--parents', '-1', commit).trim().split(' ').length, 2);
+  } finally { s.done(); }
+});
