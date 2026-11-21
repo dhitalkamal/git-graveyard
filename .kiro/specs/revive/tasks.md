@@ -154,7 +154,7 @@ recovery.js, with a temporary index. Each test also checks that the temp directo
     has the path with other content and creates nothing"
   - Then: a file where a directory must go, a tree at the full path, and the
     same blob at the same path (allowed).
-- [ ] 5.4 ghost commit on an unborn HEAD is a root commit
+- [x] 5.4 ghost commit on an unborn HEAD is a root commit
   - Covers: R8.3
   - First failing test: test/recovery.test.js "an unborn HEAD gives a root
     commit with only the recovered file"

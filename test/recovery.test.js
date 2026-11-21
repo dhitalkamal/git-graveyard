@@ -7,6 +7,7 @@ import { planRevive } from '../src/revive-plan.js';
 import { openWriter } from '../src/gitw.js';
 import { openRepo } from '../src/repo.js';
 import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
+import { unbornRepo } from './fixtures/repo-states.js';
 
 async function setup(dir = makeRepo()) {
   const tempDir = makeDir('graveyard-temp-');
@@ -74,5 +75,17 @@ test('[R3.6] fails with PathClash when HEAD has the path with other content and 
     const same = git(s.dir, 'rev-parse', 'HEAD:a.txt').trim();
     const { commit } = await ghostCommit({ repo: s.repo, w: s.w, tempDir: s.tempDir, plan: planAt(same, 'a.txt') });
     assert.equal(git(s.dir, 'rev-parse', `${commit}^{tree}`).trim(), git(s.dir, 'rev-parse', 'HEAD^{tree}').trim());
+  } finally { s.done(); }
+});
+
+test('[R8.3] an unborn HEAD gives a root commit with only the recovered file', async () => {
+  const s = await setup(unbornRepo());
+  try {
+    const grave = ghostGrave(s.dir, 'lonely\n');
+    const { commit } = await ghostCommit({ repo: s.repo, w: s.w, tempDir: s.tempDir, plan: planRevive(grave) });
+    assert.equal(git(s.dir, 'rev-list', '--parents', '-1', commit).trim(), commit);
+    assert.equal(git(s.dir, 'ls-tree', '-r', '--name-only', commit).trim(), `recovered/${grave.key.slice(0, 7)}/src/new.js`);
+    assert.equal(git(s.dir, 'symbolic-ref', 'HEAD').trim(), 'refs/heads/main');
+    assert.equal(git(s.dir, 'for-each-ref').trim(), '');
   } finally { s.done(); }
 });
