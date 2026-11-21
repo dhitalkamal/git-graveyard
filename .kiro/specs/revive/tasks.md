@@ -401,7 +401,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - First failing test: test/revive.test.js "a stash revived twice gets
     graveyard/dropped-stash-<sha7> then -2, the first branch unchanged"
   - Needs section 8: the second revive finds the raised grave.
-- [ ] 9.2 scan and show stay read-only after revive exists
+- [x] 9.2 scan and show stay read-only after revive exists
   - Covers: R9.4
   - First failing test: test/read-only.test.js "scan and show after a revive
     leave refs, index, config and work tree byte for byte unchanged"
