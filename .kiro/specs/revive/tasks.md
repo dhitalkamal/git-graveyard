@@ -148,7 +148,7 @@ recovery.js, with a temporary index. Each test also checks that the temp directo
   - Covers: R3.9
   - First failing test: test/recovery.test.js "the recovered file is not written
     to the work tree"
-- [ ] 5.3 ghost commit refuses a clashing path
+- [x] 5.3 ghost commit refuses a clashing path
   - Covers: R3.6
   - First failing test: test/recovery.test.js "fails with PathClash when HEAD
     has the path with other content and creates nothing"

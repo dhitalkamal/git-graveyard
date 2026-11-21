@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { git } from './git.js';
+import { PathClash } from './revive-errors.js';
 
 const read = (repo, args, opts = {}) => git(args, { cwd: repo.top ?? repo.dir, baseEnv: repo.baseEnv, ...opts });
 
@@ -11,11 +12,36 @@ async function headOf(repo) {
   }
 }
 
+async function entryAt(repo, head, path) {
+  const env = { ...(repo.baseEnv ?? process.env), GIT_LITERAL_PATHSPECS: '1' };
+  const out = await read(repo, ['ls-tree', '-z', head, '--', path], { baseEnv: env });
+  const first = out.split('\0')[0];
+  if (!first) return null;
+  const [meta] = first.split('\t');
+  const [, type, sha] = meta.split(' ');
+  return { type, sha };
+}
+
+// update-index --index-info replaces a clashing entry without a word, so look first
+async function checkPath(repo, head, plan) {
+  const parts = plan.path.split('/');
+  for (let n = 1; n <= parts.length; n++) {
+    const entry = await entryAt(repo, head, parts.slice(0, n).join('/'));
+    if (!entry) return;
+    const full = n === parts.length;
+    if (!full && entry.type !== 'tree') throw new PathClash(plan.id, plan.path);
+    if (full && (entry.type !== 'blob' || entry.sha !== plan.blob)) throw new PathClash(plan.id, plan.path);
+  }
+}
+
 // HEAD tree plus one file; the real index and the work tree are never used
 export async function ghostCommit({ repo, w, tempDir, plan }) {
   const indexFile = join(tempDir, 'index');
   const head = await headOf(repo);
-  if (head) await w.run(['read-tree', head], { indexFile });
+  if (head) {
+    await checkPath(repo, head, plan);
+    await w.run(['read-tree', head], { indexFile });
+  }
   await w.run(['update-index', '-z', '--index-info'], { indexFile, input: `100644 ${plan.blob}\t${plan.path}\0` });
   const tree = (await w.run(['write-tree'], { indexFile })).trim();
   const parents = head ? ['-p', head] : [];

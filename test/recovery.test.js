@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { ghostCommit } from '../src/recovery.js';
@@ -43,5 +43,36 @@ test('[R3.9] the recovered file is not written to the work tree', async () => {
     assert.equal(existsSync(join(s.dir, 'recovered')), false);
     assert.equal(git(s.dir, 'status', '--porcelain', '--ignored'), before);
     assert.equal(git(s.dir, 'rev-parse', 'HEAD').trim(), git(s.dir, 'rev-parse', `${commit}^`).trim());
+  } finally { s.done(); }
+});
+
+function planAt(blob, path) {
+  return { type: 'ghost', blob, path, message: 'graveyard: revive ghost file x, y\n\nGraveyard-Revived: x\n', id: 'g:x' };
+}
+
+test('[R3.6] fails with PathClash when HEAD has the path with other content and creates nothing', async () => {
+  const s = await setup();
+  try {
+    mkdirSync(join(s.dir, 'src'));
+    writeFileSync(join(s.dir, 'src', 'cart.js'), 'x\n');
+    git(s.dir, 'add', 'src');
+    git(s.dir, 'commit', '-q', '-m', 'add src');
+    const other = ghostGrave(s.dir, 'other\n').key;
+    const commits = () => git(s.dir, 'rev-list', '--all', '--count').trim();
+    const before = commits();
+    const clashes = {
+      'other content at the same path': 'a.txt',
+      'a file where a directory must go': 'a.txt/inside.txt',
+      'a tree at the full path': 'src',
+      'a nested file where a directory must go': 'src/cart.js/x/y',
+    };
+    for (const [name, path] of Object.entries(clashes)) {
+      await assert.rejects(() => ghostCommit({ repo: s.repo, w: s.w, tempDir: s.tempDir, plan: planAt(other, path) }), (e) => e.name === 'PathClash' && e.message.includes(`${path} already exists in HEAD`), name);
+    }
+    assert.equal(commits(), before);
+    assert.equal(existsSync(join(s.tempDir, 'index')), false);
+    const same = git(s.dir, 'rev-parse', 'HEAD:a.txt').trim();
+    const { commit } = await ghostCommit({ repo: s.repo, w: s.w, tempDir: s.tempDir, plan: planAt(same, 'a.txt') });
+    assert.equal(git(s.dir, 'rev-parse', `${commit}^{tree}`).trim(), git(s.dir, 'rev-parse', 'HEAD^{tree}').trim());
   } finally { s.done(); }
 });

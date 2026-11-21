@@ -18,3 +18,10 @@ export class NoFreeName extends ReviveError {
     super(`no free branch name for ${base}. Delete old graveyard/ branches, then run revive again.`);
   }
 }
+
+export class PathClash extends ReviveError {
+  constructor(id, path) {
+    super(`cannot revive ${id}: ${path} already exists in HEAD. Nothing was created. Run graveyard show ${id} to read the blob instead.`);
+    this.path = path;
+  }
+}
