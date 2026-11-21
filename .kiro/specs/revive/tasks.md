@@ -237,7 +237,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R5.3
   - First failing test: test/revive.test.js "a git shim on PATH logs no
     checkout, switch, reset, restore or index write outside GIT_INDEX_FILE"
-- [ ] 6.14 revive writes only the recovery objects and one ref
+- [x] 6.14 revive writes only the recovery objects and one ref
   - Covers: R5.4, R5.5
   - First failing test: test/revive.test.js "a stash revive adds exactly one
     commit, the new trees, and one ref"

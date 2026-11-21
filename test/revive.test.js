@@ -238,3 +238,40 @@ test('a git shim on PATH logs no checkout, switch, reset, restore or index write
     } finally { removeDir(shim.dir); removeDir(tmp); }
   });
 });
+
+function allObjects(dir) {
+  const out = git(dir, 'cat-file', '--batch-all-objects', '--batch-check=%(objectname) %(objecttype)').trim().split('\n');
+  return new Map(out.map((l) => l.split(' ')));
+}
+
+test('a stash revive adds exactly one commit, the new trees, and one ref', async () => {
+  await withDisasters(async (fx, graves) => {
+    const objects = allObjects(fx.dir);
+    const refs = git(fx.dir, 'for-each-ref', '--format=%(refname)').trim().split('\n');
+    const result = await reviveChecked(fx, graves.find((g) => g.key === fx.stash.sha));
+    const added = [...allObjects(fx.dir)].filter(([sha]) => !objects.has(sha));
+    const count = (type) => added.filter(([, t]) => t === type).length;
+    assert.equal(count('commit'), 1);
+    assert.deepEqual(added.filter(([, t]) => t === 'commit').map(([s]) => s), [result.target]);
+    assert.equal(count('blob'), 0);
+    assert.equal(count('tag'), 0);
+    assert.equal(count('tree'), 1, 'the new root tree; the notes tree already exists in the stash');
+    const after = git(fx.dir, 'for-each-ref', '--format=%(refname)').trim().split('\n');
+    assert.deepEqual(after.filter((r) => !refs.includes(r)), [`refs/heads/${result.branch}`]);
+  });
+});
+
+test('a ref revive adds no object and a ghost revive adds one commit and trees, no blob', async () => {
+  await withDisasters(async (fx, graves) => {
+    let objects = allObjects(fx.dir);
+    for (const key of [fx.reset3.tip, fx.deleted.tip, fx.ward.sha]) {
+      await reviveChecked(fx, graves.find((g) => g.key === key));
+      assert.equal(allObjects(fx.dir).size, objects.size);
+    }
+    await reviveChecked(fx, graves.find((g) => g.key === fx.ghost.blob));
+    const added = [...allObjects(fx.dir)].filter(([sha]) => !objects.has(sha));
+    assert.equal(added.filter(([, t]) => t === 'commit').length, 1);
+    assert.equal(added.filter(([, t]) => t === 'blob').length, 0);
+    assert.ok(added.every(([, t]) => t === 'commit' || t === 'tree'));
+  });
+});
