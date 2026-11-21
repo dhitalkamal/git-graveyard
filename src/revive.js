@@ -30,6 +30,16 @@ async function checkObjects(repo, plan) {
   }
 }
 
+// commit-tree never signs; say so when the user's config asked for signing
+async function signingWasOn(repo) {
+  try {
+    const out = await git(['config', '--get', '--type=bool', 'commit.gpgsign'], { cwd: repo.top ?? repo.dir, baseEnv: repo.baseEnv });
+    return out.trim() === 'true';
+  } catch {
+    return false;
+  }
+}
+
 async function findGrave(dir, id, { scan, baseEnv, warn, now }) {
   const graves = await scan(dir, { now, baseEnv, remotes: true, ghosts: true, ...(warn ? { warn } : {}) });
   const found = resolveGrave(graves, id);
@@ -56,7 +66,7 @@ export async function revive(dir, id, { baseEnv, warn, now = Date.now(), scan = 
     if (plan.type === 'stash') ({ commit: target, skipped } = await stashCommit({ repo, w, tempDir, plan }));
     if (plan.type === 'ghost') ({ commit: target, path } = await ghostCommit({ repo, w, tempDir, plan }));
     const branch = await createBranch({ repo, w, base: plan.base, target, id: plan.id });
-    return { branch, id: plan.id, kind: plan.kind, target, skipped, path, grave, plan };
+    return { branch, id: plan.id, kind: plan.kind, target, skipped, path, unsigned: plan.builds && await signingWasOn(repo), grave, plan };
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }

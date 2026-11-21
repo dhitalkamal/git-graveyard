@@ -254,7 +254,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - First failing test: test/revive.test.js "config bytes are unchanged and a
     gpg.program that writes a marker is never run"
   - Set commit.gpgsign=true and gpg.program to a script that writes a marker.
-- [ ] 6.17 revive says when the recovery commit is unsigned
+- [x] 6.17 revive says when the recovery commit is unsigned
   - Covers: R5.8
   - First failing test: test/revive.test.js "with commit.gpgsign=true the result
     has unsigned true"

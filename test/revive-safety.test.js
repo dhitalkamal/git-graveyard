@@ -151,3 +151,18 @@ test('[R5.7] config bytes are unchanged and a gpg.program that writes a marker i
     } finally { removeDir(outside); rmSync(gpg, { force: true }); }
   });
 });
+
+test('with commit.gpgsign=true the result has unsigned true', async () => {
+  await withDisasters(async (fx, graves) => {
+    const plain = await reviveChecked(fx, graves.find((g) => g.key === fx.stash.sha));
+    assert.equal(plain.unsigned, false);
+    const outside = makeDir('graveyard-marker-');
+    const gpg = turnSigningOn(fx.dir, join(outside, 'gpg-ran'));
+    try {
+      const ghost = await reviveChecked(fx, graves.find((g) => g.key === fx.ghost.blob));
+      assert.equal(ghost.unsigned, true);
+      const ref = await reviveChecked(fx, graves.find((g) => g.key === fx.reset3.tip));
+      assert.equal(ref.unsigned, false, 'no recovery commit was built');
+    } finally { removeDir(outside); rmSync(gpg, { force: true }); }
+  });
+});
