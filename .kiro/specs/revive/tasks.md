@@ -69,7 +69,7 @@ Shared builders in test/fixtures/, no copies in test files.
     and HEAD names an unborn branch"
   - One builder per state, one test each. All repos live under os.tmpdir() and
     use GIT_CONFIG_GLOBAL at the null device.
-- [ ] 2.2 protected-state.js snapshots and compares HEAD, index bytes, status and refs
+- [x] 2.2 protected-state.js snapshots and compares HEAD, index bytes, status and refs
   - Covers: R5.1, R10.3
   - First failing test: test/protected-state.test.js "compare reports one
     changed index byte"
