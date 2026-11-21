@@ -1,0 +1,36 @@
+import { readFileSync } from 'node:fs';
+import { scan as scanRepo } from './scan.js';
+import { formatScan, toJson } from './format.js';
+import { parseArgs, UsageError } from './args.js';
+import { filterGraves, sortGraves } from './filters.js';
+import { showGrave } from './show.js';
+import { GitMissing, NotARepo } from './git.js';
+
+function version() {
+  return JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+}
+
+async function runScan(options, { cwd, out, err, scan }) {
+  const { remotes, noGhosts, big, dying, sort, json } = options;
+  const found = await scan(cwd, { remotes, ghosts: !noGhosts, warn: (w) => err.write(`${w}\n`) });
+  const graves = sortGraves(filterGraves(found, { big, dying }), sort);
+  out.write(json ? `${JSON.stringify(toJson(graves), null, 2)}\n` : formatScan(graves));
+}
+
+export async function run(argv, {
+  cwd = process.cwd(), out = process.stdout, err = process.stderr, scan = scanRepo,
+} = {}) {
+  if (argv.includes('--version')) {
+    out.write(`${version()}\n`);
+    return 0;
+  }
+  try {
+    const args = parseArgs(argv);
+    if (args.command === 'show') out.write(await showGrave(cwd, args.id, { warn: (w) => err.write(`${w}\n`) }));
+    else await runScan(args.options, { cwd, out, err, scan });
+    return 0;
+  } catch (e) {
+    err.write(`${e.message}\n`);
+    return e instanceof UsageError || e instanceof GitMissing || e instanceof NotARepo ? 1 : 2;
+  }
+}

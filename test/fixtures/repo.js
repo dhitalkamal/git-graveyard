@@ -22,7 +22,8 @@ export function removeDir(dir) {
 }
 
 export function git(cwd, ...args) {
-  return execFileSync('git', args, { cwd, env: gitEnv, encoding: 'utf8' });
+  const opts = typeof args.at(-1) === 'object' ? args.pop() : {};
+  return execFileSync('git', args, { cwd, env: { ...gitEnv, ...opts.env }, encoding: 'utf8', input: opts.input });
 }
 
 export function makeRepo(branch = 'main') {
