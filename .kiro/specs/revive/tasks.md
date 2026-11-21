@@ -266,7 +266,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R8.2 (the scan fix that 6.19 asked for)
   - First failing test: test/refs.test.js "an unborn worktree HEAD of all zeros
     is not a live sha"
-- [ ] 6.19 revive on an unborn HEAD
+- [x] 6.19 revive on an unborn HEAD
   - Covers: R8.2
   - First failing test: test/revive.test.js "lost commits, deleted branch, stash
     and ward are revived in a repo whose HEAD is unborn"

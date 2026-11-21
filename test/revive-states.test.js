@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { revive } from '../src/revive.js';
+import { scan } from '../src/scan.js';
 import { detachedRepo } from './fixtures/repo-states.js';
 import { snapshotState, compareState } from './fixtures/protected-state.js';
-import { git, removeDir } from './fixtures/repo.js';
+import { git, makeRepo, removeDir } from './fixtures/repo.js';
 
 function ghostIn(dir, text = 'orphan\n', path = 'src/x.js') {
   const blob = git(dir, 'hash-object', '-w', '--stdin', { input: text }).trim();
@@ -24,4 +27,54 @@ test('a ghost on a detached HEAD sits on the detached commit and HEAD does not m
     assert.notEqual(head, ahead);
     assert.equal(before.symbolicHead, '');
   } finally { removeDir(dir); }
+});
+
+// four disasters, then HEAD is moved onto an unborn orphan branch
+function limboRepo() {
+  const dir = makeRepo();
+  git(dir, 'switch', '-q', '-c', 'feature');
+  writeFileSync(join(dir, 'f.txt'), 'feature work\n');
+  git(dir, 'add', 'f.txt');
+  git(dir, 'commit', '-q', '-m', 'feature work');
+  const feature = git(dir, 'rev-parse', 'HEAD').trim();
+  git(dir, 'switch', '-q', 'main');
+  for (const n of ['b', 'c']) {
+    writeFileSync(join(dir, `${n}.txt`), `${n}\n`);
+    git(dir, 'add', `${n}.txt`);
+    git(dir, 'commit', '-q', '-m', `add ${n}`);
+  }
+  const lost = git(dir, 'rev-parse', 'HEAD').trim();
+  git(dir, 'reset', '-q', '--hard', 'HEAD~2');
+  writeFileSync(join(dir, 'a.txt'), 'a changed\n');
+  writeFileSync(join(dir, 'u.txt'), 'untracked\n');
+  git(dir, 'stash', 'push', '-q', '-u');
+  const stash = git(dir, 'rev-parse', 'stash@{0}').trim();
+  git(dir, 'stash', 'drop', '-q');
+  const tree = git(dir, 'rev-parse', 'HEAD^{tree}').trim();
+  const ward = git(dir, 'commit-tree', tree, '-p', 'HEAD', '-m', 'ward: git reset --hard\n\non branch main').trim();
+  git(dir, 'update-ref', 'refs/graveyard/ward/1', ward);
+  git(dir, 'branch', '-q', '-D', 'feature');
+  git(dir, 'checkout', '-q', '--orphan', 'limbo');
+  git(dir, 'rm', '-rfq', '.');
+  return { dir, feature, lost, stash, ward };
+}
+
+test('lost commits, deleted branch, stash and ward are revived in a repo whose HEAD is unborn', async () => {
+  const fx = limboRepo();
+  try {
+    assert.throws(() => git(fx.dir, 'rev-parse', '--verify', '-q', 'HEAD'));
+    const graves = await scan(fx.dir, { warn: () => {} });
+    const before = snapshotState(fx.dir);
+    // git cannot read the HEAD reflog while HEAD is unborn, so the deleted branch is listed as lost commits
+    for (const [key, kind] of [[fx.lost, 'lost-commits'], [fx.feature, 'lost-commits'], [fx.stash, 'dropped-stash'], [fx.ward, 'ward-snapshot']]) {
+      const grave = graves.find((g) => g.key === key);
+      assert.ok(grave, `scan lists the ${kind} grave`);
+      const result = await revive(fx.dir, grave.id, { warn: () => {} });
+      assert.equal(result.kind, kind);
+      assert.equal(git(fx.dir, 'rev-parse', '--verify', `refs/heads/${result.branch}`).trim(), result.target);
+    }
+    const problems = compareState(before, snapshotState(fx.dir), { newRefs: git(fx.dir, 'for-each-ref', '--format=%(refname)', 'refs/heads/graveyard/').trim().split('\n') });
+    assert.deepEqual(problems, []);
+    assert.equal(git(fx.dir, 'symbolic-ref', 'HEAD').trim(), 'refs/heads/limbo');
+  } finally { removeDir(fx.dir); }
 });
