@@ -25,3 +25,9 @@ export class PathClash extends ReviveError {
     this.path = path;
   }
 }
+
+export class BareRepo extends ReviveError {
+  constructor(dir) {
+    super(`bare repository: ${dir}. Run graveyard revive from a repo with a work tree.`);
+  }
+}

@@ -181,7 +181,7 @@ recovery.js, with a temporary index. Each test also checks that the temp directo
 
 revive.js on the disaster fixture and the repo-states builders. Each test also runs the protected-state compare unless the task says otherwise.
 
-- [ ] 6.1 revive refuses a bare repository
+- [x] 6.1 revive refuses a bare repository
   - Covers: R8.5
   - First failing test: test/revive.test.js "a bare repo gives BareRepo with the
     documented message and creates nothing"
