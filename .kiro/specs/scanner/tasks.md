@@ -231,7 +231,7 @@ These tasks extend the skeleton from 4.4. They do not create cli.js or format.js
 
 ## 14. Guarantees
 
-- [ ] 14.1 scan and show change nothing in the repo
+- [x] 14.1 scan and show change nothing in the repo
   - Covers: R10.1
   - First failing test: test/read-only.test.js "scan and show leave refs, reflogs,
     index, work tree and config unchanged"
