@@ -115,7 +115,7 @@ Real git in a throwaway repo; hooks and signing are off through gitw.js.
   - First failing test: test/branch-write.test.js "creates
     refs/heads/graveyard/lost-commits-1a2b3c4 at the target with the reflog
     message"
-- [ ] 4.2 branch-write.js takes the next free suffix
+- [x] 4.2 branch-write.js takes the next free suffix
   - Covers: R4.2
   - First failing test: test/branch-write.test.js "a taken name gives -2, then
     -3"

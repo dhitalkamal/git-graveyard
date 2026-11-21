@@ -24,3 +24,14 @@ test('creates refs/heads/graveyard/lost-commits-1a2b3c4 at the target with the r
     assert.equal(git(s.dir, 'reflog', 'show', '--format=%gs', `refs/heads/${BASE}`).trim(), 'graveyard: revive c:1a2b3c4');
   } finally { s.done(); }
 });
+
+test('a taken name gives -2, then -3', async () => {
+  const s = await setup();
+  try {
+    const args = { repo: s.repo, w: s.w, base: BASE, target: s.head, id: 'c:1a2b3c4' };
+    assert.equal(await createBranch(args), BASE);
+    assert.equal(await createBranch(args), `${BASE}-2`);
+    assert.equal(await createBranch(args), `${BASE}-3`);
+    assert.equal(git(s.dir, 'branch', '--list', 'graveyard/*').split('\n').filter(Boolean).length, 3);
+  } finally { s.done(); }
+});
