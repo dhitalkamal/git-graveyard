@@ -63,7 +63,7 @@ gitw.js is the only file that starts a git command that writes.
 
 Shared builders in test/fixtures/, no copies in test files.
 
-- [ ] 2.1 repo-states.js builds an unborn repo, a detached repo, a bare repo, a linked worktree repo and a no-identity repo
+- [x] 2.1 repo-states.js builds an unborn repo, a detached repo, a bare repo, a linked worktree repo and a no-identity repo
   - Covers: R10.3
   - First failing test: test/repo-states.test.js "the unborn repo has no commits
     and HEAD names an unborn branch"
