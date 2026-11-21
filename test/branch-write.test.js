@@ -57,3 +57,27 @@ test('[R4.4] a ref created after the first try makes it use -2 and keeps the oth
     assert.equal(git(s.dir, 'rev-parse', `refs/heads/${BASE}-2`).trim(), s.head);
   } finally { s.done(); }
 });
+
+test('[R4.5] a branch called graveyard blocks the name and the error names it', async () => {
+  const s = await setup();
+  try {
+    git(s.dir, 'branch', 'graveyard');
+    const before = git(s.dir, 'for-each-ref', '--format=%(refname)');
+    await assert.rejects(
+      () => createBranch({ repo: s.repo, w: s.w, base: BASE, target: s.head, id: 'c:1a2b3c4' }),
+      (e) => e.name === 'BranchBlocked' && e.message.includes('refs/heads/graveyard is in the way') && e.message.includes('Rename or delete'),
+    );
+    assert.equal(git(s.dir, 'for-each-ref', '--format=%(refname)'), before);
+  } finally { s.done(); }
+});
+
+test('a branch below the new name blocks it and the error names the new name', async () => {
+  const s = await setup();
+  try {
+    git(s.dir, 'branch', `${BASE}/sub`);
+    await assert.rejects(
+      () => createBranch({ repo: s.repo, w: s.w, base: BASE, target: s.head, id: 'c:1a2b3c4' }),
+      (e) => e.name === 'BranchBlocked' && e.message.includes(`refs/heads/${BASE}`),
+    );
+  } finally { s.done(); }
+});

@@ -125,7 +125,7 @@ Real git in a throwaway repo; hooks and signing are off through gitw.js.
     try makes it use -2" (the runner is wrapped to create the ref just before
     the first update-ref)
   - Also: the existing branch keeps its old sha.
-- [ ] 4.4 branch-write.js reports a blocking ref
+- [x] 4.4 branch-write.js reports a blocking ref
   - Covers: R4.5
   - First failing test: test/branch-write.test.js "a branch called graveyard
     blocks the name and the error names it"
