@@ -129,7 +129,7 @@ Real git in a throwaway repo; hooks and signing are off through gitw.js.
   - Covers: R4.5
   - First failing test: test/branch-write.test.js "a branch called graveyard
     blocks the name and the error names it"
-- [ ] 4.5 branch-write.js stops after 1000 names
+- [x] 4.5 branch-write.js stops after 1000 names
   - Covers: Design: Branch creation
   - First failing test: test/branch-write.test.js "gives NoFreeName when 1000
     candidates are taken" (fake runner that always says taken)

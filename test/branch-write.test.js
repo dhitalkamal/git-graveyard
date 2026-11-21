@@ -81,3 +81,14 @@ test('a branch below the new name blocks it and the error names the new name', a
     );
   } finally { s.done(); }
 });
+
+test('gives NoFreeName when 1000 candidates are taken', async () => {
+  const tried = [];
+  const w = { async run(args) { tried.push(args[3]); throw Object.assign(new Error('exists'), { name: 'GitFailed' }); } };
+  await assert.rejects(
+    () => createBranch({ repo: { format: 'sha1', dir: '/' }, w, base: BASE, target: 'a'.repeat(40), id: 'c:1', exists: async () => true }),
+    (e) => e.name === 'NoFreeName' && e.message.includes('Delete old graveyard/ branches'),
+  );
+  assert.equal(tried.length, 1000);
+  assert.equal(tried.at(-1), `refs/heads/${BASE}-1000`);
+});
