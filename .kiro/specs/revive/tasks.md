@@ -95,7 +95,7 @@ No git in these tasks.
   - Then: no guess gives blob.txt; a guess with "..", a leading "/", a ".git"
     part or a NUL gives blob.txt; property: the result never leaves
     recovered/<sha7>/ and keeps spaces, newlines and a leading dash.
-- [ ] 3.4 revive-plan.js plans lost commits, deleted branch and ward
+- [x] 3.4 revive-plan.js plans lost commits, deleted branch and ward
   - Covers: R1.1, R1.2, R1.3, R1.4
   - First failing test: test/revive-plan.test.js "a lost commits plan targets
     the newest commit and builds no commit"
