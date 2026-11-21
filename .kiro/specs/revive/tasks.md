@@ -185,7 +185,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R8.5
   - First failing test: test/revive.test.js "a bare repo gives BareRepo with the
     documented message and creates nothing"
-- [ ] 6.2 revive passes NotARepo and GitMissing through
+- [x] 6.2 revive passes NotARepo and GitMissing through
   - Covers: R8.6, R8.7
   - First failing test: test/revive.test.js "outside a repo the message is not a
     git repository: <dir>. Run graveyard from inside a repo."
