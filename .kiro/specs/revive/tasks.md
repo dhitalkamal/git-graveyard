@@ -138,7 +138,7 @@ Real git in a throwaway repo; hooks and signing are off through gitw.js.
 
 recovery.js, with a temporary index. Each test also checks that the temp directory is the only place the index lived.
 
-- [ ] 5.1 ghost commit: HEAD tree plus one file, parent HEAD
+- [x] 5.1 ghost commit: HEAD tree plus one file, parent HEAD
   - Covers: R3.1, R3.5
   - First failing test: test/recovery.test.js "the ghost commit tree is the HEAD
     tree plus recovered/<sha7>/<path>"
