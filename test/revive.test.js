@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { existsSync, readdirSync, realpathSync } from 'node:fs';
+import { chmodSync, existsSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { revive } from '../src/revive.js';
@@ -273,5 +273,26 @@ test('a ref revive adds no object and a ghost revive adds one commit and trees, 
     assert.equal(added.filter(([, t]) => t === 'commit').length, 1);
     assert.equal(added.filter(([, t]) => t === 'blob').length, 0);
     assert.ok(added.every(([, t]) => t === 'commit' || t === 'tree'));
+  });
+});
+
+test('[R5.6] a reference-transaction hook that writes a marker file never runs', async () => {
+  await withDisasters(async (fx, graves) => {
+    const outside = makeDir('graveyard-marker-');
+    const marker = join(outside, 'hook-ran');
+    try {
+      const hook = join(fx.dir, '.git', 'hooks', 'reference-transaction');
+      writeFileSync(hook, `#!/bin/sh\ntouch '${marker}'\n`);
+      chmodSync(hook, 0o755);
+      const head = git(fx.dir, 'rev-parse', 'HEAD').trim();
+      git(fx.dir, 'update-ref', 'refs/heads/control', head);
+      assert.equal(existsSync(marker), true, 'control: plain git update-ref runs the hook');
+      rmSync(marker);
+      for (const key of [fx.reset3.tip, fx.deleted.tip, fx.ward.sha, fx.stash.sha, fx.ghost.blob]) {
+        await revive(fx.dir, graves.find((g) => g.key === key).id, { now: NOW, warn: () => {} });
+      }
+      assert.equal(git(fx.dir, 'branch', '--list', 'graveyard/*').trim().split('\n').length, 5);
+      assert.equal(existsSync(marker), false);
+    } finally { removeDir(outside); }
   });
 });

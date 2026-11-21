@@ -243,7 +243,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
     commit, the new trees, and one ref"
   - Count objects with count-objects -v and git rev-list --objects --all before
     and after.
-- [ ] 6.15 revive runs no hook
+- [x] 6.15 revive runs no hook
   - Covers: R5.6
   - First failing test: test/revive.test.js "[R5.6] a reference-transaction hook
     that writes a marker file never runs"
