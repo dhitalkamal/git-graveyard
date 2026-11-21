@@ -242,7 +242,7 @@ These tasks extend the skeleton from 4.4. They do not create cli.js or format.js
 
 ## 15. Sandbox
 
-- [ ] 15.1 scripts/sandbox.js and npm run sandbox rebuild ../graveyard-sandbox
+- [x] 15.1 scripts/sandbox.js and npm run sandbox rebuild ../graveyard-sandbox
   - Covers: R12.6, R12.7, R12.8
   - First failing test: test/sandbox.test.js "refuses a non-empty folder without
     the marker"
