@@ -21,9 +21,9 @@ function plural(n, word) {
 export function formatDuration(ms) {
   if (ms === null) return 'never';
   if (ms === 0) return 'none, gc may prune it now';
-  if (ms >= DAY) return `about ${plural(Math.floor(ms / DAY), 'day')}`;
-  if (ms >= HOUR) return `about ${plural(Math.floor(ms / HOUR), 'hour')}`;
-  return `about ${plural(Math.max(1, Math.floor(ms / MINUTE)), 'minute')}`;
+  if (ms >= DAY) return `about ${plural(Math.ceil(ms / DAY), 'day')}`;
+  if (ms >= HOUR) return `about ${plural(Math.ceil(ms / HOUR), 'hour')}`;
+  return `about ${plural(Math.ceil(ms / MINUTE), 'minute')}`;
 }
 
 function timeLine(g) {

@@ -4,6 +4,7 @@ import fc from 'fast-check';
 import { formatGrave, formatScan, formatDuration } from '../src/format.js';
 
 const DAY = 86400000;
+const HOURS = (n) => n * 3600000;
 const T = Date.UTC(2026, 9, 20, 12);
 
 function grave(over = {}) {
@@ -74,7 +75,7 @@ test('durations use days, hours and minutes', () => {
   assert.equal(formatDuration(2 * DAY), 'about 2 days');
   assert.equal(formatDuration(DAY), 'about 1 day');
   assert.equal(formatDuration(5 * 3600000), 'about 5 hours');
-  assert.equal(formatDuration(90000), 'about 1 minute');
+  assert.equal(formatDuration(90000), 'about 2 minutes');
   assert.equal(formatDuration(0), 'none, gc may prune it now');
   assert.equal(formatDuration(null), 'never');
 });
@@ -96,4 +97,19 @@ test('toJson drops source and turns times into ISO strings', async () => {
   assert.equal(j.commits[0].date, '2026-10-20T12:00:00.000Z');
   assert.equal(toJson([grave({ diedAt: null, commits: [] })])[0].diedAt, null);
   assert.ok('source' in g, 'the input is not changed');
+});
+
+test('durations round up, so a few seconds of drift never drop a day', () => {
+  assert.equal(formatDuration(2 * DAY - 5000), 'about 2 days');
+  assert.equal(formatDuration(3 * DAY + 1), 'about 4 days');
+  assert.equal(formatDuration(3 * DAY), 'about 3 days');
+  assert.equal(formatDuration(HOURS(2) - 1000), 'about 2 hours');
+  assert.equal(formatDuration(1), 'about 1 minute');
+});
+
+test('property: dying holds exactly when the label says 3 days or fewer', () => {
+  fc.assert(fc.property(fc.integer({ min: 1, max: 400 * DAY }), (ms) => {
+    const days = Number(formatDuration(ms).match(/about (\d+) day/)?.[1] ?? 0);
+    if (days) assert.equal(days <= 3, ms <= 3 * DAY);
+  }));
 });
