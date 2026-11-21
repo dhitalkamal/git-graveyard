@@ -73,8 +73,9 @@ Every call:
   runs reference-transaction (R5.6).
 - Env: the fixed env of git.js. GIT_INDEX_FILE from the caller's environment is
   removed first, so a hook-style parent process cannot point us at its index.
-- No shell, execFile with an argument array. Paths never go on the command line:
-  they travel on stdin as NUL-separated records (R8.10).
+- No shell, execFile with an argument array. A path goes on stdin as a NUL-separated
+  record, or after "--" with GIT_LITERAL_PATHSPECS=1 set. It goes nowhere else on
+  the command line (R8.10).
 - Identity: run once at the start, git var GIT_AUTHOR_IDENT and
   git var GIT_COMMITTER_IDENT. If either fails, set GIT_AUTHOR_NAME,
   GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL to Graveyard and
@@ -88,14 +89,17 @@ Allowlist, exactly these (R9.2):
 | update-index -z --index-info | add entries from stdin | needs guarded GIT_INDEX_FILE |
 | write-tree | write the tree objects of the temporary index | needs guarded GIT_INDEX_FILE |
 | commit-tree <tree> [-p <parent>] | write the recovery commit, message on stdin | GIT_INDEX_FILE removed |
-| update-ref refs/heads/<name> <new> <zero> | create the branch | GIT_INDEX_FILE removed |
+| update-ref -m "graveyard: revive <id>" refs/heads/<name> <new> <zero> | create the branch; the message becomes its first reflog line | GIT_INDEX_FILE removed |
 
 hash-object -w and mktree are allowed by R9.2 but nothing here needs them: the blobs
 already exist and write-tree writes the trees. They stay off the list until a task
 needs them. Any other first argument, and read-tree, update-index or write-tree
 used with other flags than the ones above, throws GitRefused before spawn (R5.3).
-update-ref is refused unless its third argument is the all-zero id of the repo's
-object format and its ref starts with refs/heads/graveyard/.
+update-ref is refused unless its arguments are exactly -m, a message that starts
+with "graveyard: revive ", a ref that starts with refs/heads/graveyard/, a new id,
+and the all-zero id of the repo's object format, in that order. The message is one
+argument, so the id in it needs no quoting. The reflog line exists when
+core.logAllRefUpdates is on, which is the default in a repo with a work tree.
 
 Index guard (R9.3). For read-tree, update-index and write-tree the runner requires
 GIT_INDEX_FILE and checks, before spawn:
@@ -197,7 +201,8 @@ branch-write.js createBranch(repo, w, base, target):
 
 1. name = base (graveyard/<kind>-<sha7>), then base-2, base-3, up to base-1000
    (R4.1, R4.2).
-2. Run update-ref refs/heads/<name> <target> <zero>. Exit 0: done (R4.3).
+2. Run update-ref -m "graveyard: revive <id>" refs/heads/<name> <target> <zero>.
+   Exit 0: done (R4.3).
 3. On failure, read refs/heads/<name> with rev-parse --verify -q. If it exists, the
    name was taken, possibly a moment ago: try the next suffix (R4.4).
 4. If it does not exist, the failure is something else, usually a directory/file
