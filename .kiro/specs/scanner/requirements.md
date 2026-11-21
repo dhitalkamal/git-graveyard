@@ -172,7 +172,7 @@ clearly what it holds, so that I can pick the right one.
    branch, killer, died-at, commits, files, totals, time left and state.
 2. WHEN THE SYSTEM builds an id THE SYSTEM SHALL use c:<sha7> for lost commits and
    deleted branches (the tip), s:<sha7> for stashes, g:<sha7> for ghosts and
-   w:<timestamp> for wards.
+   w:<last segment of the ward ref name> for wards.
 3. WHEN two graves would get the same id THE SYSTEM SHALL lengthen the sha of both
    until the ids differ.
 4. WHEN a user names a grave THE SYSTEM SHALL accept the full id, or a sha prefix of
