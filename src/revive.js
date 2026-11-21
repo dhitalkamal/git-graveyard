@@ -40,6 +40,23 @@ async function signingWasOn(repo) {
   }
 }
 
+async function headExists(repo) {
+  try {
+    await git(['rev-parse', '--verify', '-q', 'HEAD'], { cwd: repo.top ?? repo.dir, baseEnv: repo.baseEnv });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// the first parent of the oldest commit, for the cherry-pick range; null for a root commit
+async function rangeBase(repo, grave) {
+  const oldest = grave.commits.at(-1)?.sha;
+  if (!oldest || grave.commits.length < 2) return null;
+  const text = await git(['cat-file', 'commit', oldest], { cwd: repo.top ?? repo.dir, baseEnv: repo.baseEnv });
+  return text.split('\n\n')[0].split('\n').find((l) => l.startsWith('parent '))?.slice(7) ?? null;
+}
+
 async function findGrave(dir, id, { scan, baseEnv, warn, now }) {
   const graves = await scan(dir, { now, baseEnv, remotes: true, ghosts: true, ...(warn ? { warn } : {}) });
   const found = resolveGrave(graves, id);
@@ -66,7 +83,7 @@ export async function revive(dir, id, { baseEnv, warn, now = Date.now(), scan = 
     if (plan.type === 'stash') ({ commit: target, skipped } = await stashCommit({ repo, w, tempDir, plan }));
     if (plan.type === 'ghost') ({ commit: target, path } = await ghostCommit({ repo, w, tempDir, plan }));
     const branch = await createBranch({ repo, w, base: plan.base, target, id: plan.id });
-    return { branch, id: plan.id, kind: plan.kind, target, skipped, path, unsigned: plan.builds && await signingWasOn(repo), grave, plan };
+    return { branch, id: plan.id, kind: plan.kind, target, skipped, path, commitCount: Math.max(grave.commits.length, 1), base: await rangeBase(repo, grave), unborn: !(await headExists(repo)), unsigned: plan.builds && await signingWasOn(repo), grave, plan };
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }

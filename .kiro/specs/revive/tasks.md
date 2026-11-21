@@ -322,6 +322,10 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - First failing test: test/revive-format.test.js "an unborn HEAD prints git
     log <branch> and no git diff or cherry-pick line"
   - Then the line "recovery commit is unsigned.".
+- [x] 7.7a revive returns commitCount, base and unborn for the formatter
+  - Covers: R6.3, Design: Output
+  - First failing test: test/revive.test.js "the result carries the commit count,
+    the base of the range and the unborn flag"
 - [x] 7.8 cli.js runs revive
   - Covers: R6.6, R7.7, R7.4
   - First failing test: test/cli.test.js "graveyard revive <id> in the fixture

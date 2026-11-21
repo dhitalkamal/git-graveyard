@@ -145,3 +145,18 @@ test('the ghost branch holds recovered/<sha7>/<guessed path>, and blob.txt when 
     assert.equal(git(dir, 'show', `${result.branch}:recovered/${blob.slice(0, 7)}/blob.txt`), 'orphan\n');
   } finally { removeDir(dir); }
 });
+
+test('the result carries the commit count, the base of the range and the unborn flag', async () => {
+  await withDisasters(async (fx, graves) => {
+    const reset3 = await reviveChecked(fx, graves.find((g) => g.key === fx.reset3.tip));
+    assert.equal(reset3.commitCount, 3);
+    const oldest = fx.reset3.commits.at(-1);
+    assert.equal(reset3.base, git(fx.dir, 'rev-parse', `${oldest}^`).trim());
+    assert.equal(reset3.unborn, false);
+    const one = await reviveChecked(fx, graves.find((g) => g.key === fx.refactor.tip));
+    assert.equal(one.commitCount, 1);
+    const stash = await reviveChecked(fx, graves.find((g) => g.key === fx.stash.sha));
+    assert.equal(stash.commitCount, 1);
+    assert.equal(stash.base, null);
+  });
+});
