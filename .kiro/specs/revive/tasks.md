@@ -80,7 +80,7 @@ Shared builders in test/fixtures/, no copies in test files.
 
 No git in these tasks.
 
-- [ ] 3.1 branch-name.js builds graveyard/<kind>-<sha7>
+- [x] 3.1 branch-name.js builds graveyard/<kind>-<sha7>
   - Covers: R4.1
   - First failing test: test/branch-name.test.js "property: the base name passes
     git check-ref-format for every kind and sha"
