@@ -189,7 +189,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R8.6, R8.7
   - First failing test: test/revive.test.js "outside a repo the message is not a
     git repository: <dir>. Run graveyard from inside a repo."
-- [ ] 6.3 revive fails clearly on an unknown or ambiguous id
+- [x] 6.3 revive fails clearly on an unknown or ambiguous id
   - Covers: R7.2, R7.3
   - First failing test: test/revive.test.js "an ambiguous id lists every
     candidate with kind and headline and creates nothing"
