@@ -224,7 +224,7 @@ These tasks extend the skeleton from 4.4. They do not create cli.js or format.js
   - Covers: R8.1, R8.2, R8.9, R8.11, R8.12
   - First failing test: test/cli.test.js "outside a repo it prints the message and
     exits 1"
-- [ ] 13.5 graveyard show prints summary, commits and the full diff
+- [x] 13.5 graveyard show prints summary, commits and the full diff
   - Covers: R9.1, R9.2, R9.3, R9.4, R9.5, R9.6, R9.7
   - First failing test: test/show.test.js "show of the stash prints the untracked
     file as a new file"

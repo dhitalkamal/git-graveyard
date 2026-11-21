@@ -3,6 +3,7 @@ import { scan as scanRepo } from './scan.js';
 import { formatScan, toJson } from './format.js';
 import { parseArgs, UsageError } from './args.js';
 import { filterGraves, sortGraves } from './filters.js';
+import { showGrave } from './show.js';
 import { GitMissing, NotARepo } from './git.js';
 
 function version() {
@@ -25,7 +26,8 @@ export async function run(argv, {
   }
   try {
     const args = parseArgs(argv);
-    await runScan(args.options, { cwd, out, err, scan });
+    if (args.command === 'show') out.write(await showGrave(cwd, args.id, { warn: (w) => err.write(`${w}\n`) }));
+    else await runScan(args.options, { cwd, out, err, scan });
     return 0;
   } catch (e) {
     err.write(`${e.message}\n`);

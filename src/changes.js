@@ -26,7 +26,7 @@ export function parseDiffTree(out) {
 
 const CHUNK = 8;
 
-async function emptyTree(repo) {
+export async function emptyTreeId(repo) {
   return (await git(['hash-object', '-t', 'tree', '--stdin'], { cwd: repo.dir, baseEnv: repo.baseEnv, input: '' })).trim();
 }
 
@@ -77,7 +77,7 @@ export function totalsOf(files) {
 
 // sets files and totals on every grave; no full diffs are built here
 export async function fillChanges(repo, cat, graves) {
-  const empty = await emptyTree(repo);
+  const empty = await emptyTreeId(repo);
   for (let i = 0; i < graves.length; i += CHUNK) {
     await Promise.all(graves.slice(i, i + CHUNK).map(async (g) => {
       g.files = await filesOf(repo, cat, g, empty);
