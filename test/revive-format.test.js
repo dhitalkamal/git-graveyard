@@ -39,3 +39,11 @@ test('a ghost result prints recovered file: <path>', () => {
   assert.match(out, /^recovered file: recovered\/abcdef0\/src\/cart\.js$/m);
   assert.doesNotMatch(formatRevive(lost()), /recovered file/);
 });
+
+test('[R6.5] the output has no time left, estimate or state', () => {
+  const results = [lost(), lost({ commitCount: 3, base: sha('b') }), lost({ path: 'recovered/x/y', kind: 'ghost-file' }), lost({ unborn: true }), lost({ unsigned: true })];
+  for (const r of results) {
+    const out = formatRevive(r);
+    assert.doesNotMatch(out, /time left|estimate|prune|state|dying|safe|\bleft\b/i);
+  }
+});

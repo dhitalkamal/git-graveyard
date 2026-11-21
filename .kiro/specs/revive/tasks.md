@@ -309,7 +309,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R6.4
   - First failing test: test/revive-format.test.js "a ghost result prints
     recovered file: <path>"
-- [ ] 7.5 revive-format.js prints no time left
+- [x] 7.5 revive-format.js prints no time left
   - Covers: R6.5
   - First failing test: test/revive-format.test.js "[R6.5] the output has no
     time left, estimate or state"
