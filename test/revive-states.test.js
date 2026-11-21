@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { revive } from '../src/revive.js';
 import { scan } from '../src/scan.js';
@@ -152,5 +152,20 @@ test('a sha-256 repo gets a 64 character zero old id and a working branch', asyn
       assert.equal(result.target.length, 64);
     }
     assert.equal(git(dir, 'rev-parse', '--show-object-format').trim(), 'sha256');
+  } finally { removeDir(dir); }
+});
+
+test('a ghost whose guessed path has a space, a newline and a leading dash is recovered under that exact name', async () => {
+  const dir = makeRepo();
+  try {
+    const odd = '-dir with space/line\nbreak -x.txt';
+    const ghost = ghostIn(dir, 'odd\n', odd);
+    const result = await revive(dir, ghost.id, { scan: async () => [ghost] });
+    const want = `recovered/${ghost.key.slice(0, 7)}/${odd}`;
+    assert.equal(result.path, want);
+    const listed = git(dir, 'ls-tree', '-r', '-z', '--name-only', result.target).split('\0').filter(Boolean);
+    assert.ok(listed.includes(want), JSON.stringify(listed));
+    assert.equal(git(dir, 'rev-parse', `${result.target}:${want}`).trim(), ghost.key);
+    assert.equal(readdirSync(dir).includes('recovered'), false);
   } finally { removeDir(dir); }
 });

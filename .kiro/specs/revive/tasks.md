@@ -284,7 +284,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - First failing test: test/revive.test.js "a sha-256 repo gets a 64 character
     zero old id and a working branch"
   - Skip with a clear message when the installed git cannot make sha-256 repos.
-- [ ] 6.23 revive keeps odd file names exact
+- [x] 6.23 revive keeps odd file names exact
   - Covers: R8.10
   - First failing test: test/revive.test.js "a ghost whose guessed path has a
     space, a newline and a leading dash is recovered under that exact name"
