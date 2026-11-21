@@ -337,7 +337,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
 
 These tasks change the scanner. Each ends with the scanner tests still green.
 
-- [ ] 8.1 raised.js parses the for-each-ref trailer output
+- [x] 8.1 raised.js parses the for-each-ref trailer output
   - Covers: R11.1
   - First failing test: test/raised.test.js "property: format then parse returns
     the same refs, shas and trailer values"
