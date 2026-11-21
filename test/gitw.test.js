@@ -181,3 +181,31 @@ test('a GIT_INDEX_FILE in the caller environment never reaches commit-tree or up
     assert.ok(fake.raw().includes('index=unset'));
   } finally { removeDir(fake.dir); }
 });
+
+test('refuses update-index, read-tree and write-tree with flags the design does not list', async () => {
+  const { fake, tempDir, w, done } = setup();
+  const indexFile = join(tempDir, 'index');
+  try {
+    const refused = [
+      ['update-index', '--add', '--cacheinfo', `100644,${SHA},x`],
+      ['update-index', '-z', '--index-info', '--add'],
+      ['update-index', '--index-info', '-z'],
+      ['update-index', '-z'],
+      ['update-index'],
+      ['read-tree', '--reset', 'abc'],
+      ['read-tree', '-u', 'abc'],
+      ['read-tree', '-m', 'abc'],
+      ['read-tree'],
+      ['read-tree', 'abc', 'def'],
+      ['write-tree', '--prefix=x'],
+      ['write-tree', '--missing-ok'],
+      ['write-tree', 'extra'],
+    ];
+    for (const args of refused) await assert.rejects(() => w.run(args, { indexFile }), { name: 'GitRefused' }, args.join(' '));
+    assert.deepEqual(fake.calls(), []);
+    await w.run(['update-index', '-z', '--index-info'], { indexFile });
+    await w.run(['read-tree', 'abc'], { indexFile });
+    await w.run(['write-tree'], { indexFile });
+    assert.equal(fake.calls().length, 3);
+  } finally { done(); }
+});

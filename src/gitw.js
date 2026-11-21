@@ -31,8 +31,20 @@ function checkUpdateRef(args, format) {
   if (!ok) throw new GitRefused(args);
 }
 
+// the exact forms of the design; read-tree takes one commit-ish and no flag
+function checkIndexCommand(args) {
+  const rest = args.slice(1);
+  const forms = {
+    'update-index': () => rest.length === 2 && rest[0] === '-z' && rest[1] === '--index-info',
+    'read-tree': () => rest.length === 1 && !rest[0].startsWith('-'),
+    'write-tree': () => rest.length === 0,
+  };
+  if (!forms[args[0]]()) throw new GitRefused(args);
+}
+
 export function checkWrite(args, format) {
   if (!ALLOWED.has(args[0])) throw new GitRefused(args);
+  if (NEEDS_INDEX.has(args[0])) checkIndexCommand(args);
   if (args[0] === 'update-ref') checkUpdateRef(args, format);
 }
 
