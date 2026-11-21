@@ -296,7 +296,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - First failing test: test/args.test.js "revive with no id is a UsageError
     with the usage line"
   - Then two ids, and an unknown option naming it and listing --json.
-- [ ] 7.2 revive-format.js prints branch, id, kind, target and the next commands
+- [x] 7.2 revive-format.js prints branch, id, kind, target and the next commands
   - Covers: R6.1, R6.2
   - First failing test: test/revive-format.test.js "prints git switch, git diff
     and git cherry-pick with the real branch and target"

@@ -1,4 +1,22 @@
-// plain ascii text for a revive result; 7.2 and later add the next commands
+const short = (sha) => sha.slice(0, 7);
+
+// the commands the user types next, as plain strings
+export function nextCommands(r) {
+  const target = short(r.target);
+  return [
+    `git switch ${r.branch}`,
+    `git diff HEAD...${r.branch}`,
+    `git cherry-pick ${target}`,
+  ];
+}
+
 export function formatRevive(r) {
-  return `[raised] ${r.id} ${r.kind} on branch ${r.branch}\ntarget: ${r.target.slice(0, 7)}\n`;
+  const lines = [
+    `[raised] ${r.id} ${r.kind} on branch ${r.branch}`,
+    `target: ${short(r.target)}`,
+    '',
+    'next:',
+    ...nextCommands(r).map((c) => `  ${c}`),
+  ];
+  return `${lines.join('\n')}\n`;
 }
