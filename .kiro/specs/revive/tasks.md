@@ -366,7 +366,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - Then test/format.test.js "a raised grave prints raised on <branch> in place
     of time left and state" and "json state is raised and raisedOn is the
     branch".
-- [ ] 8.6 show resolves a raised grave
+- [x] 8.6 show resolves a raised grave
   - Covers: R11.3
   - First failing test: test/show.test.js "show <id> of a raised stash prints
     it"
