@@ -235,7 +235,7 @@ These tasks extend the skeleton from 4.4. They do not create cli.js or format.js
   - Covers: R10.1
   - First failing test: test/read-only.test.js "scan and show leave refs, reflogs,
     index, work tree and config unchanged"
-- [ ] 14.2 a repo with 5000 reflog entries scans in under 5 seconds
+- [x] 14.2 a repo with 5000 reflog entries scans in under 5 seconds
   - Covers: R11.2
   - First failing test: test/speed.test.js "5000 reflog entries scan with
     --no-ghosts in under 5 seconds"
