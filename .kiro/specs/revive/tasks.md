@@ -171,7 +171,7 @@ recovery.js, with a temporary index. Each test also checks that the temp directo
   - First failing test: test/recovery.test.js "an untracked path equal to a
     tracked path keeps the tracked blob"
   - Then the file/directory clash both ways; the skipped count is returned.
-- [ ] 5.8 recovery.js never reads or locks the real index
+- [x] 5.8 recovery.js never reads or locks the real index
   - Covers: R2.5, R3.4
   - First failing test: test/recovery.test.js "builds a stash commit when
     .git/index is a directory"

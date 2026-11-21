@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
 import { ghostCommit, stashCommit } from '../src/recovery.js';
@@ -170,5 +170,20 @@ test('an untracked path that clashes as file and directory with a tracked path i
       assert.equal(git(s.dir, 'rev-parse', `${commit}:src`).trim(), git(s.dir, 'rev-parse', `${treeBefore}:src`).trim(), bad);
       assert.equal(git(s.dir, 'show', `${commit}:a.txt`), 'a\n', bad);
     }
+  } finally { s.done(); }
+});
+
+test('[R2.5] builds a stash commit and a ghost commit when .git/index is a directory', async () => {
+  const s = await setup();
+  try {
+    const stash = dropStash(s.dir);
+    const ghost = ghostGrave(s.dir, 'old\n');
+    rmSync(join(s.dir, '.git', 'index'));
+    mkdirSync(join(s.dir, '.git', 'index'));
+    const a = await stashCommit({ repo: s.repo, w: s.w, tempDir: s.tempDir, plan: planRevive(stash) });
+    const b = await ghostCommit({ repo: s.repo, w: s.w, tempDir: s.tempDir, plan: planRevive(ghost) });
+    assert.match(a.commit, /^[0-9a-f]{40}$/);
+    assert.match(b.commit, /^[0-9a-f]{40}$/);
+    assert.equal(statSync(join(s.dir, '.git', 'index')).isDirectory(), true);
   } finally { s.done(); }
 });
