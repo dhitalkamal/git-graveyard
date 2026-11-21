@@ -1,4 +1,6 @@
 import { test } from 'node:test';
+import { symlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { openWriter } from '../src/gitw.js';
 import { makeFakeGit } from './fixtures/fake-git.js';
@@ -38,4 +40,39 @@ test('lets commit-tree reach git', async () => {
     assert.equal(fake.calls().length, 1);
     assert.match(fake.calls()[0], /commit-tree abc$/);
   } finally { done(); }
+});
+
+test('[R9.3] refuses read-tree when GIT_INDEX_FILE is unset', async () => {
+  const { fake, w, done } = setup();
+  try {
+    await assert.rejects(() => w.run(['read-tree', 'abc']), { name: 'IndexGuard' });
+    assert.deepEqual(fake.calls(), []);
+  } finally { done(); }
+});
+
+test('[R9.3] the index guard refuses every path outside the temp directory', async () => {
+  const { fake, tempDir, w, done } = setup();
+  const other = makeDir('graveyard-other-');
+  const target = makeDir('graveyard-target-');
+  try {
+    symlinkSync(target, join(tempDir, 'linkdir'));
+    symlinkSync(join(target, 'real'), join(tempDir, 'linkfile'));
+    writeFileSync(join(target, 'real'), '');
+    const cases = {
+      'a path in the repo': join(tempDir, '..', 'repo-like', 'index'),
+      'a path in tmpdir outside the temp directory': join(other, 'index'),
+      'a .. path': join(tempDir, 'sub', '..', '..', 'x', 'index'),
+      'a relative path': 'index',
+      'a symlinked directory': join(tempDir, 'linkdir', 'index'),
+      'a symlinked index file': join(tempDir, 'linkfile'),
+    };
+    for (const [name, indexFile] of Object.entries(cases)) {
+      await assert.rejects(() => w.run(['read-tree', 'abc'], { indexFile }), { name: 'IndexGuard' }, name);
+      await assert.rejects(() => w.run(['write-tree'], { indexFile }), { name: 'IndexGuard' }, name);
+      await assert.rejects(() => w.run(['update-index', '-z', '--index-info'], { indexFile }), { name: 'IndexGuard' }, name);
+    }
+    assert.deepEqual(fake.calls(), []);
+    await w.run(['read-tree', 'abc'], { indexFile: join(tempDir, 'index') });
+    assert.equal(fake.calls().length, 1);
+  } finally { done(); removeDir(other); removeDir(target); }
 });

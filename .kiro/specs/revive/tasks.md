@@ -26,7 +26,7 @@ gitw.js is the only file that starts a git command that writes.
   - Covers: R9.2, R5.3
   - First failing test: test/gitw.test.js "refuses git checkout before it starts
     git" (a fake git on PATH proves nothing was spawned)
-- [ ] 1.2 gitw.js index guard for read-tree, update-index and write-tree
+- [x] 1.2 gitw.js index guard for read-tree, update-index and write-tree
   - Covers: R9.3
   - First failing test: test/gitw.test.js "refuses read-tree when GIT_INDEX_FILE
     is unset"

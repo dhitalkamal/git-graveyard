@@ -1,4 +1,6 @@
 import { spawn } from 'node:child_process';
+import { lstatSync, realpathSync } from 'node:fs';
+import { basename, dirname, isAbsolute } from 'node:path';
 import { GIT_FLAGS, FIXED_ENV, GitMissing, failureOf } from './git.js';
 
 export class GitRefused extends Error {
@@ -8,20 +10,53 @@ export class GitRefused extends Error {
   }
 }
 
+export class IndexGuard extends Error {
+  constructor(file, why) {
+    super(`refused index file ${file ?? '(unset)'}: ${why}. Revive only uses an index inside its own temp directory.`);
+    this.name = 'IndexGuard';
+  }
+}
+
+const NEEDS_INDEX = new Set(['read-tree', 'update-index', 'write-tree']);
 const ALLOWED = new Set(['read-tree', 'update-index', 'write-tree', 'commit-tree', 'update-ref']);
 
 export function checkWrite(args) {
   if (!ALLOWED.has(args[0])) throw new GitRefused(args);
 }
 
+// the index file must sit directly in the temp directory this run created
+export function checkIndex(file, tempDir) {
+  if (!file) throw new IndexGuard(file, 'GIT_INDEX_FILE is not set');
+  if (!isAbsolute(file)) throw new IndexGuard(file, 'the path is not absolute');
+  const name = basename(file);
+  if (name === '.' || name === '..') throw new IndexGuard(file, 'the path has no file name');
+  let dir;
+  try {
+    dir = realpathSync(dirname(file));
+  } catch {
+    throw new IndexGuard(file, 'the directory does not exist');
+  }
+  if (dir !== realpathSync(tempDir)) throw new IndexGuard(file, 'the file is outside the temp directory');
+  let st = null;
+  try {
+    st = lstatSync(file);
+  } catch { /* a new file is fine */ }
+  if (st && !st.isFile()) throw new IndexGuard(file, 'the file is not a regular file');
+}
+
 function spawnWrite(args, { cwd, env }) {
   return spawn('git', [...GIT_FLAGS, ...args], { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
 }
 
-export function openWriter({ repo, baseEnv = process.env }) {
-  async function run(args, { input } = {}) {
+export function openWriter({ repo, tempDir, baseEnv = process.env }) {
+  async function run(args, { input, indexFile } = {}) {
     checkWrite(args);
     const env = { ...baseEnv, ...FIXED_ENV };
+    delete env.GIT_INDEX_FILE;
+    if (NEEDS_INDEX.has(args[0])) {
+      checkIndex(indexFile, tempDir);
+      env.GIT_INDEX_FILE = indexFile;
+    }
     return new Promise((resolve, reject) => {
       const child = spawnWrite(args, { cwd: repo.top ?? repo.dir, env });
       const out = [];
