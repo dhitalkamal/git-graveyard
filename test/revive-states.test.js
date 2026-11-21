@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { revive } from '../src/revive.js';
 import { scan } from '../src/scan.js';
-import { detachedRepo, linkedRepo } from './fixtures/repo-states.js';
+import { detachedRepo, linkedRepo, noIdentityRepo, plainGit } from './fixtures/repo-states.js';
 import { snapshotState, compareState } from './fixtures/protected-state.js';
 import { git, makeRepo, removeDir } from './fixtures/repo.js';
 
@@ -101,4 +101,22 @@ test('the branch lands in the shared refs and both worktrees keep HEAD, index an
     assert.notEqual(linkedHead, git(dir, 'rev-parse', 'HEAD').trim());
     assert.equal(git(dir, 'rev-parse', `${result.target}^`).trim(), linkedHead, 'the ghost sits on the HEAD of the worktree revive ran in');
   } finally { removeDir(root); }
+});
+
+test('a stash revive in a repo with no identity is authored by Graveyard <graveyard@localhost>', async () => {
+  const { dir, home, baseEnv } = noIdentityRepo();
+  try {
+    writeFileSync(join(dir, 'a.txt'), 'changed\n');
+    git(dir, 'stash', 'push', '-q');
+    const key = git(dir, 'rev-parse', 'stash@{0}').trim();
+    git(dir, 'stash', 'drop', '-q');
+    assert.throws(() => plainGit(dir, baseEnv, 'var', 'GIT_COMMITTER_IDENT'));
+    const config = readFileSync(join(dir, '.git', 'config'));
+    const grave = { kind: 'dropped-stash', key, id: `s:${key.slice(0, 7)}`, headline: 'WIP', commits: [], files: [] };
+    const result = await revive(dir, grave.id, { baseEnv, scan: async () => [grave] });
+    const body = plainGit(dir, baseEnv, 'cat-file', '-p', result.target);
+    assert.match(body, /^author Graveyard <graveyard@localhost> /m);
+    assert.match(body, /^committer Graveyard <graveyard@localhost> /m);
+    assert.deepEqual(readFileSync(join(dir, '.git', 'config')), config);
+  } finally { removeDir(dir); removeDir(home); }
 });

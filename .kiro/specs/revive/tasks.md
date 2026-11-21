@@ -275,7 +275,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - Covers: R8.4
   - First failing test: test/revive.test.js "the branch lands in the shared refs
     and both worktrees keep HEAD, index and status"
-- [ ] 6.21 revive with no author identity
+- [x] 6.21 revive with no author identity
   - Covers: R8.8
   - First failing test: test/revive.test.js "a stash revive in a repo with no
     identity is authored by Graveyard <graveyard@localhost>"
