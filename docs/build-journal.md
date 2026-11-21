@@ -153,16 +153,18 @@ src/lost.js at 123 lines. Nothing is merged yet.
   worktree that must not show, a force-pushed remote and a ward snapshot, with
   packed modes cruft and plain. npm run sandbox builds it in ../graveyard-sandbox.
 
-Hooks. What is on record, nothing more:
-- guard-git blocked a real git push --force from the chat on 2026-11-16, before this
-  build. That is the only live catch in the record.
-- tests-on-stop prints nothing when tests are green, so a clean build shows no
-  output from it. No red Stop block is on record for the scanner tasks.
-- style-check was still not flagging live files at the last check (the dashboard
-  PostToolUse payload is not fully known). The scanner build did not rely on it:
-  after each task, LC_ALL=C grep -n '[^ -~]' on the changed files printed nothing.
-- No hook output appeared in this chat for tasks 9.1 to 15.1. I cannot say which
-  hooks fired in tasks 1.1 to 8.4, because nothing about them was written down.
+Hooks. The Kiro Crew Hooks page records runs of this repo's own scripts
+(scripts/hooks/*.js) during the build, all with last status ok:
+- guard-git: 560 runs. style-check: 461 runs. tests-on-stop: 15 runs.
+- They ran on every tool call (guard-git, style-check) and on every turn end
+  (tests-on-stop), and they passed. A passing hook prints nothing.
+- The only block on record is the one from 2026-11-16, before this build:
+  guard-git stopped a real git push --force from the chat with exit 2. No hook
+  blocked anything during the scanner tasks.
+- I also ran LC_ALL=C grep -n '[^ -~]' on the changed files after each task. It
+  always printed nothing, so it is a second check, not a replacement for the hook.
+- I do not see the hook output in the chat when a hook passes, so I did not report
+  these runs myself. The counts above come from the Hooks page.
 - Two blocks came from the Kiro Crew host, not from a repo hook. A safety policy
   refused a shell heredoc because the test text contained the words of a
   destructive git command (test data, not a command that ran), and an earlier one
