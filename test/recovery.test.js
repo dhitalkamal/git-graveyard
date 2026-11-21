@@ -125,3 +125,50 @@ test('[R2.8] git diff parent..recovery lists the tracked changes and the untrack
     assert.equal(git(s.dir, 'rev-list', '--parents', '-1', commit).trim().split(' ').length, 2);
   } finally { s.done(); }
 });
+
+// a stash-like commit: tracked tree of HEAD, plus a third parent holding the given untracked files
+function craftStash(dir, untracked) {
+  const idx = join(makeDir('graveyard-craft-'), 'index');
+  const env = { GIT_INDEX_FILE: idx };
+  for (const [path, text] of Object.entries(untracked)) {
+    const blob = git(dir, 'hash-object', '-w', '--stdin', { input: text }).trim();
+    git(dir, 'update-index', '--add', '--cacheinfo', `100644,${blob},${path}`, { env });
+  }
+  const utree = git(dir, 'write-tree', { env }).trim();
+  const head = git(dir, 'rev-parse', 'HEAD').trim();
+  const tree = git(dir, 'rev-parse', 'HEAD^{tree}').trim();
+  const third = git(dir, 'commit-tree', utree, '-m', 'untracked files').trim();
+  const index = git(dir, 'commit-tree', tree, '-p', head, '-m', 'index').trim();
+  const key = git(dir, 'commit-tree', tree, '-p', head, '-p', index, '-p', third, '-m', 'WIP on main: crafted').trim();
+  return { kind: 'dropped-stash', id: `s:${key.slice(0, 7)}`, key, headline: 'crafted' };
+}
+
+test('an untracked path equal to a tracked path keeps the tracked blob', async () => {
+  const s = await setup();
+  try {
+    const grave = craftStash(s.dir, { 'a.txt': 'untracked version\n', 'extra.txt': 'extra\n' });
+    const { commit, skipped } = await stashCommit({ repo: s.repo, w: s.w, tempDir: s.tempDir, plan: planRevive(grave) });
+    assert.equal(git(s.dir, 'show', `${commit}:a.txt`), 'a\n');
+    assert.equal(git(s.dir, 'show', `${commit}:extra.txt`), 'extra\n');
+    assert.equal(skipped, 1);
+  } finally { s.done(); }
+});
+
+test('an untracked path that clashes as file and directory with a tracked path is skipped both ways', async () => {
+  const s = await setup();
+  try {
+    mkdirSync(join(s.dir, 'src'));
+    writeFileSync(join(s.dir, 'src', 'x.js'), 'x\n');
+    git(s.dir, 'add', 'src');
+    git(s.dir, 'commit', '-q', '-m', 'add src');
+    const treeBefore = git(s.dir, 'rev-parse', 'HEAD^{tree}').trim();
+    for (const bad of ['a.txt/inner.txt', 'src', 'src/x.js/deeper']) {
+      const grave = craftStash(s.dir, { [bad]: 'u\n', 'fine.txt': 'ok\n' });
+      const { commit, skipped } = await stashCommit({ repo: s.repo, w: s.w, tempDir: s.tempDir, plan: planRevive(grave) });
+      assert.equal(skipped, 1, bad);
+      assert.equal(git(s.dir, 'show', `${commit}:fine.txt`), 'ok\n');
+      assert.equal(git(s.dir, 'rev-parse', `${commit}:src`).trim(), git(s.dir, 'rev-parse', `${treeBefore}:src`).trim(), bad);
+      assert.equal(git(s.dir, 'show', `${commit}:a.txt`), 'a\n', bad);
+    }
+  } finally { s.done(); }
+});

@@ -58,6 +58,19 @@ function parseTree(out) {
   });
 }
 
+// git cannot hold both, and update-index would replace the tracked entry silently
+export function splitUntracked(trackedPaths, entries) {
+  const tracked = new Set(trackedPaths);
+  const dirs = new Set(trackedPaths.flatMap((p) => p.split('/').slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join('/'))));
+  const clashes = (path) => {
+    if (tracked.has(path) || dirs.has(path)) return true;
+    const parts = path.split('/');
+    return parts.slice(0, -1).some((_, i) => tracked.has(parts.slice(0, i + 1).join('/')));
+  };
+  const keep = entries.filter((e) => !clashes(e.path));
+  return { keep, skipped: entries.length - keep.length };
+}
+
 async function parentsOf(repo, sha) {
   const text = await read(repo, ['cat-file', 'commit', sha]);
   const header = text.split('\n\n')[0];
@@ -68,13 +81,17 @@ async function parentsOf(repo, sha) {
 export async function stashCommit({ repo, w, tempDir, plan }) {
   const indexFile = join(tempDir, 'index');
   const [base, , third] = await parentsOf(repo, plan.source);
+  let skipped = 0;
   await w.run(['read-tree', plan.source], { indexFile });
   if (third) {
     const entries = parseTree(await read(repo, ['ls-tree', '-r', '-z', third]));
-    const input = entries.map((e) => `${e.mode} ${e.sha}\t${e.path}\0`).join('');
-    await w.run(['update-index', '-z', '--index-info'], { indexFile, input });
+    const tracked = (await read(repo, ['ls-tree', '-r', '-z', '--name-only', plan.source])).split('\0').filter(Boolean);
+    const split = splitUntracked(tracked, entries);
+    skipped = split.skipped;
+    const input = split.keep.map((e) => `${e.mode} ${e.sha}\t${e.path}\0`).join('');
+    if (input) await w.run(['update-index', '-z', '--index-info'], { indexFile, input });
   }
   const tree = (await w.run(['write-tree'], { indexFile })).trim();
   const commit = (await w.run(['commit-tree', tree, '-p', base], { input: plan.message })).trim();
-  return { commit, skipped: 0 };
+  return { commit, skipped };
 }

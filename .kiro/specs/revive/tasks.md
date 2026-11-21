@@ -166,7 +166,7 @@ recovery.js, with a temporary index. Each test also checks that the temp directo
   - Covers: R2.3, R2.8
   - First failing test: test/recovery.test.js "git diff parent..recovery lists
     the tracked changes and the untracked file, nothing else"
-- [ ] 5.7 stash commit keeps the tracked entry on a path clash
+- [x] 5.7 stash commit keeps the tracked entry on a path clash
   - Covers: R2.4
   - First failing test: test/recovery.test.js "an untracked path equal to a
     tracked path keeps the tracked blob"
