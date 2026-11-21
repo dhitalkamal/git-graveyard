@@ -211,7 +211,7 @@ These tasks extend the skeleton from 4.4. They do not create cli.js or format.js
   - Covers: R8.3, R8.4, R8.5, R8.6, R8.7, R8.8
   - First failing test: test/filters.test.js "property: sort returns a permutation
     in order, never last for dying"
-- [ ] 13.2 format.js prints the full scan entry and labels every time left as an
+- [x] 13.2 format.js prints the full scan entry and labels every time left as an
   estimate
   - Covers: R7.9, R8.1, R8.9, R7.11
   - First failing test: test/format.test.js "every time left says estimate, a rough

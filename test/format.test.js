@@ -1,0 +1,87 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fc from 'fast-check';
+import { formatGrave, formatScan, formatDuration } from '../src/format.js';
+
+const DAY = 86400000;
+const T = Date.UTC(2026, 9, 20, 12);
+
+function grave(over = {}) {
+  return {
+    id: 'c:1a2b3c4', key: '1a2b3c4'.padEnd(40, '0'), kind: 'lost-commits', headline: 'log failed payments',
+    origin: 'main', killer: 'reset: moving to HEAD~3', diedAt: T, diedAtLabel: null, seenAt: null,
+    commits: [{}, {}, {}], files: [], totals: { files: 2, added: 6, removed: 0 },
+    timeLeft: { ms: 2 * DAY, clock: 'reflog', rough: false, estimate: true }, state: 'dying', guess: null, ...over,
+  };
+}
+
+test('every time left says estimate, a rough one says rough guess', () => {
+  const left = fc.oneof(fc.constant(null), fc.integer({ min: 0, max: 400 * DAY }));
+  fc.assert(fc.property(left, fc.boolean(), (ms, rough) => {
+    const out = formatGrave(grave({ timeLeft: { ms, clock: 'pack', rough, estimate: true } }));
+    const line = out.split('\n').find((l) => l.includes('time left:'));
+    assert.ok(line, 'has a time left line');
+    assert.match(line, /estimate/);
+    assert.equal(/rough guess/.test(line), rough && ms !== null);
+  }));
+});
+
+test('a lost commits grave prints every field', () => {
+  assert.equal(formatGrave(grave()), [
+    '[lost] c:1a2b3c4  log failed payments',
+    '    3 commits on main, 2 files, +6 -0',
+    '    killer: reset: moving to HEAD~3',
+    '    died: 2026-10-20 12:00 UTC',
+    '    time left: about 2 days (estimate), dying',
+  ].join('\n'));
+});
+
+test('a deleted branch prints last seen', () => {
+  const out = formatGrave(grave({ kind: 'deleted-branch', diedAtLabel: 'last seen', killer: 'branch x deleted' }));
+  assert.match(out, /^    last seen: 2026-10-20 12:00 UTC$/m);
+  assert.doesNotMatch(out, /died:/);
+});
+
+test('with no died-at the seen time prints under its own label', () => {
+  for (const label of ['stashed at', 'staged at', 'committed at']) {
+    const out = formatGrave(grave({ diedAt: null, seenAt: { label, at: T } }));
+    assert.match(out, new RegExp(`^    ${label}: 2026-10-20 12:00 UTC$`, 'm'));
+    assert.doesNotMatch(out, /died:/);
+  }
+  assert.match(formatGrave(grave({ diedAt: null })), /^    died: unknown$/m);
+});
+
+test('a ghost shows its guessed path and score, not 0 commits', () => {
+  const g = grave({
+    kind: 'ghost-file', id: 'g:abc1234', commits: [], origin: null, killer: 'never committed', diedAt: null,
+    seenAt: { label: 'staged at', at: T }, guess: { path: 'src/cart.js', score: 75 },
+    headline: 'Staged version of src/cart.js (75 percent match)', totals: { files: 1, added: 1, removed: 0 },
+  });
+  const out = formatGrave(g);
+  assert.match(out, /^    guess: src\/cart\.js, 75 percent match, 1 file, \+1 -0$/m);
+  assert.doesNotMatch(out, /0 commits/);
+  assert.match(formatGrave({ ...g, guess: null }), /^    guess: none, owner unknown, 1 file, \+1 -0$/m);
+});
+
+test('a ward has no expiry', () => {
+  const out = formatGrave(grave({
+    kind: 'ward-snapshot', id: 'w:1', timeLeft: { ms: null, clock: 'never', rough: false, estimate: true }, state: 'fresh',
+  }));
+  assert.match(out, /^    time left: never \(estimate\), fresh$/m);
+});
+
+test('durations use days, hours and minutes', () => {
+  assert.equal(formatDuration(2 * DAY), 'about 2 days');
+  assert.equal(formatDuration(DAY), 'about 1 day');
+  assert.equal(formatDuration(5 * 3600000), 'about 5 hours');
+  assert.equal(formatDuration(90000), 'about 1 minute');
+  assert.equal(formatDuration(0), 'none, gc may prune it now');
+  assert.equal(formatDuration(null), 'never');
+});
+
+test('scan output joins graves and is plain ASCII', () => {
+  assert.equal(formatScan([]), 'no graves found\n');
+  const out = formatScan([grave(), grave({ id: 'c:2' })]);
+  assert.equal(out.split('\n\n').length, 2);
+  assert.doesNotMatch(out, /[^\x20-\x7e\n]/);
+});

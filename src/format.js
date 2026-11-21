@@ -6,6 +6,10 @@ const TAGS = {
   'ward-snapshot': '[ward]',
 };
 
+const DAY = 86400000;
+const HOUR = 3600000;
+const MINUTE = 60000;
+
 export function formatDate(ms) {
   return new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
 }
@@ -14,17 +18,53 @@ function plural(n, word) {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
 
+export function formatDuration(ms) {
+  if (ms === null) return 'never';
+  if (ms === 0) return 'none, gc may prune it now';
+  if (ms >= DAY) return `about ${plural(Math.floor(ms / DAY), 'day')}`;
+  if (ms >= HOUR) return `about ${plural(Math.floor(ms / HOUR), 'hour')}`;
+  return `about ${plural(Math.max(1, Math.floor(ms / MINUTE)), 'minute')}`;
+}
+
+function timeLine(g) {
+  if (g.diedAt) return `${g.diedAtLabel ?? 'died'}: ${formatDate(g.diedAt)} UTC`;
+  if (g.seenAt) return `${g.seenAt.label}: ${formatDate(g.seenAt.at)} UTC`;
+  return 'died: unknown';
+}
+
+function leftLine(g) {
+  const { ms, rough } = g.timeLeft;
+  const note = ms !== null && rough ? 'estimate, rough guess' : 'estimate';
+  return `time left: ${formatDuration(ms)} (${note}), ${g.state}`;
+}
+
+function totalsText(g) {
+  return `${plural(g.totals.files, 'file')}, +${g.totals.added} -${g.totals.removed}`;
+}
+
+function summaryLine(g) {
+  if (g.kind === 'ghost-file') {
+    const who = g.guess ? `${g.guess.path}, ${g.guess.score} percent match` : 'none, owner unknown';
+    return `guess: ${who}, ${totalsText(g)}`;
+  }
+  const parts = [];
+  if (g.kind === 'lost-commits' || g.kind === 'deleted-branch') {
+    parts.push(plural(g.commits.length, 'commit') + (g.origin ? ` on ${g.origin}` : ''));
+  } else if (g.origin) {
+    parts.push(`on ${g.origin}`);
+  }
+  parts.push(totalsText(g));
+  return parts.join(', ');
+}
+
 export function formatGrave(g) {
-  const id = g.id ?? `c:${g.key.slice(0, 7)}`;
-  const parts = [plural(g.commits.length, 'commit')];
-  if (g.origin) parts.push(`on ${g.origin}`);
-  const lines = [
-    `${TAGS[g.kind] ?? '[grave]'} ${id}  ${g.headline}`,
-    `    ${parts.join(' ')}`,
+  return [
+    `${TAGS[g.kind] ?? '[grave]'} ${g.id}  ${g.headline}`,
+    `    ${summaryLine(g)}`,
     `    killer: ${g.killer ?? 'unknown'}`,
-  ];
-  if (g.diedAt) lines.push(`    died: ${formatDate(g.diedAt)} UTC`);
-  return lines.join('\n');
+    `    ${timeLine(g)}`,
+    `    ${leftLine(g)}`,
+  ].join('\n');
 }
 
 export function formatScan(graves) {
