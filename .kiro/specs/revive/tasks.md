@@ -249,7 +249,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
     that writes a marker file never runs"
   - Run all five kinds. Control: a plain git update-ref in the same repo does
     write the marker, so the test cannot pass because the hook is broken.
-- [ ] 6.16 revive changes no config and signs nothing
+- [x] 6.16 revive changes no config and signs nothing
   - Covers: R5.7
   - First failing test: test/revive.test.js "config bytes are unchanged and a
     gpg.program that writes a marker is never run"

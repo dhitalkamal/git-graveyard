@@ -1,6 +1,6 @@
 import { test } from 'node:test';
-import { chmodSync, existsSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { chmodSync, existsSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import assert from 'node:assert/strict';
 import { revive } from '../src/revive.js';
 import { makeLoggingGit } from './fixtures/logging-git.js';
@@ -123,5 +123,31 @@ test('[R5.6] a reference-transaction hook that writes a marker file never runs',
       assert.equal(git(fx.dir, 'branch', '--list', 'graveyard/*').trim().split('\n').length, 5);
       assert.equal(existsSync(marker), false);
     } finally { removeDir(outside); }
+  });
+});
+
+function turnSigningOn(dir, marker) {
+  const gpg = join(dir, '..', `${basename(dir)}-gpg.sh`);
+  writeFileSync(gpg, `#!/bin/sh\ntouch '${marker}'\nexit 1\n`);
+  chmodSync(gpg, 0o755);
+  git(dir, 'config', 'commit.gpgsign', 'true');
+  git(dir, 'config', 'gpg.program', gpg);
+  return gpg;
+}
+
+test('[R5.7] config bytes are unchanged and a gpg.program that writes a marker is never run', async () => {
+  await withDisasters(async (fx, graves) => {
+    const outside = makeDir('graveyard-marker-');
+    const marker = join(outside, 'gpg-ran');
+    const gpg = turnSigningOn(fx.dir, marker);
+    try {
+      const config = readFileSync(join(fx.dir, '.git', 'config'));
+      for (const key of [fx.stash.sha, fx.ghost.blob, fx.reset3.tip]) {
+        const result = await reviveChecked(fx, graves.find((g) => g.key === key));
+        assert.equal(git(fx.dir, 'cat-file', '-p', result.target).includes('gpgsig'), false);
+      }
+      assert.deepEqual(readFileSync(join(fx.dir, '.git', 'config')), config);
+      assert.equal(existsSync(marker), false);
+    } finally { removeDir(outside); rmSync(gpg, { force: true }); }
   });
 });
