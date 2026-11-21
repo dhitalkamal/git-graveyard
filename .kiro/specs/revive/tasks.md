@@ -271,7 +271,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - First failing test: test/revive.test.js "lost commits, deleted branch, stash
     and ward are revived in a repo whose HEAD is unborn"
   - Scan must work there too; if it does not, fix scan first in its own task.
-- [ ] 6.20 revive in a linked worktree
+- [x] 6.20 revive in a linked worktree
   - Covers: R8.4
   - First failing test: test/revive.test.js "the branch lands in the shared refs
     and both worktrees keep HEAD, index and status"

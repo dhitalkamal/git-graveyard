@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { revive } from '../src/revive.js';
 import { scan } from '../src/scan.js';
-import { detachedRepo } from './fixtures/repo-states.js';
+import { detachedRepo, linkedRepo } from './fixtures/repo-states.js';
 import { snapshotState, compareState } from './fixtures/protected-state.js';
 import { git, makeRepo, removeDir } from './fixtures/repo.js';
 
@@ -77,4 +77,28 @@ test('lost commits, deleted branch, stash and ward are revived in a repo whose H
     assert.deepEqual(problems, []);
     assert.equal(git(fx.dir, 'symbolic-ref', 'HEAD').trim(), 'refs/heads/limbo');
   } finally { removeDir(fx.dir); }
+});
+
+test('the branch lands in the shared refs and both worktrees keep HEAD, index and status', async () => {
+  const { root, dir, linked } = linkedRepo();
+  try {
+    git(linked, 'commit', '-q', '--allow-empty', '-m', 'linked moves on');
+    writeFileSync(join(linked, 'dirty.txt'), 'dirty\n');
+    git(linked, 'add', 'dirty.txt');
+    writeFileSync(join(dir, 'main-dirty.txt'), 'dirty too\n');
+    const ghost = ghostIn(dir);
+    const old = git(dir, 'rev-parse', 'HEAD').trim();
+    const lost = { kind: 'lost-commits', key: old, id: `c:${old.slice(0, 7)}`, headline: 'x', commits: [{ sha: old }], files: [] };
+    const beforeMain = snapshotState(dir);
+    const beforeLinked = snapshotState(linked);
+    const linkedHead = git(linked, 'rev-parse', 'HEAD').trim();
+    const result = await revive(linked, ghost.id, { scan: async () => [ghost, lost] });
+    const second = await revive(linked, lost.id, { scan: async () => [ghost, lost] });
+    const newRefs = [`refs/heads/${result.branch}`, `refs/heads/${second.branch}`];
+    assert.deepEqual(compareState(beforeMain, snapshotState(dir), { newRefs }), []);
+    assert.deepEqual(compareState(beforeLinked, snapshotState(linked), { newRefs }), []);
+    assert.equal(git(dir, 'rev-parse', `refs/heads/${result.branch}`).trim(), result.target);
+    assert.notEqual(linkedHead, git(dir, 'rev-parse', 'HEAD').trim());
+    assert.equal(git(dir, 'rev-parse', `${result.target}^`).trim(), linkedHead, 'the ghost sits on the HEAD of the worktree revive ran in');
+  } finally { removeDir(root); }
 });
