@@ -7,7 +7,7 @@ export class UsageError extends Error {
   }
 }
 
-const BOOLEANS = ['--json', '--big', '--dying', '--remotes', '--no-ghosts'];
+const BOOLEANS = ['--json', '--big', '--dying', '--remotes', '--no-ghosts', '--all'];
 export const SCAN_FLAGS = [...BOOLEANS, '--sort'];
 const COMMANDS = ['scan', 'show', 'revive'];
 

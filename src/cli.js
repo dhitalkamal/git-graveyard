@@ -14,9 +14,9 @@ function version() {
 }
 
 async function runScan(options, { cwd, out, err, scan }) {
-  const { remotes, noGhosts, big, dying, sort, json } = options;
+  const { remotes, noGhosts, big, dying, sort, json, all } = options;
   const found = await scan(cwd, { remotes, ghosts: !noGhosts, warn: (w) => err.write(`${w}\n`) });
-  const graves = sortGraves(filterGraves(found, { big, dying }), sort);
+  const graves = sortGraves(filterGraves(found, { big, dying, all }), sort);
   out.write(json ? `${JSON.stringify(toJson(graves), null, 2)}\n` : formatScan(graves));
 }
 

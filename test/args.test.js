@@ -60,3 +60,11 @@ test('revive with an unknown option names it and lists --json', () => {
       && e.message === `unknown option ${flag}. Valid: --json`);
   }
 });
+
+test('scan accepts --all, show and revive do not', () => {
+  assert.equal(parseArgs(['scan', '--all']).options.all, true);
+  assert.equal(parseArgs(['--all']).options.all, true);
+  assert.equal(parseArgs(['scan']).options.all, false);
+  assert.throws(() => parseArgs(['show', 'c:abc1234', '--all']), (e) => e instanceof UsageError && /unknown option --all/.test(e.message));
+  assert.throws(() => parseArgs(['revive', 'c:abc1234', '--all']), (e) => e instanceof UsageError && /unknown option --all/.test(e.message));
+});

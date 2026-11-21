@@ -359,7 +359,7 @@ These tasks change the scanner. Each ends with the scanner tests still green.
   - First failing test: test/filters.test.js "raised graves are dropped without
     all and kept with it"
   - Then: a raised grave never passes dying; sort dying puts it with never.
-- [ ] 8.5 args.js and format.js: --all and "raised on <branch>"
+- [x] 8.5 args.js and format.js: --all and "raised on <branch>"
   - Covers: R11.5
   - First failing test: test/args.test.js "scan accepts --all, show and revive
     do not"
