@@ -188,3 +188,29 @@ test('the temp directory is gone after success and after a failure', async () =>
     } finally { removeDir(tmp); }
   });
 });
+
+test('[R5.1] HEAD, index bytes, status and refs are unchanged for every kind', async () => {
+  await withDisasters(async (fx, graves) => {
+    const keys = [fx.reset3.tip, fx.deleted.tip, fx.ward.sha, fx.stash.sha, fx.ghost.blob];
+    for (const key of keys) {
+      const grave = graves.find((g) => g.key === key);
+      assert.ok(grave, key);
+      await reviveChecked(fx, grave);
+    }
+    assert.equal(git(fx.dir, 'branch', '--list', 'graveyard/*').trim().split('\n').length, 5);
+  });
+});
+
+test('[R5.9] BranchBlocked after the stash commit was built leaves protected state and the recovery objects', async () => {
+  await withDisasters(async (fx, graves) => {
+    git(fx.dir, 'branch', 'graveyard');
+    const grave = graves.find((g) => g.key === fx.stash.sha);
+    const before = snapshotState(fx.dir);
+    const objects = git(fx.dir, 'rev-list', '--objects', '--all').split('\n').length;
+    const looseBefore = countObjects(fx.dir);
+    await assert.rejects(() => revive(fx.dir, grave.id, { now: NOW, warn: () => {} }), { name: 'BranchBlocked' });
+    assert.deepEqual(compareState(before, snapshotState(fx.dir)), []);
+    assert.equal(git(fx.dir, 'rev-list', '--objects', '--all').split('\n').length, objects);
+    assert.ok(countObjects(fx.dir) > looseBefore, 'the recovery commit and trees stay as unreachable objects');
+  });
+});

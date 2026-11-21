@@ -227,7 +227,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
   - First failing test: test/revive.test.js "the temp directory is gone after
     success and after a failure"
   - The test spies on fs.mkdtemp results through an injected tmpdir.
-- [ ] 6.12 revive leaves protected state alone, success and failure
+- [x] 6.12 revive leaves protected state alone, success and failure
   - Covers: R5.1, R5.9
   - First failing test: test/revive.test.js "HEAD, index bytes, status and refs
     are unchanged for every kind"
