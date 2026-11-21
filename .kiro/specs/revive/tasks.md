@@ -287,7 +287,7 @@ revive.js on the disaster fixture and the repo-states builders. Each test also r
 
 ## 7. Output and CLI
 
-- [ ] 7.1 args.js parses revive
+- [x] 7.1 args.js parses revive
   - Covers: R7.4, R7.5, R7.6
   - First failing test: test/args.test.js "revive with no id is a UsageError
     with the usage line"

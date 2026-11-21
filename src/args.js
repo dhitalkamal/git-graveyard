@@ -9,7 +9,7 @@ export class UsageError extends Error {
 
 const BOOLEANS = ['--json', '--big', '--dying', '--remotes', '--no-ghosts'];
 export const SCAN_FLAGS = [...BOOLEANS, '--sort'];
-const COMMANDS = ['scan', 'show'];
+const COMMANDS = ['scan', 'show', 'revive'];
 
 const camel = (flag) => flag.slice(2).replace(/-(.)/g, (_, c) => c.toUpperCase());
 
@@ -45,10 +45,19 @@ function parseShow(args) {
   return { command: 'show', id: args[0], options: {} };
 }
 
+function parseRevive(args) {
+  const flag = args.find((a) => a.startsWith('-') && a !== '--json');
+  if (flag) throw new UsageError(`unknown option ${flag}. Valid: --json`);
+  const ids = args.filter((a) => !a.startsWith('-'));
+  if (ids.length !== 1) throw new UsageError('usage: graveyard revive <id> [--json]. Run graveyard scan to list ids.');
+  return { command: 'revive', id: ids[0], options: { json: args.includes('--json') } };
+}
+
 export function parseArgs(argv) {
   const [first, ...rest] = argv;
   if (first === undefined || first.startsWith('-')) return parseScan(argv);
   if (first === 'scan') return parseScan(rest);
   if (first === 'show') return parseShow(rest);
+  if (first === 'revive') return parseRevive(rest);
   throw new UsageError(`unknown command ${first}. Valid: ${COMMANDS.join(', ')}`);
 }
