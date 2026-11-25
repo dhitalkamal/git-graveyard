@@ -23,7 +23,7 @@ export class NoDirectory extends WardError {
 // a bug, not a user error: the ward asked for a git command it must never run
 export class GitRefused extends Error {
   constructor(args, who) {
-    super(`git ${args.join(' ')} is not allowed in the ward ${who}. Only the listed forms may run.`);
+    super(`git ${args.join(' ')} is not allowed in the ward ${who}. Only the listed forms may run. Report this as a bug.`);
     this.name = 'GitRefused';
   }
 }

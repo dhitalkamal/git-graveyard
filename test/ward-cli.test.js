@@ -25,3 +25,14 @@ test("snapshot outside a repo prints 'not a git repository: <dir>. Run graveyard
     assert.equal(o.t.text, '');
   } finally { removeDir(plain); removeDir(bare); w.cleanup(); }
 });
+
+test('a GitRefused error and a failed update-ref give a message that says what to do and return 2', async () => {
+  const { GitRefused } = await import('../src/ward-errors.js');
+  const { GitFailed } = await import('../src/git.js');
+  for (const boom of [new GitRefused(['checkout', 'x'], 'write runner'), new GitFailed('update-ref', 'fatal: cannot lock ref')]) {
+    const e = sink();
+    const code = await runWard(snap, { cwd: '/x', out: sink(), err: e, snapshot: async () => { throw boom; } });
+    assert.equal(code, 2);
+    assert.match(e.t.text, /Report this as a bug|Run git fsck/);
+  }
+});

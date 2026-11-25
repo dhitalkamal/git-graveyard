@@ -455,7 +455,7 @@ Rules for every task:
   - First failing test: test/ward-cli.test.js "snapshot outside a repo prints 'not a
     git repository: <dir>. Run graveyard from inside a repo.' and returns 1; a bare
     repo and a missing git give their messages and 1"
-- [ ] 7.4 internal errors
+- [x] 7.4 internal errors
   - Covers: R6.8
   - First failing test: test/ward-cli.test.js "a GitRefused error and a failed
     update-ref give a message that says what to do and return 2"
