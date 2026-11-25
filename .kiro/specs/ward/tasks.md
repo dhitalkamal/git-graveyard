@@ -185,7 +185,7 @@ Rules for every task:
   - Covers: R2.9
   - First failing test: test/shell-split.test.js "an open quote still gives the
     words read so far and does not throw"
-- [ ] 3.3 the splitter agrees with the hook splitter
+- [x] 3.3 the splitter agrees with the hook splitter
   - Covers: R2.1
   - First failing test: test/shell-split.test.js "the same set of lines gives the
     same simple commands as scripts/hooks/git-rules.js"

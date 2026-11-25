@@ -14,3 +14,10 @@ test('an open quote still gives the words read so far and does not throw', () =>
   assert.deepEqual(splitCommands('trailing\\'), [['trailing\\']]);
   assert.deepEqual(splitCommands(''), []);
 });
+
+test('the same set of lines gives the same simple commands as scripts/hooks/git-rules.js', async () => {
+  const { splitCommands: hook } = await import('../scripts/hooks/git-rules.js');
+  const lines = ['git reset --hard', 'cd a && git clean -fd', 'echo "a b" | git commit -F -', "git checkout -- 'x y'", 'a;b\nc', '(git stash drop)',
+    '`git branch -D x`', 'FOO=1 git push', 'git log "unclosed', 'x\\ y z', '', '   '];
+  for (const l of lines) assert.deepEqual(splitCommands(l), hook(l), l);
+});
