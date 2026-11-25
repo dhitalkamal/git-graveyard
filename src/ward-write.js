@@ -3,6 +3,7 @@ import { GIT_FLAGS, failureOf } from './git.js';
 import { checkIndex } from './index-guard.js';
 import { execGit, wardEnv } from './ward-exec.js';
 import { GitRefused } from './ward-errors.js';
+import { runRead } from './ward-read.js';
 
 const OFF = ['-c', `core.hooksPath=${devNull}`, '-c', 'gc.auto=0', '-c', 'commit.gpgsign=false', '-c', 'core.fsmonitor=false'];
 const NEEDS_INDEX = new Set(['read-tree', 'add', 'write-tree']);
@@ -26,15 +27,42 @@ export function checkWrite(args, format) {
   if (!ok || !ok()) throw new GitRefused(args, 'write runner');
 }
 
+const FALLBACK = {
+  GIT_AUTHOR_NAME: 'Graveyard', GIT_AUTHOR_EMAIL: 'graveyard@localhost',
+  GIT_COMMITTER_NAME: 'Graveyard', GIT_COMMITTER_EMAIL: 'graveyard@localhost',
+};
+
+// epoch seconds for the ref name and the commit dates; GRAVEYARD_NOW is for tests
+export function clockSeconds(env, now = () => Date.now()) {
+  const forced = env.GRAVEYARD_NOW;
+  return /^\d{1,11}$/.test(forced ?? '') ? Number(forced) : Math.floor(now() / 1000);
+}
+
 // repo: { top, format }; tempDir: the one directory a throwaway index may live in
-export function openWardWriter({ repo, tempDir, env = process.env, signal }) {
+export function openWardWriter({ repo, tempDir, env = process.env, signal, now }) {
   const cwd = repo.top;
+  const seconds = clockSeconds(env, now);
+  let identity = null;
+  // git var is a read; it says whether git would find an identity
+  const findIdentity = async () => {
+    try {
+      await runRead(['var', 'GIT_AUTHOR_IDENT'], { cwd, env, signal });
+      await runRead(['var', 'GIT_COMMITTER_IDENT'], { cwd, env, signal });
+      return {};
+    } catch {
+      return FALLBACK;
+    }
+  };
   async function exec(args, { input, indexFile } = {}) {
     checkWrite(args, repo.format);
     const extra = {};
     if (NEEDS_INDEX.has(args[0])) {
       checkIndex(indexFile, tempDir);
       extra.GIT_INDEX_FILE = indexFile;
+    }
+    if (args[0] === 'commit-tree') {
+      identity ??= await findIdentity();
+      Object.assign(extra, identity, { GIT_AUTHOR_DATE: `@${seconds} +0000`, GIT_COMMITTER_DATE: `@${seconds} +0000` });
     }
     return execGit(args, { cwd, env: wardEnv(env, extra), input, signal, flags: [...OFF, ...GIT_FLAGS] });
   }

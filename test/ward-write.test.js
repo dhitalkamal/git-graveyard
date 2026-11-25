@@ -17,6 +17,8 @@ function setup(extra = {}) {
   return { fake, tempDir, w, indexFile: join(tempDir, 'index'), done: () => { removeDir(fake.dir); removeDir(tempDir); } };
 }
 
+const writeCalls = (fake) => fake.calls().filter((a) => a[0] !== 'var' && !a.includes('var'));
+
 test('[R13.3] refuses git checkout before it starts git, and every other form outside the allowlist', async () => {
   const { fake, w, indexFile, done } = setup();
   try {
@@ -30,7 +32,7 @@ test('[R13.3] refuses git checkout before it starts git, and every other form ou
     await w.run(['write-tree'], { indexFile });
     await w.run(['commit-tree', SHA], {});
     await w.run(['commit-tree', SHA, '-p', SHA], {});
-    assert.equal(fake.calls().length, 5);
+    assert.equal(writeCalls(fake).length, 5);
   } finally { done(); }
 });
 
@@ -58,10 +60,10 @@ test('[R5.5] every call starts with -c core.hooksPath=<null device>, -c gc.auto=
     await w.run(['write-tree'], { indexFile });
     await w.run(['commit-tree', SHA]);
     await w.run(['update-ref', 'refs/graveyard/ward/x', SHA, ZERO]);
-    for (const argv of fake.calls()) {
+    for (const argv of writeCalls(fake)) {
       assert.deepEqual(argv.slice(0, 8), ['-c', 'core.hooksPath=/dev/null', '-c', 'gc.auto=0', '-c', 'commit.gpgsign=false', '-c', 'core.fsmonitor=false']);
     }
-    assert.equal(fake.calls().length, 3);
+    assert.equal(writeCalls(fake).length, 3);
   } finally { done(); }
 });
 
@@ -96,4 +98,33 @@ test('add exit 1 returns code and stderr and does not throw; add exit 128 throws
     await assert.rejects(() => one.w.run(['write-tree'], { indexFile: one.indexFile }), { name: 'GitFailed' });
     await assert.rejects(() => many.w.runAdd({ indexFile: many.indexFile }), { name: 'GitFailed' });
   } finally { one.done(); many.done(); }
+});
+
+test('without an identity commit-tree gets Graveyard <graveyard@localhost>, and config is not written; GRAVEYARD_NOW sets both dates', async () => {
+  const { noIdentityRepo, plainGit } = await import('./fixtures/repo-states.js');
+  const { readFileSync } = await import('node:fs');
+  const { makeRepo } = await import('./fixtures/repo.js');
+  const EMPTY = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+  const bare = noIdentityRepo();
+  const temp = makeDir('graveyard-wtemp-');
+  try {
+    const repo = { top: bare.dir, dir: bare.dir, format: 'sha1' };
+    const config = () => readFileSync(join(bare.dir, '.git', 'config'), 'utf8');
+    const before = config();
+    const w = openWardWriter({ repo, tempDir: temp, env: { ...bare.baseEnv, GRAVEYARD_NOW: '1790000000' } });
+    const sha = (await w.run(['commit-tree', EMPTY])).trim();
+    const shown = plainGit(bare.dir, bare.baseEnv, 'cat-file', '-p', sha);
+    assert.match(shown, /^author Graveyard <graveyard@localhost> 1790000000 \+0000$/m);
+    assert.match(shown, /^committer Graveyard <graveyard@localhost> 1790000000 \+0000$/m);
+    assert.equal(config(), before);
+    const w2 = openWardWriter({ repo, tempDir: temp, env: { ...bare.baseEnv, GRAVEYARD_NOW: 'abc' } });
+    const sha2 = (await w2.run(['commit-tree', EMPTY])).trim();
+    assert.doesNotMatch(plainGit(bare.dir, bare.baseEnv, 'cat-file', '-p', sha2), /1790000000/);
+    const ok = makeRepo();
+    try {
+      const w3 = openWardWriter({ repo: { top: ok, dir: ok, format: 'sha1' }, tempDir: temp, env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 'Real', GIT_AUTHOR_EMAIL: 'r@example.com', GIT_COMMITTER_NAME: 'Real', GIT_COMMITTER_EMAIL: 'r@example.com' } });
+      const sha3 = (await w3.run(['commit-tree', EMPTY])).trim();
+      assert.match(plainGit(ok, process.env, 'cat-file', '-p', sha3), /^author Real <r@example.com>/m);
+    } finally { removeDir(ok); }
+  } finally { removeDir(bare.dir); removeDir(bare.home); removeDir(temp); }
 });

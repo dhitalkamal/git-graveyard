@@ -312,7 +312,7 @@ Rules for every task:
   - Covers: R3.10
   - First failing test: test/ward-write.test.js "add exit 1 returns code and stderr
     and does not throw; add exit 128 throws"
-- [ ] 5.10 ward-write.js identity and dates
+- [x] 5.10 ward-write.js identity and dates
   - Covers: R3.13, R4.11
   - First failing test: test/ward-write.test.js "without an identity commit-tree
     gets Graveyard <graveyard@localhost>, and config is not written"
