@@ -383,7 +383,7 @@ Rules for every task:
   - First failing test: test/ward-snapshot.test.js "with GRAVEYARD_NOW set, two
     different snapshots in one second give <name> and <name>-2"
   - Then "a ref created by another process between the tries is skipped".
-- [ ] 6.15 the message in the repo
+- [x] 6.15 the message in the repo
   - Covers: R4.4, R4.5, R4.7, R4.8, R4.10
   - First failing test: test/ward-snapshot.test.js "git log -1 --format=%B of the
     ward is 'ward: git reset --hard' then 'on branch main'"

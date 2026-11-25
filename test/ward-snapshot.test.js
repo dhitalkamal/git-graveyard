@@ -216,3 +216,19 @@ test('the result holds id, ref, sha, file count and branch, and the count is the
   assert.equal(r.branch, 'main');
   assert.equal(r.sha.length, 40);
 }));
+
+test("git log -1 --format=%B of the ward is 'ward: git reset --hard' then 'on branch main'; a reason and odd text stay in the subject", () => inRepo(async ({ dir, snap, g }) => {
+  writeFileSync(join(dir, 'a.txt'), 'one\n');
+  const a = await snap();
+  assert.equal(g('log', '-1', '--format=%B', a.sha).trimEnd(), 'ward: git reset --hard\n\non branch main');
+  writeFileSync(join(dir, 'a.txt'), 'two\n');
+  const b = await snap({ guarded: null, reason: 'before the demo' });
+  assert.equal(g('log', '-1', '--format=%B', b.sha).trimEnd(), 'ward snapshot: before the demo\n\non branch main');
+  writeFileSync(join(dir, 'a.txt'), 'three\n');
+  const c = await snap({ guarded: null, reason: '' });
+  assert.equal(g('log', '-1', '--format=%B', c.sha).trimEnd(), 'ward snapshot\n\non branch main');
+  writeFileSync(join(dir, 'a.txt'), 'four\n');
+  const d = await snap({ guarded: `git checkout -- "$HOME" 'it's' $(touch ${join(dir, 'pwned')})` });
+  assert.match(g('log', '-1', '--format=%s', d.sha), /^ward: git checkout -- "\$HOME" 'it's' \$\(touch /);
+  assert.equal(await import('node:fs').then((fs) => fs.existsSync(join(dir, 'pwned'))), false);
+}));
