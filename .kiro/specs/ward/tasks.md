@@ -3,13 +3,24 @@
 Build order, top to bottom. Each task is one red-green cycle: write the named test,
 run it, see it fail for the right reason, write the smallest code that passes, run
 npm test. R numbers point at requirements.md and requirements-2.md, "Design:" points
-at design.md and design-2.md. This file holds sections 0 to 7. Sections 8 to 15 are
-in tasks-2.md. The numbers run on.
+at design.md and design-2.md. This file holds the first part of the build and
+tasks-2.md the rest. Numbers keep their section; the file order is the build order.
 
 One branch, feat/ward, for the whole build, one commit per task. Before task 0.1:
 merge chore/ward-spec into develop with git merge --no-ff after the user says ok,
 then branch feat/ward from develop. Merge feat/ward into develop once, after all
 tasks pass and the user says ok.
+
+Build order (set by the user, not the file order). Section 11 is the cut line: if
+time runs out, the build stops before it and the README says the shim is planned.
+
+1. 0, 1, 2, 3, 4, 5, 6, 7
+2. 13.1 and 13.2, so that graveyard ward snapshot runs
+3. 8, 9, 10
+4. 13.3 to 13.5, 14, 15.1, 15.3
+5. 12 (list and delete)
+6. 11 (the shim), last
+7. 15.2 (README) and 15.4 (journal) at the very end, after what was built
 
 Rules for every task:
 - Tests build throwaway repos under os.tmpdir(). They never touch the cwd repo, the
@@ -55,6 +66,7 @@ Rules for every task:
   - First failing test: test/repo-states.test.js "sha256Repo reports object format
     sha256" (skips with a note when git cannot make one)
 
+
 ## 1. Option tables and calls
 
 - [ ] 1.1 git-options.js matches a destructive long option by any prefix
@@ -81,6 +93,7 @@ Rules for every task:
   - Covers: R1.16, R15.5
   - First failing test: test/git-call.test.js "any global options in any order leave
     sub and args unchanged" (fast-check)
+
 
 ## 2. The destructive check
 
@@ -161,6 +174,7 @@ Rules for every task:
   - First failing test: test/destructive-git.test.js "the shortest prefix of each
     destructive option that git accepts is yes" (a temp repo, real git)
 
+
 ## 3. Shell lines
 
 - [ ] 3.1 shell-split.js splits a line into simple commands
@@ -199,6 +213,7 @@ Rules for every task:
   - Covers: R2.9, R15.5
   - First failing test: test/shell-split.test.js "findGitCalls never throws and
     never finds a call in a line without the word git" (fast-check)
+
 
 ## 4. Names, messages and the parser
 
@@ -248,6 +263,7 @@ Rules for every task:
   - Covers: R14.7
   - First failing test: test/wards.test.js "parseWard of buildMessage returns the
     command or reason that went in" (fast-check, text without newlines)
+
 
 ## 5. The two runners
 
@@ -306,6 +322,7 @@ Rules for every task:
   - Covers: R8.9, R12.4
   - First failing test: test/ward-read.test.js "an aborted signal kills the slow git
     and rejects"; the same test for ward-write.js
+
 
 ## 6. The snapshot
 
@@ -419,6 +436,7 @@ Rules for every task:
   - First failing test: test/ward-snapshot.test.js "the result holds id, ref, sha,
     file count and branch, and the count is the difference from the parent"
 
+
 ## 7. graveyard ward snapshot
 
 - [ ] 7.1 ward-args.js parses snapshot
@@ -441,3 +459,22 @@ Rules for every task:
   - Covers: R6.8
   - First failing test: test/ward-cli.test.js "a GitRefused error and a failed
     update-ref give a message that says what to do and return 2"
+
+# Tasks: ward, part 2
+
+Continues tasks.md (sections 0 to 7). The rules there hold here. Sections 8 to 15.
+
+
+## 13. Wiring, part 1: ward snapshot runs
+
+- [ ] 13.1 args.js accepts ward
+  - Covers: R6.1, R7.1
+  - First failing test: test/args.test.js "ward snapshot, run, hook, install, shim,
+    unshim, list and delete parse; an unknown action names the valid ones"
+  - Then "ward run needs --", "ward install needs --kiro or --claude".
+- [ ] 13.2 cli.js routes ward and maps exit codes
+  - Covers: R6.8, R7.6, R8.6
+  - First failing test: test/cli.test.js "ward snapshot in a temp repo returns 0 and
+    prints the saved text; ward run returns the exit code of its command; ward hook
+    returns 0 for any input"
+

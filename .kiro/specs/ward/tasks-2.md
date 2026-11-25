@@ -1,6 +1,6 @@
 # Tasks: ward, part 2
 
-Continues tasks.md (sections 0 to 7). The rules there hold here. Sections 8 to 15.
+Continues tasks.md. The rules and the build order there hold here.
 
 ## 8. Judge, guard and run
 
@@ -92,6 +92,7 @@ Continues tasks.md (sections 0 to 7). The rules there hold here. Sections 8 to 1
   - First failing test: test/ward-run.test.js "an error thrown before the spawn is
     caught, warned about, and the command runs"
 
+
 ## 9. graveyard ward hook
 
 - [ ] 9.1 ward-payload.js reads both shapes
@@ -122,6 +123,7 @@ Continues tasks.md (sections 0 to 7). The rules there hold here. Sections 8 to 1
   - Covers: R8.10
   - First failing test: test/ward-hook.test.js "after a hook run the temp HOME is
     empty and the temp directory of the run is gone"
+
 
 ## 10. graveyard ward install
 
@@ -170,6 +172,113 @@ Continues tasks.md (sections 0 to 7). The rules there hold here. Sections 8 to 1
   - Covers: R9.12
   - First failing test: test/ward-install.test.js "outside a repo install prints the
     message of R6.5 and returns 1"
+
+
+## 13. Wiring, part 2: the promises
+
+- [ ] 13.3 the write runner is out of reach of the reading code
+  - Covers: R13.1, R13.2
+  - First failing test: test/ward-promises.test.js "the import graph from scan.js,
+    show.js, ward-list.js's reads, destructive.js and shell-split.js never reaches
+    ward-write.js, gitw.js or revive.js"
+  - Then "every git write in src/ward-*.js goes through ward-write.js".
+- [ ] 13.4 scan, show and list stay read-only
+  - Covers: R13.5
+  - First failing test: test/ward-readonly.test.js "scan, show and ward list leave
+    the protected state unchanged with a ward present"
+- [ ] 13.5 the network promise
+  - Covers: R13.6
+  - First failing test: test/ward-promises.test.js "no src/ward-*.js,
+    destructive.js, shell-split.js or git-*.js imports node:http, node:https,
+    node:net or node:dns"
+
+
+## 14. Fixture, sandbox and tags
+
+- [ ] 14.1 run-snapshot.js
+  - Covers: R15.3
+  - First failing test: test/disasters.test.js "run-snapshot.js prints the sha and
+    the id as JSON for a temp repo with GRAVEYARD_NOW set"
+- [ ] 14.2 the fixture builds its ward with the real code
+  - Covers: R15.3
+  - First failing test: test/disasters.test.js "fx.ward.name looks like
+    YYYYMMDDTHHMMSS, its commit message is 'ward: git reset --hard HEAD~1' then 'on
+    branch main', and its committer date is fx.ward.at"
+  - Then the scan and revive tests that use fx.ward pass; tests that counted files
+    are updated in the same commit.
+- [ ] 14.3 the sandbox shows the ward
+  - Covers: R15.4
+  - First failing test: test/sandbox.test.js "the sandbox run lists the ward as w:
+    <name> and git show <sha>:wip-notes.txt prints the saved text"
+- [ ] 14.4 every promise tag has a test
+  - Covers: R15.7
+  - First failing test: test/ward-promises.test.js "test titles with [R5.1], [R5.5],
+    [R7.5], [R7.9], [R8.6], [R10.8], [R10.11], [R10.12], [R11.6], [R12.1] and
+    [R13.3] exist"
+- [ ] 14.5 ward tests keep the home clean
+  - Covers: R15.1, R15.2
+  - First failing test: test/ward-promises.test.js "every test file named ward-*
+    imports ward-env.js and none of them uses process.cwd() as a repo"
+- [ ] 14.6 the fixture builders cover the states
+  - Covers: R15.8
+  - First failing test: test/ward-promises.test.js "ward-snapshot.test.js uses the
+    unborn, detached, bare, linked worktree and sha-256 builders of test/fixtures"
+
+
+## 15. Spec sync and a real run, before the shim
+
+- [ ] 15.1 the scanner spec says what the parser does
+  - Covers: R14.1, R14.4
+  - First failing test: test/spec-sync.test.js "scanner requirements.md and
+    design.md name 'ward snapshot:' and 'detached at'"
+  - Then edit scanner/requirements.md R5.3 and scanner/design.md "Ward snapshots".
+- [ ] 15.3 a real run
+  - Covers: R7.2, R10.9
+  - First failing test: test/sandbox.test.js "the sandbox script runs ward run --
+    git reset --hard in a temp copy, and the work lost by the reset is in the new
+    ward"
+  - Then run it by hand in graveyard-sandbox with the shim installed in a temp
+    folder, and report what scan shows.
+
+
+## 12. List and delete
+
+- [ ] 12.1 ward list prints one line per ward
+  - Covers: R11.1
+  - First failing test: test/ward-list.test.js "two wards print two lines, newest
+    first, with [ward], w:<id>, the UTC time, the command or 'snapshot: <reason>',
+    the branch and the file count"
+- [ ] 12.2 ward list with no wards
+  - Covers: R11.2
+  - First failing test: test/ward-list.test.js "no wards prints 'no wards. Run
+    graveyard ward snapshot to make one.' and returns 0"
+- [ ] 12.3 ward list is read-only
+  - Covers: R11.3
+  - First failing test: test/ward-list.test.js "the protected state is the same
+    before and after list"
+- [ ] 12.4 ward list skips a missing commit
+  - Covers: R11.4
+  - First failing test: test/ward-list.test.js "a ward ref whose commit is gone is
+    skipped with one warning on stderr"
+- [ ] 12.5 ward delete takes three forms
+  - Covers: R11.5
+  - First failing test: test/ward-list.test.js "delete <id>, w:<id> and
+    refs/graveyard/ward/<id> each delete the ward"
+- [ ] 12.6 ward delete refuses what is not a ward
+  - Covers: R11.6
+  - First failing test: test/ward-list.test.js "[R11.6] refs/heads/main, main,
+    ../heads/main, w:../heads/main, refs/graveyard/ward, refs/graveyard/ward/a/b
+    and the empty id delete nothing and return 1; every ref is the same after"
+- [ ] 12.7 ward delete result and undo
+  - Covers: R11.7, R11.8
+  - First failing test: test/ward-list.test.js "delete prints the id, the sha and
+    'Undo: git update-ref refs/graveyard/ward/<id> <sha>'; running that line brings
+    the ward back; the commit object still exists"
+- [ ] 12.8 ward delete usage
+  - Covers: R11.9
+  - First failing test: test/ward-args.test.js "delete with no id or two ids throws
+    a usage error"
+
 
 ## 11. The shim
 
@@ -249,123 +358,15 @@ Continues tasks.md (sections 0 to 7). The rules there hold here. Sections 8 to 1
     'the git shim needs sh. Use ward install --kiro or --claude instead.' and returns
     1" (the platform is a parameter)
 
-## 12. List and delete
 
-- [ ] 12.1 ward list prints one line per ward
-  - Covers: R11.1
-  - First failing test: test/ward-list.test.js "two wards print two lines, newest
-    first, with [ward], w:<id>, the UTC time, the command or 'snapshot: <reason>',
-    the branch and the file count"
-- [ ] 12.2 ward list with no wards
-  - Covers: R11.2
-  - First failing test: test/ward-list.test.js "no wards prints 'no wards. Run
-    graveyard ward snapshot to make one.' and returns 0"
-- [ ] 12.3 ward list is read-only
-  - Covers: R11.3
-  - First failing test: test/ward-list.test.js "the protected state is the same
-    before and after list"
-- [ ] 12.4 ward list skips a missing commit
-  - Covers: R11.4
-  - First failing test: test/ward-list.test.js "a ward ref whose commit is gone is
-    skipped with one warning on stderr"
-- [ ] 12.5 ward delete takes three forms
-  - Covers: R11.5
-  - First failing test: test/ward-list.test.js "delete <id>, w:<id> and
-    refs/graveyard/ward/<id> each delete the ward"
-- [ ] 12.6 ward delete refuses what is not a ward
-  - Covers: R11.6
-  - First failing test: test/ward-list.test.js "[R11.6] refs/heads/main, main,
-    ../heads/main, w:../heads/main, refs/graveyard/ward, refs/graveyard/ward/a/b
-    and the empty id delete nothing and return 1; every ref is the same after"
-- [ ] 12.7 ward delete result and undo
-  - Covers: R11.7, R11.8
-  - First failing test: test/ward-list.test.js "delete prints the id, the sha and
-    'Undo: git update-ref refs/graveyard/ward/<id> <sha>'; running that line brings
-    the ward back; the commit object still exists"
-- [ ] 12.8 ward delete usage
-  - Covers: R11.9
-  - First failing test: test/ward-args.test.js "delete with no id or two ids throws
-    a usage error"
+## 15. README and journal, at the very end
 
-## 13. Wiring
-
-- [ ] 13.1 args.js accepts ward
-  - Covers: R6.1, R7.1
-  - First failing test: test/args.test.js "ward snapshot, run, hook, install, shim,
-    unshim, list and delete parse; an unknown action names the valid ones"
-  - Then "ward run needs --", "ward install needs --kiro or --claude".
-- [ ] 13.2 cli.js routes ward and maps exit codes
-  - Covers: R6.8, R7.6, R8.6
-  - First failing test: test/cli.test.js "ward snapshot in a temp repo returns 0 and
-    prints the saved text; ward run returns the exit code of its command; ward hook
-    returns 0 for any input"
-- [ ] 13.3 the write runner is out of reach of the reading code
-  - Covers: R13.1, R13.2
-  - First failing test: test/ward-promises.test.js "the import graph from scan.js,
-    show.js, ward-list.js's reads, destructive.js and shell-split.js never reaches
-    ward-write.js, gitw.js or revive.js"
-  - Then "every git write in src/ward-*.js goes through ward-write.js".
-- [ ] 13.4 scan, show and list stay read-only
-  - Covers: R13.5
-  - First failing test: test/ward-readonly.test.js "scan, show and ward list leave
-    the protected state unchanged with a ward present"
-- [ ] 13.5 the network promise
-  - Covers: R13.6
-  - First failing test: test/ward-promises.test.js "no src/ward-*.js,
-    destructive.js, shell-split.js or git-*.js imports node:http, node:https,
-    node:net or node:dns"
-
-## 14. Fixture, sandbox and tags
-
-- [ ] 14.1 run-snapshot.js
-  - Covers: R15.3
-  - First failing test: test/disasters.test.js "run-snapshot.js prints the sha and
-    the id as JSON for a temp repo with GRAVEYARD_NOW set"
-- [ ] 14.2 the fixture builds its ward with the real code
-  - Covers: R15.3
-  - First failing test: test/disasters.test.js "fx.ward.name looks like
-    YYYYMMDDTHHMMSS, its commit message is 'ward: git reset --hard HEAD~1' then 'on
-    branch main', and its committer date is fx.ward.at"
-  - Then the scan and revive tests that use fx.ward pass; tests that counted files
-    are updated in the same commit.
-- [ ] 14.3 the sandbox shows the ward
-  - Covers: R15.4
-  - First failing test: test/sandbox.test.js "the sandbox run lists the ward as w:
-    <name> and git show <sha>:wip-notes.txt prints the saved text"
-- [ ] 14.4 every promise tag has a test
-  - Covers: R15.7
-  - First failing test: test/ward-promises.test.js "test titles with [R5.1], [R5.5],
-    [R7.5], [R7.9], [R8.6], [R10.8], [R10.11], [R10.12], [R11.6], [R12.1] and
-    [R13.3] exist"
-- [ ] 14.5 ward tests keep the home clean
-  - Covers: R15.1, R15.2
-  - First failing test: test/ward-promises.test.js "every test file named ward-*
-    imports ward-env.js and none of them uses process.cwd() as a repo"
-- [ ] 14.6 the fixture builders cover the states
-  - Covers: R15.8
-  - First failing test: test/ward-promises.test.js "ward-snapshot.test.js uses the
-    unborn, detached, bare, linked worktree and sha-256 builders of test/fixtures"
-
-## 15. Spec sync, docs and a real run
-
-- [ ] 15.1 the scanner spec says what the parser does
-  - Covers: R14.1, R14.4
-  - First failing test: test/spec-sync.test.js "scanner requirements.md and
-    design.md name 'ward snapshot:' and 'detached at'"
-  - Then edit scanner/requirements.md R5.3 and scanner/design.md "Ward snapshots".
 - [ ] 15.2 the README names the wards, the hook, the shim and the limits
   - Covers: R1.20, R5.1, R12.1
   - First failing test: test/readme.test.js "README.md has a Wards section that
     names ward snapshot, run, install, shim, list and delete, GRAVEYARD_NOW, and the
     limits: aliases, scripts, variables, the abort commands, sparse checkouts, and
     that a time estimate is an estimate"
-- [ ] 15.3 a real run
-  - Covers: R7.2, R10.9
-  - First failing test: test/sandbox.test.js "the sandbox script runs ward run --
-    git reset --hard in a temp copy, and the work lost by the reset is in the new
-    ward"
-  - Then run it by hand in graveyard-sandbox with the shim installed in a temp
-    folder, and report what scan shows.
 - [ ] 15.4 build journal and design drift
   - Covers: R15.4
   - First failing test: test/spec-sync.test.js "docs/build-journal.md has a ward
@@ -373,3 +374,4 @@ Continues tasks.md (sections 0 to 7). The rules there hold here. Sections 8 to 1
     ~/.kiro/crew/hooks.json"
   - Then add the entry, fix design.md and design-2.md where the build changed them
     ("Changes from the first design"), tick the boxes.
+
