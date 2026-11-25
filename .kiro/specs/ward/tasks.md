@@ -427,7 +427,7 @@ Rules for every task:
   - First failing test: test/ward-snapshot.test.js "a clean work tree makes no ref
     and returns made false with the reason 'matches HEAD'"
   - Then the unborn repo with no files.
-- [ ] 6.24 already saved
+- [x] 6.24 already saved
   - Covers: R6.4
   - First failing test: test/ward-snapshot.test.js "a second snapshot with the same
     tree and parent makes no ref and returns the id of the first"

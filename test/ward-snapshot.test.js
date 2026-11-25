@@ -195,3 +195,13 @@ test('a clean work tree makes no ref and returns made false with the reason noth
     assert.equal(g('for-each-ref', 'refs/graveyard/').trim(), '');
   }, { repo: unbornRepo });
 });
+
+test('a second snapshot with the same tree and parent makes no ref and returns the id of the first', () => inRepo(async ({ dir, snap, g }) => {
+  writeFileSync(join(dir, 'a.txt'), 'one\n');
+  const first = await snap();
+  const again = await snap({ guarded: 'git clean -fd' });
+  assert.deepEqual({ made: again.made, why: again.why, id: again.id }, { made: false, why: 'saved', id: first.id });
+  assert.equal(g('for-each-ref', 'refs/graveyard/ward/').trim().split('\n').length, 1);
+  writeFileSync(join(dir, 'a.txt'), 'two\n');
+  assert.equal((await snap()).made, true);
+}));
