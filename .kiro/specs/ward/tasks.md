@@ -400,7 +400,7 @@ Rules for every task:
   - First failing test: test/ward-snapshot.test.js "GIT_INDEX_FILE is a file in a
     fresh directory under os.tmpdir() and the directory is gone after success, after
     failure and after an abort"
-- [ ] 6.18 no forbidden git command
+- [x] 6.18 no forbidden git command
   - Covers: R5.3
   - First failing test: test/ward-snapshot.test.js "a logging git sees no checkout,
     switch, reset, restore, stash or clean"

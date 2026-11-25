@@ -277,3 +277,17 @@ test('GIT_INDEX_FILE is a file in a fresh directory under os.tmpdir() and the di
     });
   } finally { removeDir(logging.dir); }
 });
+
+test('a logging git sees no checkout, switch, reset, restore, stash or clean', async () => {
+  const { makeLoggingGit } = await import('./fixtures/logging-git.js');
+  const logging = makeLoggingGit();
+  try {
+    await inRepo(async ({ dir, env, snap }) => {
+      writeFileSync(join(dir, 'a.txt'), 'edited\n');
+      await snap({ env: { ...env, PATH: logging.baseEnv.PATH, LOGGING_GIT_LOG: logging.baseEnv.LOGGING_GIT_LOG } });
+      const subs = logging.calls().map((c) => c.sub);
+      assert.ok(subs.includes('write-tree') && subs.includes('update-ref'));
+      for (const bad of ['checkout', 'switch', 'reset', 'restore', 'stash', 'clean', 'commit', 'config', 'rm', 'mv']) assert.ok(!subs.includes(bad), bad);
+    });
+  } finally { removeDir(logging.dir); }
+});
