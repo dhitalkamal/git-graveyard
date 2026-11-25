@@ -165,7 +165,7 @@ Rules for every task:
   - Then "every spelling of reset --hard, --merge and --keep is yes with any
     globals, revision and path", "rm -f spellings are yes and the --cached variants
     are no", "a checkout with a word and no -- is never no".
-- [ ] 2.15 the tables are complete for the installed git
+- [x] 2.15 the tables are complete for the installed git
   - Covers: R1.2
   - First failing test: test/git-options.test.js "the table of each subcommand holds
     every long option that git <sub> -h prints"

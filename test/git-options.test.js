@@ -30,3 +30,22 @@ test('-xdf holds f, -efoo stops at the value letter e, -fc holds f before the va
   assert.deepEqual([...scanCluster('clean', '--force')], []);
   assert.deepEqual([...scanCluster('clean', '-')], []);
 });
+
+test('the table of each override subcommand holds every long option that git <sub> -h prints', async () => {
+  const { LONG } = await import('../src/git-options.js');
+  const { makeRepo, removeDir } = await import('./fixtures/repo.js');
+  const { spawnSync } = await import('node:child_process');
+  const dir = makeRepo();
+  try {
+    for (const sub of Object.keys(LONG)) {
+      const r = spawnSync('git', [sub, '-h'], { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' } });
+      const names = [...(r.stdout + r.stderr).matchAll(/--(?:\[no-\])?([a-z0-9][a-z0-9-]*)/g)].map((m) => m[1]);
+      assert.ok(names.length > 3, `${sub}: no long options found in the usage text`);
+      for (const n of names) {
+        if (n === 'help') continue;
+        const ok = LONG[sub].some((t) => t === n || t === `no-${n}` || `no-${t}` === n);
+        assert.ok(ok, `git ${sub} has --${n}, the table does not`);
+      }
+    }
+  } finally { removeDir(dir); }
+});
