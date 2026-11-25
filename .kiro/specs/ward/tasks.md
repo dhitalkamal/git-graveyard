@@ -35,7 +35,7 @@ Rules for every task:
 
 ## 0. Shared pieces
 
-- [ ] 0.1 index-guard.js holds checkIndex and IndexGuard, moved out of gitw.js
+- [x] 0.1 index-guard.js holds checkIndex and IndexGuard, moved out of gitw.js
   - Covers: R13.4
   - First failing test: test/index-guard.test.js "refuses when GIT_INDEX_FILE is
     unset" (the module does not exist yet)
