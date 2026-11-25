@@ -25,3 +25,13 @@ test('every candidate passes git check-ref-format', async () => {
     assert.equal(spawnSync('git', ['check-ref-format', `refs/graveyard/ward/${name}`]).status, 0);
   }), { numRuns: 25 });
 });
+
+test('w:<name>, refs/graveyard/ward/<name> and <name> give the same name; ../x, a/b, the empty text and refs/heads/main give null', async () => {
+  const { normalizeId } = await import('../src/ward-name.js');
+  const n = '20260101T000000-2';
+  for (const t of [n, `w:${n}`, `refs/graveyard/ward/${n}`]) assert.equal(normalizeId(t), n, t);
+  assert.equal(normalizeId('1790000000'), '1790000000');
+  for (const t of ['../x', 'a/b', '', 'refs/heads/main', 'w:../heads/main', 'refs/graveyard/ward', 'refs/graveyard/ward/a/b', 'w:', '.x', '-x', 'a b', 'a..b', 'x.lock', undefined]) {
+    assert.equal(normalizeId(t), null, String(t));
+  }
+});

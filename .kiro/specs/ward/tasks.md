@@ -226,7 +226,7 @@ Rules for every task:
   - First failing test: test/ward-name.test.js "candidates give the name, then -2,
     -3 and so on, unique and in order, and stop at 1000"
   - Then a property: every candidate passes git check-ref-format.
-- [ ] 4.3 ward-name.js: normalizeId
+- [x] 4.3 ward-name.js: normalizeId
   - Covers: R11.5
   - First failing test: test/ward-name.test.js "w:<name>, refs/graveyard/ward/<name>
     and <name> give the same name; ../x, a/b, the empty text and refs/heads/main
