@@ -1,11 +1,7 @@
 import { SORTS } from './filters.js';
+import { UsageError } from './usage-error.js';
 
-export class UsageError extends Error {
-  constructor(message) {
-    super(message);
-    this.name = 'UsageError';
-  }
-}
+export { UsageError } from './usage-error.js';
 
 const BOOLEANS = ['--json', '--big', '--dying', '--remotes', '--no-ghosts', '--all'];
 export const SCAN_FLAGS = [...BOOLEANS, '--sort'];
