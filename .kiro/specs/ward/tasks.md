@@ -221,7 +221,7 @@ Rules for every task:
   - Covers: R4.1
   - First failing test: test/ward-name.test.js "wardName(0) is 19700101T000000 and
     uses UTC"
-- [ ] 4.2 ward-name.js: suffixes
+- [x] 4.2 ward-name.js: suffixes
   - Covers: R4.2
   - First failing test: test/ward-name.test.js "candidates give the name, then -2,
     -3 and so on, unique and in order, and stop at 1000"
