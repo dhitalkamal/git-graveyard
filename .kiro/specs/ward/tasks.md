@@ -73,7 +73,7 @@ Rules for every task:
   - Covers: R1.2
   - First failing test: test/git-options.test.js "--har and --h match the hard
     option of reset"
-- [ ] 1.2 git-options.js matches an override option only by a unique prefix
+- [x] 1.2 git-options.js matches an override option only by a unique prefix
   - Covers: R1.2, R1.4
   - First failing test: test/git-options.test.js "a prefix of an override option
     that two options share does not match"
