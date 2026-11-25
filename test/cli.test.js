@@ -238,3 +238,26 @@ test('graveyard revive --json prints one object and nothing else on stdout; text
     removeDir(fx.dir);
   }
 });
+
+test('ward snapshot in a temp repo returns 0 and prints the saved text; an unknown ward action returns 1', async () => {
+  const { run } = await import('../src/cli.js');
+  const { makeWardEnv } = await import('./fixtures/ward-env.js');
+  const { makeRepo, removeDir } = await import('./fixtures/repo.js');
+  const { writeFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const w = makeWardEnv({ GRAVEYARD_NOW: '1790000000' });
+  const dir = makeRepo();
+  try {
+    writeFileSync(join(dir, 'a.txt'), 'edited\n');
+    let out = '';
+    let err = '';
+    const io = { cwd: dir, env: w.env, out: { write: (s) => { out += s; } }, err: { write: (s) => { err += s; } } };
+    assert.equal(await run(['ward', 'snapshot', 'before', 'demo'], io), 0);
+    assert.match(out, /^saved w:20260921T141320 \(1 file\) as refs\/graveyard\/ward\/20260921T141320\n/);
+    assert.equal(await run(['ward', 'snapshot'], io), 0);
+    assert.match(out, /already saved as w:20260921T141320/);
+    assert.equal(await run(['ward', 'bogus'], io), 1);
+    assert.match(err, /unknown ward action bogus/);
+    w.assertHomeEmpty();
+  } finally { removeDir(dir); w.cleanup(); }
+});

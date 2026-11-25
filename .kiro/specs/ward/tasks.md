@@ -472,7 +472,7 @@ Continues tasks.md (sections 0 to 7). The rules there hold here. Sections 8 to 1
   - First failing test: test/args.test.js "ward snapshot, run, hook, install, shim,
     unshim, list and delete parse; an unknown action names the valid ones"
   - Then "ward run needs --", "ward install needs --kiro or --claude".
-- [ ] 13.2 cli.js routes ward and maps exit codes
+- [x] 13.2 cli.js routes ward and maps exit codes
   - Covers: R6.8, R7.6, R8.6
   - First failing test: test/cli.test.js "ward snapshot in a temp repo returns 0 and
     prints the saved text; ward run returns the exit code of its command; ward hook
