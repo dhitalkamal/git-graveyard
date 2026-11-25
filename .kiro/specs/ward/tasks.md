@@ -318,7 +318,7 @@ Rules for every task:
     gets Graveyard <graveyard@localhost>, and config is not written"
   - Then "GRAVEYARD_NOW with 1 to 11 digits sets both dates; other values are
     ignored".
-- [ ] 5.11 both runners stop on an abort signal
+- [x] 5.11 both runners stop on an abort signal
   - Covers: R8.9, R12.4
   - First failing test: test/ward-read.test.js "an aborted signal kills the slow git
     and rejects"; the same test for ward-write.js

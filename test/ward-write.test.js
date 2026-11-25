@@ -128,3 +128,23 @@ test('without an identity commit-tree gets Graveyard <graveyard@localhost>, and 
     } finally { removeDir(ok); }
   } finally { removeDir(bare.dir); removeDir(bare.home); removeDir(temp); }
 });
+
+test('an aborted signal kills the slow git and rejects, in the write runner and in the read runner', async () => {
+  const { makeSlowProgram } = await import('./fixtures/ward-fakes.js');
+  const { runRead } = await import('../src/ward-read.js');
+  const slow = makeSlowProgram('realgit');
+  const tempDir = makeDir('graveyard-wtemp-');
+  try {
+    const env = { ...process.env, ...slow.env, GRAVEYARD_REAL_GIT: slow.path };
+    for (const start of [
+      (signal) => openWardWriter({ repo: { top: tempDir, format: 'sha1' }, tempDir, env, signal }).run(['commit-tree', SHA]),
+      (signal) => runRead(['rev-parse', 'HEAD'], { cwd: tempDir, env, signal }),
+    ]) {
+      const ac = new AbortController();
+      const t0 = Date.now();
+      setTimeout(() => ac.abort(), 50);
+      await assert.rejects(() => start(ac.signal), { name: 'AbortError' });
+      assert.ok(Date.now() - t0 < 5000);
+    }
+  } finally { removeDir(slow.dir); removeDir(tempDir); }
+});
