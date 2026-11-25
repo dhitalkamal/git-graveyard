@@ -267,7 +267,7 @@ Rules for every task:
 
 ## 5. The two runners
 
-- [ ] 5.1 ward-read.js allows only read commands
+- [x] 5.1 ward-read.js allows only read commands
   - Covers: R13.1
   - First failing test: test/ward-read.test.js "refuses git commit-tree before it
     starts git" (a fake git proves nothing spawned)
