@@ -65,3 +65,10 @@ RULES.rm = (f) => {
   const off = f.shorts.has('n') || hasOverride('rm', f, 'cached') || hasOverride('rm', f, 'dry-run');
   return force && !off ? YES : NO;
 };
+
+// the words of one git call as the ward message names it: base name git, quoted, one line, at most 200 characters
+export function guardedText(words) {
+  const quote = (w) => (/\s/.test(w) ? `'${w}'` : w);
+  const text = ['git', ...words.slice(1)].map(quote).join(' ').replace(/[\x00-\x1f\x7f]/g, ' ');
+  return [...text].slice(0, 200).join('');
+}

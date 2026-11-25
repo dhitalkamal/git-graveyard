@@ -153,7 +153,7 @@ Rules for every task:
   - Covers: R1.18
   - First failing test: test/destructive.test.js "every form of the no-list answers
     no, and checkout main answers maybe" (one table, one assertion per row)
-- [ ] 2.13 destructive.js: guardedText
+- [x] 2.13 destructive.js: guardedText
   - Covers: R1.19, R1.20
   - First failing test: test/destructive.test.js "the guarded text uses the base
     name git, quotes a word with white space, replaces control characters and cuts

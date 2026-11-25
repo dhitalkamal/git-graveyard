@@ -93,3 +93,13 @@ test('every form of the no-list answers no, and checkout main answers maybe', ()
   for (const l of no) assert.equal(ans(l), 'no', l);
   assert.equal(ans('checkout main'), 'maybe');
 });
+
+test('the guarded text uses the base name git, quotes a word with white space, replaces control characters and cuts at 200 characters', async () => {
+  const { guardedText } = await import('../src/destructive.js');
+  assert.equal(guardedText(['/usr/bin/git', 'reset', '--hard', 'HEAD~1']), 'git reset --hard HEAD~1');
+  assert.equal(guardedText(['git.exe', 'checkout', '--', 'a b']), "git checkout -- 'a b'");
+  assert.equal(guardedText(['git', 'x\ny', 'bell\u0007']), "git 'x y' bell ");
+  const long = guardedText(['git', 'x'.repeat(500)]);
+  assert.equal([...long].length, 200);
+  assert.equal(guardedText(['git']), 'git');
+});
