@@ -248,7 +248,7 @@ Rules for every task:
   - Covers: R4.9
   - First failing test: test/ward-message.test.js "a reason 'x\n\non branch evil'
     stays on the subject line" (then a property: no newline in any subject)
-- [ ] 4.8 wards.js reads the subject of a reason
+- [x] 4.8 wards.js reads the subject of a reason
   - Covers: R14.1, R14.2, R14.5
   - First failing test: test/wards.test.js "'ward snapshot: before the demo' gives
     headline 'Ward snapshot: before the demo' and killer 'ward snapshot'"

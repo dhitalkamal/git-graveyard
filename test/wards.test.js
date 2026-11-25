@@ -30,8 +30,8 @@ test('a ward ref is a grave with id w:<segment> and time left never', () => {
 });
 
 test('a ward message without a command or branch falls back', () => {
-  assert.deepEqual(parseWard('save work', ''), { command: null, branch: null });
-  assert.deepEqual(parseWard('ward:', 'on branch'), { command: null, branch: null });
+  assert.deepEqual(parseWard('save work', ''), { command: null, reason: null, branch: null });
+  assert.deepEqual(parseWard('ward:', 'on branch'), { command: null, reason: null, branch: null });
 });
 
 test('a ward with no parent diffs from the empty tree', () => {
@@ -48,7 +48,7 @@ test('property: the command and branch written come back, other text never throw
   const word = fc.stringMatching(/^[A-Za-z0-9._\/-]{1,20}$/);
   const cmd = fc.array(word, { minLength: 1, maxLength: 4 }).map((w) => w.join(' '));
   fc.assert(fc.property(cmd, word, (command, branch) => {
-    assert.deepEqual(parseWard(`ward: ${command}`, `on branch ${branch}\n`), { command, branch });
+    assert.deepEqual(parseWard(`ward: ${command}`, `on branch ${branch}\n`), { command, reason: null, branch });
   }));
   fc.assert(fc.property(fc.string(), fc.string(), (s, b) => {
     const r = parseWard(s, b);
@@ -73,4 +73,17 @@ test('scan reports a real ward ref as a ward grave', async () => {
   } finally {
     removeDir(dir);
   }
+});
+
+test("'ward snapshot: before the demo' gives headline 'Ward snapshot: before the demo' and killer 'ward snapshot'", () => {
+  const ref = { name: 'refs/graveyard/ward/20261121T071500', sha: SHA };
+  const [g] = wardGraves([ref], new Map([[SHA, commit('ward snapshot: before the demo\n\non branch main\n')]]), commitSummary);
+  assert.equal(g.headline, 'Ward snapshot: before the demo');
+  assert.equal(g.killer, 'ward snapshot');
+  assert.equal(g.origin, 'main');
+  const [bare] = wardGraves([ref], new Map([[SHA, commit('ward snapshot\n\non branch main\n')]]), commitSummary);
+  assert.equal(bare.headline, 'Ward snapshot');
+  assert.deepEqual(parseWard('ward: ward snapshot: x', ''), { command: 'ward snapshot: x', reason: null, branch: null });
+  assert.deepEqual(parseWard('ward snapshot: ward: x', ''), { command: null, reason: 'ward: x', branch: null });
+  assert.deepEqual(parseWard('ward snapshot:', ''), { command: null, reason: null, branch: null });
 });
