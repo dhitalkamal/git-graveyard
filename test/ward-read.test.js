@@ -40,3 +40,25 @@ test('starts the program named by GRAVEYARD_REAL_GIT and sets GRAVEYARD_SHIM_ACT
     assert.equal(env.GRAVEYARD_SHIM_ACTIVE, undefined);
   } finally { done(); }
 });
+
+test('a bare repo throws BareRepo; a plain directory throws NotARepo; a sha-256 repo reports its format', async (t) => {
+  const { openWardRepo } = await import('../src/ward-read.js');
+  const { bareRepo, sha256Repo } = await import('./fixtures/repo-states.js');
+  const { makeDir, makeRepo } = await import('./fixtures/repo.js');
+  const { realpathSync } = await import('node:fs');
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CEILING_DIRECTORIES: '/' };
+  const bare = bareRepo();
+  const plain = makeDir('graveyard-plain-');
+  const repo = makeRepo();
+  const sha = sha256Repo();
+  try {
+    await assert.rejects(() => openWardRepo(bare, { env }), { name: 'BareRepo', message: new RegExp(`bare repository: ${bare}`) });
+    await assert.rejects(() => openWardRepo(plain, { env: { ...env, GIT_CEILING_DIRECTORIES: plain.replace(/\/[^/]*$/, '') } }), { name: 'NotARepo' });
+    const r = await openWardRepo(repo, { env });
+    assert.equal(realpathSync(r.top), realpathSync(repo));
+    assert.equal(r.format, 'sha1');
+    assert.equal(r.bare, false);
+    if (sha) assert.equal((await openWardRepo(sha, { env })).format, 'sha256');
+    else t.diagnostic('no sha-256 repo here');
+  } finally { for (const d of [bare, plain, repo, sha]) if (d) removeDir(d); }
+});

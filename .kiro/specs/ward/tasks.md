@@ -277,7 +277,7 @@ Rules for every task:
   - Covers: R5.8
   - First failing test: test/ward-read.test.js "starts the program named by
     GRAVEYARD_REAL_GIT and sets GRAVEYARD_SHIM_ACTIVE=1 on the child only"
-- [ ] 5.3 openWardRepo returns the repo or says why not
+- [x] 5.3 openWardRepo returns the repo or says why not
   - Covers: R3.8, R6.5, R6.6
   - First failing test: test/ward-read.test.js "a bare repo throws BareRepo; a plain
     directory throws NotARepo; a sha-256 repo reports its format"

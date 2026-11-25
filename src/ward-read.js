@@ -22,3 +22,15 @@ export async function runRead(args, { cwd, env = process.env, signal } = {}) {
   if (r.code !== 0) throw failureOf(args, r.code, r.stderr, cwd);
   return r.stdout;
 }
+
+import { BareRepo } from './ward-errors.js';
+
+// { dir, top, gitDir, format }; throws NotARepo, GitMissing or BareRepo
+export async function openWardRepo(dir, { env = process.env, signal } = {}) {
+  const opts = { cwd: dir, env, signal };
+  const bare = (await runRead(['rev-parse', '--is-bare-repository'], opts)).trim();
+  if (bare === 'true') throw new BareRepo(dir);
+  const out = await runRead(['rev-parse', '--path-format=absolute', '--git-dir', '--show-toplevel', '--show-object-format'], opts);
+  const [gitDir, top, format] = out.trim().split('\n');
+  return { dir, top, gitDir, format, bare: false };
+}
