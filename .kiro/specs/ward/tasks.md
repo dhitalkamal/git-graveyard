@@ -354,7 +354,7 @@ Rules for every task:
   - Covers: R3.7
   - First failing test: test/ward-snapshot.test.js "a snapshot in a linked worktree
     saves that worktree and writes the ref in the shared refs"
-- [ ] 6.8 sha-256
+- [x] 6.8 sha-256
   - Covers: R3.8
   - First failing test: test/ward-snapshot.test.js "a sha-256 repo gives a ward with
     a 64 character sha" (skips with a note when git cannot make one)

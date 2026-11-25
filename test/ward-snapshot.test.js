@@ -95,3 +95,16 @@ test('a snapshot in a linked worktree saves that worktree and writes the ref in 
     assert.match(g('log', '-1', '--format=%B', r.sha), /detached at /);
   } finally { removeDir(root); w.cleanup(); }
 });
+
+test('a sha-256 repo gives a ward with a 64 character sha', async (t) => {
+  const { sha256Repo } = await import('./fixtures/repo-states.js');
+  const probe = sha256Repo();
+  if (!probe) return t.skip('this git cannot make a sha-256 repo');
+  removeDir(probe);
+  await inRepo(async ({ dir, snap, g }) => {
+    writeFileSync(join(dir, 'a.txt'), 'edited\n');
+    const r = await snap();
+    assert.equal(r.sha.length, 64);
+    assert.equal(g('show', `${r.sha}:a.txt`), 'edited\n');
+  }, { repo: sha256Repo });
+});
