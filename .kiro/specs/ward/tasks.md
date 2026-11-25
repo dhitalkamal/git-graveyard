@@ -110,7 +110,7 @@ Rules for every task:
   - Covers: R1.5, R1.6
   - First failing test: test/destructive.test.js "checkout -- file, checkout . and
     checkout main -- file are yes; checkout -f main is yes"
-- [ ] 2.4 destructive.js: checkout maybe
+- [x] 2.4 destructive.js: checkout maybe
   - Covers: R1.21
   - First failing test: test/destructive.test.js "checkout src/app.js is maybe with
     word src/app.js, and checkout main is maybe with word main"

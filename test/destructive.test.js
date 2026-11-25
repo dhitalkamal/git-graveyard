@@ -23,3 +23,12 @@ test('clean -fd, -df, -xdf, -ffd and --force are yes; clean -n, -nfd and --dry-r
 test('checkout -- file, checkout . and checkout main -- file are yes; checkout -f main is yes', () => {
   for (const l of ['checkout -- file', 'checkout .', 'checkout main -- file', 'checkout -f main', 'checkout --force main', 'checkout -- .']) assert.equal(ans(l), 'yes', l);
 });
+
+test('checkout src/app.js is maybe with word src/app.js, and checkout main is maybe with word main', () => {
+  assert.deepEqual(check('checkout src/app.js'), { answer: 'maybe', word: 'src/app.js' });
+  assert.deepEqual(check('checkout main'), { answer: 'maybe', word: 'main' });
+  assert.deepEqual(check('checkout --detach main'), { answer: 'maybe', word: 'main' });
+  for (const l of ['checkout -b x', 'checkout -B x', 'checkout --orphan x', 'checkout -b x main', 'checkout', 'checkout --detach']) assert.equal(ans(l), 'no', l);
+  assert.deepEqual(check('checkout --conflict diff3 file'), { answer: 'maybe', word: 'file' });
+  assert.equal(ans('checkout --conflict=diff3'), 'no');
+});
