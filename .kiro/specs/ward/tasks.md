@@ -124,7 +124,7 @@ Rules for every task:
   - Covers: R1.7
   - First failing test: test/destructive.test.js "switch --discard-changes main, -f
     main, --force main and -fc new are yes; switch main and switch -c new are no"
-- [ ] 2.7 destructive.js: restore
+- [x] 2.7 destructive.js: restore
   - Covers: R1.8
   - First failing test: test/destructive.test.js "restore file is yes, restore
     --staged file is no, restore --staged --worktree file is yes, restore -S -W is

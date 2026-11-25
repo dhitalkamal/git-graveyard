@@ -43,3 +43,9 @@ test('switch --discard-changes main, -f main, --force main and -fc new are yes; 
   for (const l of ['switch --discard-changes main', 'switch -f main', 'switch --force main', 'switch -fc new', 'switch --discard main']) assert.equal(ans(l), 'yes', l);
   for (const l of ['switch main', 'switch -c new', 'switch -cf', 'switch --create new']) assert.equal(ans(l), 'no', l);
 });
+
+test('restore file is yes, restore --staged file is no, restore --staged --worktree file is yes, restore -S -W is yes', () => {
+  for (const l of ['restore file', 'restore .', 'restore --staged --worktree file', 'restore -S -W file', 'restore -SW file', 'restore --source HEAD~1 file', 'restore --st --wor file']) assert.equal(ans(l), 'yes', l);
+  for (const l of ['restore --staged file', 'restore -S file', 'restore --st file']) assert.equal(ans(l), 'no', l);
+  assert.equal(ans('restore --s file'), 'yes');
+});

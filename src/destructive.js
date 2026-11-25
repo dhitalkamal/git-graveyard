@@ -28,3 +28,9 @@ RULES.checkout = (f) => {
 };
 
 RULES.switch = (f) => (f.shorts.has('f') || hasLong(f, 'force') || hasLong(f, 'discard-changes') ? YES : NO);
+
+RULES.restore = (f) => {
+  const staged = f.shorts.has('S') || hasOverride('restore', f, 'staged');
+  const worktree = f.shorts.has('W') || hasOverride('restore', f, 'worktree');
+  return staged && !worktree ? NO : YES;
+};
