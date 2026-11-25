@@ -38,13 +38,14 @@ export async function snapshot({ dir, guarded = null, reason = '', env = process
     const w = openWardWriter({ repo, tempDir, env, signal, now });
     const indexFile = join(tempDir, 'index');
     if (head) await w.run(['read-tree', head], { indexFile });
-    await w.runAdd({ indexFile });
+    const added = await w.runAdd({ indexFile });
+    const unreadable = [...new Set([...added.stderr.matchAll(/unable to index file '([^']+)'/g)].map((m) => m[1]))];
     const tree = (await w.run(['write-tree'], { indexFile })).trim();
     const message = buildMessage({ guarded, reason, branch, head });
     const sha = (await w.run(['commit-tree', tree, ...(head ? ['-p', head] : [])], { input: message })).trim();
     const id = wardName(clockSeconds(env, now));
     await w.run(['update-ref', `refs/graveyard/ward/${id}`, sha, zeroOf(repo)]);
-    return { made: true, id, ref: `refs/graveyard/ward/${id}`, sha, branch };
+    return { made: true, id, ref: `refs/graveyard/ward/${id}`, sha, branch, unreadable };
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }

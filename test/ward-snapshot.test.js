@@ -119,3 +119,18 @@ test('paths with spaces, a newline, quotes and a leading dash are saved with the
   assert.deepEqual(tree(g, r.sha), ['a.txt', ...names].sort());
   assert.equal(g('show', `${r.sha}:new\nline.txt`), 'new\nline.txt\n');
 }));
+
+test('an unreadable file is named in the result and the ward still holds the other files', async (t) => {
+  if (process.getuid?.() === 0) return t.skip('root can read every file');
+  await inRepo(async ({ dir, snap, g }) => {
+    writeFileSync(join(dir, 'secret.txt'), 's\n');
+    chmodSync(join(dir, 'secret.txt'), 0);
+    writeFileSync(join(dir, 'ok.txt'), 'ok\n');
+    try {
+      const r = await snap();
+      assert.equal(r.made, true);
+      assert.deepEqual(r.unreadable, ['secret.txt']);
+      assert.deepEqual(tree(g, r.sha), ['a.txt', 'ok.txt']);
+    } finally { chmodSync(join(dir, 'secret.txt'), 0o644); }
+  });
+});

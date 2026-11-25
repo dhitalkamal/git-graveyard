@@ -362,7 +362,7 @@ Rules for every task:
   - Covers: R3.9
   - First failing test: test/ward-snapshot.test.js "paths with spaces, a newline,
     quotes and a leading dash are saved with their exact names"
-- [ ] 6.10 unreadable files
+- [x] 6.10 unreadable files
   - Covers: R3.10
   - First failing test: test/ward-snapshot.test.js "an unreadable file is named in
     one warning and the ward still holds the other files" (skips when run as root)
