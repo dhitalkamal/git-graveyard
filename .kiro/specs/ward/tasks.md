@@ -450,7 +450,7 @@ Rules for every task:
     file count, the ref, the revive command and 'kept until you run graveyard ward
     delete', and prints no time left"
   - Then the nothing-to-save and already-saved texts of R6.3 and R6.4.
-- [ ] 7.3 ward-cli.js maps errors for snapshot
+- [x] 7.3 ward-cli.js maps errors for snapshot
   - Covers: R6.5, R6.6, R6.7
   - First failing test: test/ward-cli.test.js "snapshot outside a repo prints 'not a
     git repository: <dir>. Run graveyard from inside a repo.' and returns 1; a bare
