@@ -80,3 +80,18 @@ test("a detached HEAD gives a ward whose body says 'detached at <sha7>'", async 
     assert.equal(r.branch, null);
   }, { repo: detachedRepo });
 });
+
+test('a snapshot in a linked worktree saves that worktree and writes the ref in the shared refs', async () => {
+  const { linkedRepo } = await import('./fixtures/repo-states.js');
+  const w = makeWardEnv({ GRAVEYARD_NOW: '1790000000' });
+  const { root, dir, linked } = linkedRepo();
+  try {
+    writeFileSync(join(linked, 'only-in-linked.txt'), 'l\n');
+    writeFileSync(join(dir, 'only-in-main.txt'), 'm\n');
+    const r = await snapshot({ dir: linked, env: w.env, guarded: 'git clean -fd' });
+    const g = (...a) => git(dir, ...a, { env: w.env });
+    assert.deepEqual(tree(g, r.sha), ['only-in-linked.txt']);
+    assert.equal(g('rev-parse', `refs/graveyard/ward/${r.id}`).trim(), r.sha);
+    assert.match(g('log', '-1', '--format=%B', r.sha), /detached at /);
+  } finally { removeDir(root); w.cleanup(); }
+});

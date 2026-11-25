@@ -350,7 +350,7 @@ Rules for every task:
   - Covers: R3.6, R4.6
   - First failing test: test/ward-snapshot.test.js "a detached HEAD gives a ward
     whose body says 'detached at <sha7>'"
-- [ ] 6.7 a linked worktree
+- [x] 6.7 a linked worktree
   - Covers: R3.7
   - First failing test: test/ward-snapshot.test.js "a snapshot in a linked worktree
     saves that worktree and writes the ref in the shared refs"
