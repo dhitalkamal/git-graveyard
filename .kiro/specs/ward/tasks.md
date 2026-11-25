@@ -334,7 +334,7 @@ Rules for every task:
   - Covers: R3.2
   - First failing test: test/ward-snapshot.test.js "a file ignored by .gitignore,
     by .git/info/exclude and by the excludes file is not in the ward tree"
-- [ ] 6.3 a tracked file deleted on disk is absent
+- [x] 6.3 a tracked file deleted on disk is absent
   - Covers: R3.1
   - First failing test: test/ward-snapshot.test.js "a deleted tracked file is not in
     the ward tree"

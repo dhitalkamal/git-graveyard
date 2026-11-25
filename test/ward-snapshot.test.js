@@ -40,3 +40,12 @@ test('a file ignored by .gitignore, by .git/info/exclude and by the excludes fil
   const r = await snap();
   assert.deepEqual(tree(g, r.sha), ['.gitignore', 'a.txt', 'kept.txt']);
 }));
+
+test('a deleted tracked file is not in the ward tree', () => inRepo(async ({ dir, snap, g }) => {
+  writeFileSync(join(dir, 'b.txt'), 'b\n');
+  g('add', 'b.txt');
+  g('commit', '-q', '-m', 'second');
+  rmSync(join(dir, 'a.txt'));
+  const r = await snap();
+  assert.deepEqual(tree(g, r.sha), ['b.txt']);
+}));
