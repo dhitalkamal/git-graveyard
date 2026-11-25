@@ -61,7 +61,7 @@ Rules for every task:
   - Covers: R5.1, R15.9
   - First failing test: test/protected-state.test.js "workTreeDigest changes when a
     file's bytes or its mtime change, and ignores .git"
-- [ ] 0.6 repo-states.js gains a sha-256 repo builder
+- [x] 0.6 repo-states.js gains a sha-256 repo builder
   - Covers: R15.8
   - First failing test: test/repo-states.test.js "sha256Repo reports object format
     sha256" (skips with a note when git cannot make one)

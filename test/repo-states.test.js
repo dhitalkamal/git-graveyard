@@ -48,3 +48,13 @@ test('the no-identity repo has commits but git var fails', () => {
     assert.throws(() => execFileSync('git', ['var', 'GIT_COMMITTER_IDENT'], { cwd: dir, env: baseEnv, stdio: 'pipe' }));
   } finally { removeDir(dir); removeDir(home); }
 });
+
+test('sha256Repo reports object format sha256', async (t) => {
+  const { sha256Repo } = await import('./fixtures/repo-states.js');
+  const dir = sha256Repo();
+  if (!dir) return t.skip('this git cannot make a sha-256 repo');
+  try {
+    assert.equal(git(dir, 'rev-parse', '--show-object-format').trim(), 'sha256');
+    assert.equal(git(dir, 'rev-parse', 'HEAD').trim().length, 64);
+  } finally { removeDir(dir); }
+});

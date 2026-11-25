@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { devNull } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { git, makeDir, makeRepo } from './repo.js';
 
@@ -45,4 +46,18 @@ export function noIdentityRepo() {
 
 export function plainGit(dir, baseEnv, ...args) {
   return execFileSync('git', args, { cwd: dir, env: baseEnv, encoding: 'utf8' });
+}
+
+// a repo with one commit and sha-256 object names, or null when git cannot make one
+export function sha256Repo() {
+  const dir = makeDir('graveyard-sha256-');
+  try {
+    git(dir, 'init', '-q', '-b', 'main', '--object-format=sha256');
+    writeFileSync(join(dir, 'a.txt'), 'a\n');
+    git(dir, 'add', 'a.txt');
+    git(dir, 'commit', '-q', '-m', 'first');
+    return dir;
+  } catch {
+    return null;
+  }
 }
