@@ -48,3 +48,12 @@ test('/usr/bin/git and git.exe are git calls, gitk and mygit are not', () => {
   for (const l of ['gitk status', 'mygit status', 'echo git', 'git-lfs status']) assert.equal(findGitCalls(l, '/w').length, 0, l);
   assert.deepEqual(findGitCalls('/usr/bin/git reset --hard', '/w')[0].words, ['/usr/bin/git', 'reset', '--hard']);
 });
+
+test("bash -lc 'git reset --hard' is found; four nested levels are not", () => {
+  assert.equal(findGitCalls("bash -lc 'git reset --hard'", '/w').length, 1);
+  const nest = (cmd, n) => (n === 0 ? cmd : nest(`bash -c ${JSON.stringify(cmd)}`, n - 1));
+  assert.equal(findGitCalls(nest('git reset --hard', 3), '/w').length, 1);
+  assert.equal(findGitCalls(nest('git reset --hard', 4), '/w').length, 0);
+  assert.equal(findGitCalls('bash script.sh', '/w').length, 0);
+  assert.equal(findGitCalls('bash -c', '/w').length, 0);
+});

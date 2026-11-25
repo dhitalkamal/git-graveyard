@@ -201,7 +201,7 @@ Rules for every task:
   - Covers: R2.3
   - First failing test: test/shell-split.test.js "/usr/bin/git and git.exe are git
     calls, gitk and mygit are not"
-- [ ] 3.7 shell-split.js follows sh -c to depth 3
+- [x] 3.7 shell-split.js follows sh -c to depth 3
   - Covers: R2.4
   - First failing test: test/shell-split.test.js "bash -lc 'git reset --hard' is
     found; four nested levels are not"

@@ -78,7 +78,9 @@ function programAt(tokens) {
   return i;
 }
 
-export function findGitCalls(input, cwd) {
+const SHELLS = new Set(['sh', 'bash', 'zsh']);
+
+export function findGitCalls(input, cwd, depth = 0) {
   const lines = Array.isArray(input) ? [input] : splitCommands(input);
   const found = [];
   for (const raw of lines) {
@@ -87,6 +89,9 @@ export function findGitCalls(input, cwd) {
     if (GIT_NAMES.has(path.basename(tokens[at] ?? '').toLowerCase())) {
       const words = tokens.slice(at);
       found.push({ cwd, words, call: parseCall(words.slice(1)) });
+    } else if (SHELLS.has(path.basename(tokens[at] ?? '')) && depth < 3) {
+      const [flag, script] = [tokens[at + 1], tokens[at + 2]];
+      if (/^-\w*c$/.test(flag ?? '') && script) found.push(...findGitCalls(script, cwd, depth + 1));
     }
   }
   return found;
