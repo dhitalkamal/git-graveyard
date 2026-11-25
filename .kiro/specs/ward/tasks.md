@@ -395,7 +395,7 @@ Rules for every task:
     status, config, every existing ref and the digest of the work tree are the same
     after a snapshot, with one new ref"
   - Then the same after a failed snapshot.
-- [ ] 6.17 the temp index lives in a temp directory
+- [x] 6.17 the temp index lives in a temp directory
   - Covers: R5.2
   - First failing test: test/ward-snapshot.test.js "GIT_INDEX_FILE is a file in a
     fresh directory under os.tmpdir() and the directory is gone after success, after

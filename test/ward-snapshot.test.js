@@ -254,3 +254,26 @@ test('[R5.1] HEAD, index bytes, status, config, every existing ref and the diges
     assert.equal(workTreeDigest(dir), before.d);
   });
 });
+
+test('GIT_INDEX_FILE is a file in a fresh directory under os.tmpdir() and the directory is gone after success and after an abort', async () => {
+  const { makeLoggingGit } = await import('./fixtures/logging-git.js');
+  const { existsSync, realpathSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { dirname } = await import('node:path');
+  const logging = makeLoggingGit();
+  try {
+    await inRepo(async ({ dir, env, snap }) => {
+      writeFileSync(join(dir, 'a.txt'), 'edited\n');
+      const penv = { ...env, PATH: logging.baseEnv.PATH, LOGGING_GIT_LOG: logging.baseEnv.LOGGING_GIT_LOG };
+      await snap({ env: penv });
+      await assert.rejects(() => snap({ env: penv, signal: AbortSignal.abort() }));
+      const dirs = new Set(logging.calls().map((c) => c.index).filter(Boolean).map((i) => dirname(i)));
+      assert.equal(dirs.size, 1);
+      for (const d of dirs) {
+        assert.ok(d.startsWith(tmpdir()), d);
+        assert.equal(existsSync(d), false, 'the temp directory stays');
+        assert.ok(!d.startsWith(dir));
+      }
+    });
+  } finally { removeDir(logging.dir); }
+});
