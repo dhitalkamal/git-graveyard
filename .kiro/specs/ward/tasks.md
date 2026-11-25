@@ -273,7 +273,7 @@ Rules for every task:
     starts git" (a fake git proves nothing spawned)
   - Then each form of the allowlist runs, and the same refusal for checkout,
     update-ref and worktree add.
-- [ ] 5.2 ward-read.js uses the real git program and the shim guard variable
+- [x] 5.2 ward-read.js uses the real git program and the shim guard variable
   - Covers: R5.8
   - First failing test: test/ward-read.test.js "starts the program named by
     GRAVEYARD_REAL_GIT and sets GRAVEYARD_SHIM_ACTIVE=1 on the child only"

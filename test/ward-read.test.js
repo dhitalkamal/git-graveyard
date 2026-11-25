@@ -26,3 +26,17 @@ test('refuses git commit-tree before it starts git, and the other write forms', 
     assert.equal(fake.calls().length, 7);
   } finally { done(); }
 });
+
+test('starts the program named by GRAVEYARD_REAL_GIT and sets GRAVEYARD_SHIM_ACTIVE=1 on the child only', async () => {
+  const { fake, env, cwd, done } = setup({ GIT_INDEX_FILE: '/x/index', MARK: 'm' });
+  try {
+    await runRead(['rev-parse', 'HEAD'], { cwd, env });
+    const seen = fake.envs()[0];
+    assert.equal(seen.GRAVEYARD_SHIM_ACTIVE, '1');
+    assert.equal(seen.MARK, 'm');
+    assert.equal('GIT_INDEX_FILE' in seen, false);
+    assert.equal(seen.LC_ALL, 'C');
+    assert.equal(process.env.GRAVEYARD_SHIM_ACTIVE, undefined);
+    assert.equal(env.GRAVEYARD_SHIM_ACTIVE, undefined);
+  } finally { done(); }
+});
