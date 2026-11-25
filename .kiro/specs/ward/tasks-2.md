@@ -367,7 +367,7 @@ Continues tasks.md. The rules and the build order there hold here.
     names ward snapshot, run, install, shim, list and delete, GRAVEYARD_NOW, and the
     limits: aliases, scripts, variables, the abort commands, sparse checkouts, and
     that a time estimate is an estimate"
-- [ ] 15.4 build journal and design drift
+- [x] 15.4 build journal and design drift
   - Covers: R15.4
   - First failing test: test/spec-sync.test.js "docs/build-journal.md has a ward
     entry that names the hooks of this repo and the run counts read from
