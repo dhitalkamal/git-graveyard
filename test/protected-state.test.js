@@ -32,3 +32,21 @@ test('compare reports HEAD, status and ref changes, and allows listed new refs',
     assert.ok(compareState(before, snapshotState(dir)).some((p) => p.startsWith('status')));
   } finally { removeDir(dir); }
 });
+
+test('workTreeDigest changes when a file bytes or its mtime change, and ignores .git', async () => {
+  const { workTreeDigest } = await import('./fixtures/protected-state.js');
+  const { utimesSync } = await import('node:fs');
+  const dir = makeRepo();
+  try {
+    const before = workTreeDigest(dir);
+    writeFileSync(join(dir, '.git', 'noise'), 'x');
+    assert.equal(workTreeDigest(dir), before);
+    const t = new Date(Date.now() - 100000);
+    utimesSync(join(dir, 'a.txt'), t, t);
+    const touched = workTreeDigest(dir);
+    assert.notEqual(touched, before);
+    writeFileSync(join(dir, 'a.txt'), 'b\n');
+    utimesSync(join(dir, 'a.txt'), t, t);
+    assert.notEqual(workTreeDigest(dir), touched);
+  } finally { removeDir(dir); }
+});

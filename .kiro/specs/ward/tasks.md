@@ -57,7 +57,7 @@ Rules for every task:
   - Covers: R8.11
   - First failing test: test/ward-payload.test.js "claudeBash builds hook_event_name
     PreToolUse, tool_name Bash and tool_input.command"
-- [ ] 0.5 protected-state.js gains workTreeDigest
+- [x] 0.5 protected-state.js gains workTreeDigest
   - Covers: R5.1, R15.9
   - First failing test: test/protected-state.test.js "workTreeDigest changes when a
     file's bytes or its mtime change, and ignores .git"
