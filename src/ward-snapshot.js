@@ -1,0 +1,51 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { openWardRepo, runRead } from './ward-read.js';
+import { openWardWriter, clockSeconds } from './ward-write.js';
+import { wardName } from './ward-name.js';
+import { buildMessage } from './ward-message.js';
+import { GitFailed } from './git.js';
+
+const zeroOf = (repo) => '0'.repeat(repo.format === 'sha256' ? 64 : 40);
+
+async function headOf(repo, opts) {
+  try {
+    return (await runRead(['rev-parse', '--verify', '-q', 'HEAD'], opts)).trim() || null;
+  } catch (e) {
+    if (e instanceof GitFailed) return null;
+    throw e;
+  }
+}
+
+async function branchOf(opts) {
+  try {
+    return (await runRead(['symbolic-ref', '-q', 'HEAD'], opts)).trim().replace(/^refs\/heads\//, '');
+  } catch (e) {
+    if (e instanceof GitFailed) return null;
+    throw e;
+  }
+}
+
+// saves the work tree (tracked, staged, unstaged, untracked, not ignored) as a commit under refs/graveyard/ward/
+export async function snapshot({ dir, guarded = null, reason = '', env = process.env, signal, now }) {
+  const repo = await openWardRepo(dir, { env, signal });
+  const opts = { cwd: repo.top, env, signal };
+  const head = await headOf(repo, opts);
+  const branch = await branchOf(opts);
+  const tempDir = await mkdtemp(join(tmpdir(), 'graveyard-ward-'));
+  try {
+    const w = openWardWriter({ repo, tempDir, env, signal, now });
+    const indexFile = join(tempDir, 'index');
+    if (head) await w.run(['read-tree', head], { indexFile });
+    await w.runAdd({ indexFile });
+    const tree = (await w.run(['write-tree'], { indexFile })).trim();
+    const message = buildMessage({ guarded, reason, branch, head });
+    const sha = (await w.run(['commit-tree', tree, ...(head ? ['-p', head] : [])], { input: message })).trim();
+    const id = wardName(clockSeconds(env, now));
+    await w.run(['update-ref', `refs/graveyard/ward/${id}`, sha, zeroOf(repo)]);
+    return { made: true, id, ref: `refs/graveyard/ward/${id}`, sha, branch };
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+}

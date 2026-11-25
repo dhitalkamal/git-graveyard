@@ -326,7 +326,7 @@ Rules for every task:
 
 ## 6. The snapshot
 
-- [ ] 6.1 ward-snapshot.js saves unstaged and untracked files
+- [x] 6.1 ward-snapshot.js saves unstaged and untracked files
   - Covers: R3.1, R3.3
   - First failing test: test/ward-snapshot.test.js "the ward tree holds an edited
     tracked file and an untracked file as they are on disk"
