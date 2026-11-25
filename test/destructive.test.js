@@ -83,3 +83,13 @@ test('rm -f, --force, -rf and -fr are yes; rm, rm --cached file, rm -n file and 
   for (const l of ['rm -f file', 'rm --force file', 'rm -rf dir', 'rm -fr dir', 'rm -r -f dir', 'rm --forc file']) assert.equal(ans(l), 'yes', l);
   for (const l of ['rm file', 'rm --cached file', 'rm -n file', 'rm -rf --cached dir', 'rm -f --dry-run file', 'rm -r dir', 'rm -f --c file']) assert.equal(ans(l), 'no', l);
 });
+
+test('every form of the no-list answers no, and checkout main answers maybe', () => {
+  const no = ['status', 'log', 'diff', 'show', 'commit', 'push', 'add', 'reset', 'reset --soft', 'reset --mixed', 'reset HEAD file',
+    'checkout -b name', 'checkout -B name', 'checkout --orphan name', 'switch main', 'switch -c name', 'restore --staged file',
+    'stash', 'stash push', 'stash pop', 'stash apply', 'stash list', 'branch', 'branch -d name', 'branch --list', 'clean -n',
+    'clean --dry-run', 'rm', 'rm --cached file', 'rm -n file', 'worktree add x', 'worktree list', 'worktree remove path',
+    'reflog', 'reflog show', 'gc', 'gc --no-prune', 'gc --prune=never'];
+  for (const l of no) assert.equal(ans(l), 'no', l);
+  assert.equal(ans('checkout main'), 'maybe');
+});

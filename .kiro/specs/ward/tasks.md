@@ -149,7 +149,7 @@ Rules for every task:
   - Covers: R1.15
   - First failing test: test/destructive.test.js "rm -f, --force, -rf and -fr are
     yes; rm, rm --cached file, rm -n file and rm -rf --cached are no"
-- [ ] 2.12 destructive.js: the whole no-list of R1.18
+- [x] 2.12 destructive.js: the whole no-list of R1.18
   - Covers: R1.18
   - First failing test: test/destructive.test.js "every form of the no-list answers
     no, and checkout main answers maybe" (one table, one assertion per row)
