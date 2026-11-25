@@ -338,7 +338,7 @@ Rules for every task:
   - Covers: R3.1
   - First failing test: test/ward-snapshot.test.js "a deleted tracked file is not in
     the ward tree"
-- [ ] 6.4 the parent is HEAD
+- [x] 6.4 the parent is HEAD
   - Covers: R3.4
   - First failing test: test/ward-snapshot.test.js "the ward commit has HEAD as its
     only parent"

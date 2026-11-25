@@ -49,3 +49,11 @@ test('a deleted tracked file is not in the ward tree', () => inRepo(async ({ dir
   const r = await snap();
   assert.deepEqual(tree(g, r.sha), ['b.txt']);
 }));
+
+test('the ward commit has HEAD as its only parent', () => inRepo(async ({ dir, snap, g }) => {
+  writeFileSync(join(dir, 'a.txt'), 'edited\n');
+  const head = g('rev-parse', 'HEAD').trim();
+  const r = await snap();
+  assert.equal(g('rev-parse', `${r.sha}^`).trim(), head);
+  assert.equal(g('rev-list', '--parents', '-n', '1', r.sha).trim().split(' ').length, 2);
+}));
