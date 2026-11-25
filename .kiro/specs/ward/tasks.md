@@ -47,7 +47,7 @@ Rules for every task:
   - First failing test: test/ward-env.test.js "makeWardEnv gives a temp HOME,
     a separate GRAVEYARD_HOME and GIT_CONFIG_GLOBAL at the null device"
   - Then "assertHomeEmpty throws when a file appears in HOME".
-- [ ] 0.3 test/fixtures/ward-fakes.js: fake git, slow git, fake node, fake real git
+- [x] 0.3 test/fixtures/ward-fakes.js: fake git, slow git, fake node, fake real git
   - Covers: R12.1, R10.12
   - First failing test: test/ward-fakes.test.js "the fake git prints its arguments
     NUL separated and exits with the code it was given"
