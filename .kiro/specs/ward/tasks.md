@@ -42,10 +42,10 @@ Rules for every task:
   - Then one test per case: a path in the repo, a path in os.tmpdir() outside the
     temp directory, a ".." path, a relative path, a symlinked directory, a symlinked
     index file. test/gitw.test.js stays green.
-- [ ] 0.2 test/fixtures/ward-env.js makes the temp HOME, GRAVEYARD_HOME and env
+- [x] 0.2 test/fixtures/ward-env.js makes the temp HOME, a separate GRAVEYARD_HOME and env
   - Covers: R15.1, R15.2
   - First failing test: test/ward-env.test.js "makeWardEnv gives a temp HOME,
-    GRAVEYARD_HOME inside it and GIT_CONFIG_GLOBAL at the null device"
+    a separate GRAVEYARD_HOME and GIT_CONFIG_GLOBAL at the null device"
   - Then "assertHomeEmpty throws when a file appears in HOME".
 - [ ] 0.3 test/fixtures/ward-fakes.js: fake git, slow git, fake node, fake real git
   - Covers: R12.1, R10.12
