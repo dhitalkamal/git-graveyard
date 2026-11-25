@@ -32,3 +32,9 @@ test('checkout src/app.js is maybe with word src/app.js, and checkout main is ma
   assert.deepEqual(check('checkout --conflict diff3 file'), { answer: 'maybe', word: 'file' });
   assert.equal(ans('checkout --conflict=diff3'), 'no');
 });
+
+test('checkout HEAD src/app.js is yes and checkout --pathspec-from-file list.txt is yes', () => {
+  assert.equal(ans('checkout HEAD src/app.js'), 'yes');
+  assert.equal(ans('checkout --pathspec-from-file list.txt'), 'yes');
+  assert.equal(ans('checkout --pathspec-from-file=list.txt'), 'yes');
+});

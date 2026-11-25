@@ -116,7 +116,7 @@ Rules for every task:
     word src/app.js, and checkout main is maybe with word main"
   - Then "checkout -b x, -B x and --orphan x are no", "--conflict diff3 file: the
     value is not a word", "checkout with no word is no".
-- [ ] 2.5 destructive.js: checkout with two words or a pathspec file
+- [x] 2.5 destructive.js: checkout with two words or a pathspec file
   - Covers: R1.22
   - First failing test: test/destructive.test.js "checkout HEAD src/app.js is yes
     and checkout --pathspec-from-file list.txt is yes"
