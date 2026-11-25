@@ -361,7 +361,7 @@ Continues tasks.md. The rules and the build order there hold here.
 
 ## 15. README and journal, at the very end
 
-- [ ] 15.2 the README names the wards, the hook, the shim and the limits
+- [x] 15.2 the README names the wards, the hook, the shim and the limits
   - Covers: R1.20, R5.1, R12.1
   - First failing test: test/readme.test.js "README.md has a Wards section that
     names ward snapshot, run, install, shim, list and delete, GRAVEYARD_NOW, and the
