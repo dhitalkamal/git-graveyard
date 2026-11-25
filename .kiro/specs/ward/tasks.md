@@ -129,7 +129,7 @@ Rules for every task:
   - First failing test: test/destructive.test.js "restore file is yes, restore
     --staged file is no, restore --staged --worktree file is yes, restore -S -W is
     yes"
-- [ ] 2.8 destructive.js: stash and branch
+- [x] 2.8 destructive.js: stash and branch
   - Covers: R1.9, R1.10
   - First failing test: test/destructive.test.js "stash drop and stash clear are
     yes; stash, stash push, pop, apply and list are no"

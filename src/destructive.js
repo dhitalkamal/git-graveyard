@@ -34,3 +34,11 @@ RULES.restore = (f) => {
   const worktree = f.shorts.has('W') || hasOverride('restore', f, 'worktree');
   return staged && !worktree ? NO : YES;
 };
+
+RULES.stash = (f) => (['drop', 'clear'].includes(f.words[0]) ? YES : NO);
+
+RULES.branch = (f) => {
+  if (f.shorts.has('D')) return YES;
+  const del = f.shorts.has('d') || hasLong(f, 'delete');
+  return del && (f.shorts.has('f') || hasLong(f, 'force')) ? YES : NO;
+};

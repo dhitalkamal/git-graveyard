@@ -49,3 +49,12 @@ test('restore file is yes, restore --staged file is no, restore --staged --workt
   for (const l of ['restore --staged file', 'restore -S file', 'restore --st file']) assert.equal(ans(l), 'no', l);
   assert.equal(ans('restore --s file'), 'yes');
 });
+
+test('stash drop and stash clear are yes; stash, stash push, pop, apply and list are no', () => {
+  for (const l of ['stash drop', 'stash drop stash@{1}', 'stash clear']) assert.equal(ans(l), 'yes', l);
+  for (const l of ['stash', 'stash push', 'stash pop', 'stash apply', 'stash list', 'stash -m drop', 'stash push -m clear']) assert.equal(ans(l), 'no', l);
+});
+test('branch -D x and -Dr x are yes; branch -d -f x and --delete --force x are yes; branch -d x and branch --list are no', () => {
+  for (const l of ['branch -D x', 'branch -Dr x', 'branch -d -f x', 'branch -df x', 'branch --delete --force x', 'branch --del --for x']) assert.equal(ans(l), 'yes', l);
+  for (const l of ['branch -d x', 'branch --list', 'branch', 'branch x', 'branch --delete x', 'branch -f x']) assert.equal(ans(l), 'no', l);
+});
