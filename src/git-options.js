@@ -42,3 +42,45 @@ export function scanCluster(sub, token) {
   }
   return letters;
 }
+
+const VALUE_LONG = {
+  checkout: ['conflict', 'pathspec-from-file', 'orphan', 'unified', 'inter-hunk-context'],
+  clean: ['exclude'],
+  switch: ['conflict', 'orphan', 'create', 'force-create', 'unified', 'inter-hunk-context'],
+  restore: ['source', 'conflict', 'pathspec-from-file', 'unified', 'inter-hunk-context'],
+  branch: ['set-upstream-to', 'contains', 'no-contains', 'merged', 'no-merged', 'sort', 'format', 'points-at'],
+  rm: ['pathspec-from-file'],
+  reset: ['pathspec-from-file', 'unified', 'inter-hunk-context'],
+};
+
+const takesValue = (list, name) => name.length > 0 && (list.includes(name) || list.filter((n) => n.startsWith(name)).length === 1);
+
+// longs: names before "--"; shorts: letters; words: non-option words, minus option values
+export function parseFlags(sub, args) {
+  const f = { longs: [], shorts: new Set(), words: [], dashdash: false, after: [] };
+  const valueLong = VALUE_LONG[sub] ?? [];
+  const valueShort = VALUE_SHORT[sub] ?? '';
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--') {
+      f.dashdash = true;
+      f.after = args.slice(i + 1);
+      break;
+    }
+    if (a.startsWith('--')) {
+      const name = longName(a) ?? '';
+      f.longs.push(name);
+      if (!a.includes('=') && takesValue(valueLong, name)) i++;
+    } else if (a.startsWith('-') && a.length > 1) {
+      for (const l of scanCluster(sub, a)) f.shorts.add(l);
+      const at = [...a.slice(1)].findIndex((ch) => valueShort.includes(ch));
+      if (at !== -1 && at === a.length - 2) i++;
+    } else {
+      f.words.push(a);
+    }
+  }
+  return f;
+}
+
+export const hasLong = (f, name) => f.longs.some((x) => x.length > 0 && name.startsWith(x));
+export const hasOverride = (sub, f, name) => f.longs.some((x) => matchesOverride(sub, `--${x}`, name));

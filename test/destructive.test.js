@@ -1,0 +1,16 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseCall } from '../src/git-call.js';
+import { classify } from '../src/destructive.js';
+
+const words = (line) => line.split(' ').filter(Boolean);
+const check = (line) => classify(parseCall(words(line)));
+const ans = (line) => check(line).answer;
+
+test('reset --hard HEAD~1 is yes, reset HEAD~1 --hard is yes, reset -- --hard is no', () => {
+  assert.equal(ans('reset --hard HEAD~1'), 'yes');
+  assert.equal(ans('reset HEAD~1 --hard'), 'yes');
+  assert.equal(ans('reset -- --hard'), 'no');
+  for (const f of ['--merge', '--keep', '--har', '--hard=x']) assert.equal(ans(`reset ${f}`), 'yes', f);
+  for (const l of ['reset', 'reset --soft', 'reset --mixed', 'reset HEAD file', 'status']) assert.equal(ans(l), 'no', l);
+});

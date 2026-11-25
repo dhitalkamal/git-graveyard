@@ -97,7 +97,7 @@ Rules for every task:
 
 ## 2. The destructive check
 
-- [ ] 2.1 destructive.js: reset
+- [x] 2.1 destructive.js: reset
   - Covers: R1.1, R1.17
   - First failing test: test/destructive.test.js "reset --hard HEAD~1 is yes, reset
     HEAD~1 --hard is yes, reset -- --hard is no"
