@@ -193,7 +193,7 @@ Rules for every task:
   - Covers: R2.1, R1.22
   - First failing test: test/shell-split.test.js "git checkout main >out has the
     words git, checkout and main"
-- [ ] 3.5 shell-split.js skips assignments and wrappers
+- [x] 3.5 shell-split.js skips assignments and wrappers
   - Covers: R2.2
   - First failing test: test/shell-split.test.js "FOO=1 sudo -u me env -i X=1 git
     reset --hard is found as a git call"

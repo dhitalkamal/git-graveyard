@@ -58,13 +58,34 @@ function stripRedirects(tokens) {
   return out;
 }
 
+const WRAPPERS = new Set(['sudo', 'command', 'exec', 'env', 'nohup', 'time', '!']);
+const OPTION_VALUE = { sudo: new Set(['-u', '-g', '-C', '-D', '-h', '-p', '-r', '-t', '-U', '-T']), env: new Set(['-u', '-C', '-S']) };
+
+// index of the program word, after VAR=value words and wrappers
+function programAt(tokens) {
+  let i = 0;
+  while (i < tokens.length) {
+    if (ASSIGN.test(tokens[i])) { i++; continue; }
+    const wrapper = tokens[i];
+    if (!WRAPPERS.has(wrapper)) break;
+    i++;
+    const values = OPTION_VALUE[wrapper];
+    while (values && i < tokens.length && (tokens[i].startsWith('-') || (wrapper === 'env' && ASSIGN.test(tokens[i])))) {
+      i += values.has(tokens[i]) ? 2 : 1;
+    }
+  }
+  return i;
+}
+
 export function findGitCalls(input, cwd) {
   const lines = Array.isArray(input) ? [input] : splitCommands(input);
   const found = [];
   for (const raw of lines) {
     const tokens = stripRedirects(raw);
-    if (path.basename(tokens[0] ?? '').toLowerCase() === 'git') {
-      found.push({ cwd, words: tokens, call: parseCall(tokens.slice(1)) });
+    const at = programAt(tokens);
+    if (path.basename(tokens[at] ?? '').toLowerCase() === 'git') {
+      const words = tokens.slice(at);
+      found.push({ cwd, words, call: parseCall(words.slice(1)) });
     }
   }
   return found;

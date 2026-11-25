@@ -31,3 +31,14 @@ test('git checkout main >out has the words git, checkout and main', () => {
   assert.deepEqual(words('git checkout main <in'), ['git', 'checkout', 'main']);
   assert.deepEqual(words('git reset --hard 2>&1'), ['git', 'reset', '--hard']);
 });
+
+test('FOO=1 sudo -u me env -i X=1 git reset --hard is found as a git call', () => {
+  const found = findGitCalls('FOO=1 sudo -u me env -i X=1 git reset --hard', '/w');
+  assert.equal(found.length, 1);
+  assert.deepEqual(found[0].words, ['git', 'reset', '--hard']);
+  assert.equal(found[0].call.sub, 'reset');
+  for (const l of ['command git status', 'exec git status', 'nohup git status', 'time git status', '! git status', 'sudo git status']) {
+    assert.equal(findGitCalls(l, '/w').length, 1, l);
+  }
+  assert.equal(findGitCalls('command -v git', '/w').length, 0);
+});
