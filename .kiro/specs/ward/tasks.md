@@ -431,7 +431,7 @@ Rules for every task:
   - Covers: R6.4
   - First failing test: test/ward-snapshot.test.js "a second snapshot with the same
     tree and parent makes no ref and returns the id of the first"
-- [ ] 6.25 the result record
+- [x] 6.25 the result record
   - Covers: R6.2
   - First failing test: test/ward-snapshot.test.js "the result holds id, ref, sha,
     file count and branch, and the count is the difference from the parent"

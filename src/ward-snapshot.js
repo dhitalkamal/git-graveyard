@@ -73,7 +73,9 @@ export async function snapshot({ dir, guarded = null, reason = '', env = process
     const message = buildMessage({ guarded, reason, branch, head });
     const sha = (await w.run(['commit-tree', tree, ...(head ? ['-p', head] : [])], { input: message })).trim();
     const id = await takeName({ w, repo, sha, opts, base: wardName(clockSeconds(env, now)) });
-    return { made: true, id, ref: `refs/graveyard/ward/${id}`, sha, branch, unreadable };
+    const diff = await runRead(['diff-tree', '-r', '--name-only', '-z', '--no-renames', headTree === emptyTree ? emptyTree : head, tree], opts);
+    const files = diff.split('\0').filter(Boolean).length;
+    return { made: true, files, id, ref: `refs/graveyard/ward/${id}`, sha, branch, unreadable };
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }

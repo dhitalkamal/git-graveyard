@@ -205,3 +205,14 @@ test('a second snapshot with the same tree and parent makes no ref and returns t
   writeFileSync(join(dir, 'a.txt'), 'two\n');
   assert.equal((await snap()).made, true);
 }));
+
+test('the result holds id, ref, sha, file count and branch, and the count is the difference from the parent', () => inRepo(async ({ dir, snap }) => {
+  writeFileSync(join(dir, 'a.txt'), 'edited\n');
+  writeFileSync(join(dir, 'n1.txt'), '1\n');
+  writeFileSync(join(dir, 'n2.txt'), '2\n');
+  const r = await snap();
+  assert.equal(r.files, 3);
+  assert.equal(r.ref, `refs/graveyard/ward/${r.id}`);
+  assert.equal(r.branch, 'main');
+  assert.equal(r.sha.length, 40);
+}));
