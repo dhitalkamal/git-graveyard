@@ -374,7 +374,7 @@ Rules for every task:
   - Covers: R3.12
   - First failing test: test/ward-snapshot.test.js "a file staged as A and edited to
     B on disk is saved as B, and the blob of A still exists"
-- [ ] 6.13 identity
+- [x] 6.13 identity
   - Covers: R3.13
   - First failing test: test/ward-snapshot.test.js "a repo with no identity gives a
     ward by Graveyard and the config file is byte for byte the same"

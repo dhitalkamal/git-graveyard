@@ -153,3 +153,17 @@ test('a file staged as A and edited to B on disk is saved as B, and the blob of 
   assert.equal(g('cat-file', '-t', blobA).trim(), 'blob');
   assert.equal(g('show', `:a.txt`), 'version A\n');
 }));
+
+test('a repo with no identity gives a ward by Graveyard and the config file is byte for byte the same', async () => {
+  const { noIdentityRepo, plainGit } = await import('./fixtures/repo-states.js');
+  const { readFileSync } = await import('node:fs');
+  const r0 = noIdentityRepo();
+  try {
+    const config = () => readFileSync(join(r0.dir, '.git', 'config'), 'utf8');
+    const before = config();
+    writeFileSync(join(r0.dir, 'a.txt'), 'edited\n');
+    const r = await snapshot({ dir: r0.dir, env: { ...r0.baseEnv, GRAVEYARD_NOW: '1790000000' }, guarded: 'git reset --hard' });
+    assert.match(plainGit(r0.dir, r0.baseEnv, 'cat-file', '-p', r.sha), /^author Graveyard <graveyard@localhost> 1790000000 \+0000$/m);
+    assert.equal(config(), before);
+  } finally { removeDir(r0.dir); removeDir(r0.home); }
+});
