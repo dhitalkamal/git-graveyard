@@ -418,7 +418,7 @@ Rules for every task:
   - First failing test: test/ward-snapshot.test.js "commit.gpgsign=true in the user's
     config still gives an unsigned ward; no module in src imports node:http,
     node:https, node:net or node:dns"
-- [ ] 6.22 objects stay after a failure
+- [x] 6.22 objects stay after a failure
   - Covers: R5.7
   - First failing test: test/ward-snapshot.test.js "after update-ref fails the tree
     and commit objects still exist"

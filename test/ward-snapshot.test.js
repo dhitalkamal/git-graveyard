@@ -328,3 +328,23 @@ test('commit.gpgsign=true in the config still gives an unsigned ward, and no src
     assert.doesNotMatch(readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'), /from 'node:(http|https|net|dns|tls|dgram)'/, f);
   }
 }));
+
+test('after update-ref fails the tree and commit objects still exist', async () => {
+  const { chmodSync, mkdtempSync } = await import('node:fs');
+  const { execFileSync } = await import('node:child_process');
+  const { tmpdir } = await import('node:os');
+  const real = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
+  const bin = mkdtempSync(join(tmpdir(), 'graveyard-failgit-'));
+  writeFileSync(join(bin, 'git'), `#!/bin/sh\ncase "$*" in *update-ref*) echo 'fatal: refused' >&2; exit 128;; esac\nexec '${real}' "$@"\n`);
+  chmodSync(join(bin, 'git'), 0o755);
+  try {
+    await inRepo(async ({ dir, env, snap, g }) => {
+      writeFileSync(join(dir, 'a.txt'), 'edited\n');
+      await assert.rejects(() => snap({ env: { ...env, GRAVEYARD_REAL_GIT: join(bin, 'git') } }), { name: 'GitFailed' });
+      const lost = g('fsck', '--unreachable', '--no-reflogs').split('\n').filter((l) => l.startsWith('unreachable commit'));
+      assert.equal(lost.length, 1);
+      assert.match(g('log', '-1', '--format=%s', lost[0].split(' ')[2]), /^ward: git reset --hard\n$/);
+      assert.equal(g('for-each-ref', 'refs/graveyard/').trim(), '');
+    });
+  } finally { removeDir(bin); }
+});
