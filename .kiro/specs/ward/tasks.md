@@ -177,7 +177,7 @@ Rules for every task:
 
 ## 3. Shell lines
 
-- [ ] 3.1 shell-split.js splits a line into simple commands
+- [x] 3.1 shell-split.js splits a line into simple commands
   - Covers: R2.1
   - First failing test: test/shell-split.test.js "splits at ; && || | newline
     parentheses and backticks, and keeps quoted words whole"
