@@ -330,7 +330,7 @@ Rules for every task:
   - Covers: R3.1, R3.3
   - First failing test: test/ward-snapshot.test.js "the ward tree holds an edited
     tracked file and an untracked file as they are on disk"
-- [ ] 6.2 ignored files are not saved
+- [x] 6.2 ignored files are not saved
   - Covers: R3.2
   - First failing test: test/ward-snapshot.test.js "a file ignored by .gitignore,
     by .git/info/exclude and by the excludes file is not in the ward tree"

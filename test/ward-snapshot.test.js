@@ -29,3 +29,14 @@ test('the ward tree holds an edited tracked file and an untracked file as they a
   assert.equal(g('show', `${r.sha}:new.txt`), 'brand new\n');
   assert.equal(g('rev-parse', `refs/graveyard/ward/${r.id}`).trim(), r.sha);
 }));
+
+test('a file ignored by .gitignore, by .git/info/exclude and by the excludes file is not in the ward tree', () => inRepo(async ({ dir, env, snap, g }) => {
+  const excludes = join(dir, '.git', 'my-excludes');
+  writeFileSync(excludes, 'third.log\n');
+  g('config', 'core.excludesFile', excludes);
+  writeFileSync(join(dir, '.gitignore'), 'first.log\n');
+  writeFileSync(join(dir, '.git', 'info', 'exclude'), 'second.log\n');
+  for (const f of ['first.log', 'second.log', 'third.log', 'kept.txt']) writeFileSync(join(dir, f), 'x\n');
+  const r = await snap();
+  assert.deepEqual(tree(g, r.sha), ['.gitignore', 'a.txt', 'kept.txt']);
+}));
