@@ -439,7 +439,7 @@ Rules for every task:
 
 ## 7. graveyard ward snapshot
 
-- [ ] 7.1 ward-args.js parses snapshot
+- [x] 7.1 ward-args.js parses snapshot
   - Covers: R6.1, R6.10
   - First failing test: test/ward-args.test.js "snapshot before the demo gives the
     reason 'before the demo'; snapshot -- -x gives the reason '-x'; snapshot --bad
