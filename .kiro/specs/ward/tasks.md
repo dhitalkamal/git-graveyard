@@ -239,7 +239,7 @@ Rules for every task:
   - Covers: R4.5, R4.6
   - First failing test: test/ward-message.test.js "a detached HEAD gives 'detached
     at <sha7>' and no 'on branch' line"
-- [ ] 4.6 ward-message.js: the subject of a reason
+- [x] 4.6 ward-message.js: the subject of a reason
   - Covers: R4.7, R4.8
   - First failing test: test/ward-message.test.js "a reason gives 'ward snapshot:
     <reason>' with white space runs as one space and a cut at 200; white space only
