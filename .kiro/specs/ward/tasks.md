@@ -120,7 +120,7 @@ Rules for every task:
   - Covers: R1.22
   - First failing test: test/destructive.test.js "checkout HEAD src/app.js is yes
     and checkout --pathspec-from-file list.txt is yes"
-- [ ] 2.6 destructive.js: switch
+- [x] 2.6 destructive.js: switch
   - Covers: R1.7
   - First failing test: test/destructive.test.js "switch --discard-changes main, -f
     main, --force main and -fc new are yes; switch main and switch -c new are no"

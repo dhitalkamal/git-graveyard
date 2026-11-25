@@ -38,3 +38,8 @@ test('checkout HEAD src/app.js is yes and checkout --pathspec-from-file list.txt
   assert.equal(ans('checkout --pathspec-from-file list.txt'), 'yes');
   assert.equal(ans('checkout --pathspec-from-file=list.txt'), 'yes');
 });
+
+test('switch --discard-changes main, -f main, --force main and -fc new are yes; switch main and switch -c new are no', () => {
+  for (const l of ['switch --discard-changes main', 'switch -f main', 'switch --force main', 'switch -fc new', 'switch --discard main']) assert.equal(ans(l), 'yes', l);
+  for (const l of ['switch main', 'switch -c new', 'switch -cf', 'switch --create new']) assert.equal(ans(l), 'no', l);
+});

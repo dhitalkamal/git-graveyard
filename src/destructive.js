@@ -26,3 +26,5 @@ RULES.checkout = (f) => {
   if (f.words.length >= 2) return YES;
   return f.words.length === 1 ? { answer: 'maybe', word: f.words[0] } : NO;
 };
+
+RULES.switch = (f) => (f.shorts.has('f') || hasLong(f, 'force') || hasLong(f, 'discard-changes') ? YES : NO);
