@@ -231,7 +231,7 @@ Rules for every task:
   - First failing test: test/ward-name.test.js "w:<name>, refs/graveyard/ward/<name>
     and <name> give the same name; ../x, a/b, the empty text and refs/heads/main
     give null"
-- [ ] 4.4 ward-message.js: the subject of a command
+- [x] 4.4 ward-message.js: the subject of a command
   - Covers: R4.4
   - First failing test: test/ward-message.test.js "the message of a command is
     'ward: git reset --hard HEAD~1', a blank line, 'on branch main'"
