@@ -134,3 +134,11 @@ test('an unreadable file is named in the result and the ward still holds the oth
     } finally { chmodSync(join(dir, 'secret.txt'), 0o644); }
   });
 });
+
+test('an embedded repo is saved as a gitlink and the snapshot does not fail', () => inRepo(async ({ dir, env, snap, g }) => {
+  mkdirSync(join(dir, 'sub'));
+  git(join(dir, 'sub'), 'init', '-q', '-b', 'main', { env });
+  git(join(dir, 'sub'), 'commit', '-q', '--allow-empty', '-m', 'inner', { env });
+  const r = await snap();
+  assert.match(g('ls-tree', r.sha, 'sub'), /^160000 commit [0-9a-f]{40}\tsub\n$/);
+}));

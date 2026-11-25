@@ -366,7 +366,7 @@ Rules for every task:
   - Covers: R3.10
   - First failing test: test/ward-snapshot.test.js "an unreadable file is named in
     one warning and the ward still holds the other files" (skips when run as root)
-- [ ] 6.11 a submodule or an embedded repo
+- [x] 6.11 a submodule or an embedded repo
   - Covers: R3.11
   - First failing test: test/ward-snapshot.test.js "an embedded repo is saved as a
     gitlink and the snapshot does not fail"
