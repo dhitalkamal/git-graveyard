@@ -69,3 +69,14 @@ test('cd app && git reset --hard has the call in <cwd>/app; cd $X and cd - keep 
   assert.equal(findGitCalls('cd ~ && git reset --hard', '/w')[0].cwd, homedir());
   assert.equal(findGitCalls('sh -c "cd app; git clean -fd"', '/w')[0].cwd, '/w/app');
 });
+
+test('findGitCalls never throws and never finds a call in a line without the word git', async () => {
+  const fc = (await import('fast-check')).default;
+  fc.assert(fc.property(fc.string({ maxLength: 80 }), (s) => {
+    findGitCalls(s, '/w');
+  }), { numRuns: 300 });
+  const alphabet = fc.constantFrom('a', 'b', ' ', ';', '&', '|', '"', "'", '\\', '(', ')', '`', 'cd', 'sh -c', 'sudo', '>', '$');
+  fc.assert(fc.property(fc.array(alphabet, { maxLength: 30 }).map((a) => a.join('')), (s) => {
+    assert.deepEqual(findGitCalls(s, '/w'), []);
+  }), { numRuns: 300 });
+});

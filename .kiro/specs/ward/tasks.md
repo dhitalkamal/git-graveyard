@@ -209,7 +209,7 @@ Rules for every task:
   - Covers: R2.5
   - First failing test: test/shell-split.test.js "cd app && git reset --hard has
     the call in <cwd>/app; cd $X and cd - keep the directory"
-- [ ] 3.9 property: any text is read without an error
+- [x] 3.9 property: any text is read without an error
   - Covers: R2.9, R15.5
   - First failing test: test/shell-split.test.js "findGitCalls never throws and
     never finds a call in a line without the word git" (fast-check)
