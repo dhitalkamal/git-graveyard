@@ -145,7 +145,7 @@ Rules for every task:
   - First failing test: test/destructive.test.js "gc --prune=now and gc --prune are
     yes; gc, gc --no-prune and gc --prune=never are no"
   - Then "filter-branch and filter-repo are yes".
-- [ ] 2.11 destructive.js: rm
+- [x] 2.11 destructive.js: rm
   - Covers: R1.15
   - First failing test: test/destructive.test.js "rm -f, --force, -rf and -fr are
     yes; rm, rm --cached file, rm -n file and rm -rf --cached are no"

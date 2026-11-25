@@ -59,3 +59,9 @@ RULES.gc = (f, args) => {
 
 RULES['filter-branch'] = () => YES;
 RULES['filter-repo'] = () => YES;
+
+RULES.rm = (f) => {
+  const force = f.shorts.has('f') || hasLong(f, 'force');
+  const off = f.shorts.has('n') || hasOverride('rm', f, 'cached') || hasOverride('rm', f, 'dry-run');
+  return force && !off ? YES : NO;
+};

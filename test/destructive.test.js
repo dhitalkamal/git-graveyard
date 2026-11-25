@@ -78,3 +78,8 @@ test('filter-branch and filter-repo are yes', () => {
   assert.equal(ans('filter-branch --all'), 'yes');
   assert.equal(ans('filter-repo --path x'), 'yes');
 });
+
+test('rm -f, --force, -rf and -fr are yes; rm, rm --cached file, rm -n file and rm -rf --cached are no', () => {
+  for (const l of ['rm -f file', 'rm --force file', 'rm -rf dir', 'rm -fr dir', 'rm -r -f dir', 'rm --forc file']) assert.equal(ans(l), 'yes', l);
+  for (const l of ['rm file', 'rm --cached file', 'rm -n file', 'rm -rf --cached dir', 'rm -f --dry-run file', 'rm -r dir', 'rm -f --c file']) assert.equal(ans(l), 'no', l);
+});
