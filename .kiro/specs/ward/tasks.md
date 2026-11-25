@@ -378,7 +378,7 @@ Rules for every task:
   - Covers: R3.13
   - First failing test: test/ward-snapshot.test.js "a repo with no identity gives a
     ward by Graveyard and the config file is byte for byte the same"
-- [ ] 6.14 ref name and collisions
+- [x] 6.14 ref name and collisions
   - Covers: R4.1, R4.2, R4.3, R4.11
   - First failing test: test/ward-snapshot.test.js "with GRAVEYARD_NOW set, two
     different snapshots in one second give <name> and <name>-2"

@@ -167,3 +167,17 @@ test('a repo with no identity gives a ward by Graveyard and the config file is b
     assert.equal(config(), before);
   } finally { removeDir(r0.dir); removeDir(r0.home); }
 });
+
+test('with GRAVEYARD_NOW set, two different snapshots in one second give <name> and <name>-2, and a ref taken in between is skipped', () => inRepo(async ({ dir, snap, g }) => {
+  writeFileSync(join(dir, 'a.txt'), 'one\n');
+  const first = await snap();
+  assert.equal(first.id, '20260921T141320');
+  writeFileSync(join(dir, 'a.txt'), 'two\n');
+  const second = await snap();
+  assert.equal(second.id, '20260921T141320-2');
+  g('update-ref', 'refs/graveyard/ward/20260921T141320-3', first.sha);
+  writeFileSync(join(dir, 'a.txt'), 'three\n');
+  const third = await snap();
+  assert.equal(third.id, '20260921T141320-4');
+  assert.equal(g('rev-parse', 'refs/graveyard/ward/20260921T141320').trim(), first.sha);
+}));

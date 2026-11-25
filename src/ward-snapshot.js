@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openWardRepo, runRead } from './ward-read.js';
 import { openWardWriter, clockSeconds } from './ward-write.js';
-import { wardName } from './ward-name.js';
+import { candidates, wardName } from './ward-name.js';
 import { buildMessage } from './ward-message.js';
 import { GitFailed } from './git.js';
 
@@ -27,6 +27,28 @@ async function branchOf(opts) {
   }
 }
 
+// update-ref with an all-zero old value never overwrites; a name that exists means try the next one
+async function takeName({ w, repo, sha, opts, base }) {
+  for (const id of candidates(base)) {
+    const ref = `refs/graveyard/ward/${id}`;
+    try {
+      await w.run(['update-ref', ref, sha, zeroOf(repo)]);
+      return id;
+    } catch (e) {
+      if (!(e instanceof GitFailed)) throw e;
+      let taken = true;
+      try {
+        await runRead(['rev-parse', '--verify', '-q', ref], opts);
+      } catch (err) {
+        if (!(err instanceof GitFailed)) throw err;
+        taken = false;
+      }
+      if (!taken) throw e;
+    }
+  }
+  throw new Error(`no free ward name near ${base}. Run graveyard ward list and delete old wards.`);
+}
+
 // saves the work tree (tracked, staged, unstaged, untracked, not ignored) as a commit under refs/graveyard/ward/
 export async function snapshot({ dir, guarded = null, reason = '', env = process.env, signal, now }) {
   const repo = await openWardRepo(dir, { env, signal });
@@ -43,8 +65,7 @@ export async function snapshot({ dir, guarded = null, reason = '', env = process
     const tree = (await w.run(['write-tree'], { indexFile })).trim();
     const message = buildMessage({ guarded, reason, branch, head });
     const sha = (await w.run(['commit-tree', tree, ...(head ? ['-p', head] : [])], { input: message })).trim();
-    const id = wardName(clockSeconds(env, now));
-    await w.run(['update-ref', `refs/graveyard/ward/${id}`, sha, zeroOf(repo)]);
+    const id = await takeName({ w, repo, sha, opts, base: wardName(clockSeconds(env, now)) });
     return { made: true, id, ref: `refs/graveyard/ward/${id}`, sha, branch, unreadable };
   } finally {
     await rm(tempDir, { recursive: true, force: true });
