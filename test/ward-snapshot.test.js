@@ -316,3 +316,15 @@ test('[R5.5] a reference-transaction hook that writes a marker file does not run
   assert.equal(existsSync(marker), true, 'the control hook never ran');
   rmSync(marker);
 }));
+
+test('commit.gpgsign=true in the config still gives an unsigned ward, and no src module imports node:http, node:https, node:net or node:dns', () => inRepo(async ({ dir, snap, g }) => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  g('config', 'commit.gpgsign', 'true');
+  g('config', 'gpg.program', '/nonexistent/gpg');
+  writeFileSync(join(dir, 'a.txt'), 'edited\n');
+  const r = await snap();
+  assert.doesNotMatch(g('cat-file', '-p', r.sha), /gpgsig/);
+  for (const f of readdirSync(new URL('../src', import.meta.url))) {
+    assert.doesNotMatch(readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'), /from 'node:(http|https|net|dns|tls|dgram)'/, f);
+  }
+}));

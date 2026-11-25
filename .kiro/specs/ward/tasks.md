@@ -413,7 +413,7 @@ Rules for every task:
   - First failing test: test/ward-snapshot.test.js "[R5.5] a reference-transaction
     hook that writes a marker file does not run during a snapshot, and the same hook
     does run for a plain git update-ref (control)"
-- [ ] 6.21 no config change, no signing, no network
+- [x] 6.21 no config change, no signing, no network
   - Covers: R5.6, R13.6
   - First failing test: test/ward-snapshot.test.js "commit.gpgsign=true in the user's
     config still gives an unsigned ward; no module in src imports node:http,
