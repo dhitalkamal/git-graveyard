@@ -303,7 +303,7 @@ Rules for every task:
   - First failing test: test/ward-write.test.js "every call starts with -c
     core.hooksPath=<null device>, -c gc.auto=0, -c commit.gpgsign=false and -c
     core.fsmonitor=false" (fake git prints its argv)
-- [ ] 5.8 ward-write.js applies the index guard
+- [x] 5.8 ward-write.js applies the index guard
   - Covers: R13.4
   - First failing test: test/ward-write.test.js "refuses read-tree, add and
     write-tree when GIT_INDEX_FILE is unset or outside the temp directory"

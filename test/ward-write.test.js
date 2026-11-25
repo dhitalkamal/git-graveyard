@@ -64,3 +64,24 @@ test('[R5.5] every call starts with -c core.hooksPath=<null device>, -c gc.auto=
     assert.equal(fake.calls().length, 3);
   } finally { done(); }
 });
+
+test('refuses read-tree, add and write-tree when GIT_INDEX_FILE is unset or outside the temp directory; the others run without an index', async () => {
+  const { w, fake, tempDir, indexFile, done } = setup({ GIT_INDEX_FILE: '/real/index' });
+  const other = makeDir('graveyard-wother-');
+  try {
+    for (const args of [['read-tree', SHA], ['add', '-A', '--ignore-errors'], ['write-tree']]) {
+      await assert.rejects(() => w.run(args), { name: 'IndexGuard' }, `${args[0]} unset`);
+      await assert.rejects(() => w.run(args, { indexFile: join(other, 'index') }), { name: 'IndexGuard' }, `${args[0]} outside`);
+      await assert.rejects(() => w.run(args, { indexFile: join(tempDir, '..', 'x', 'index') }), { name: 'IndexGuard' }, `${args[0]} dotdot`);
+      await assert.rejects(() => w.run(args, { indexFile: 'index' }), { name: 'IndexGuard' }, `${args[0]} relative`);
+    }
+    assert.deepEqual(fake.calls(), []);
+    await w.run(['write-tree'], { indexFile });
+    await w.run(['commit-tree', SHA]);
+    await w.run(['update-ref', 'refs/graveyard/ward/x', SHA, ZERO]);
+    const [a, b, c] = fake.envs();
+    assert.equal(a.GIT_INDEX_FILE, indexFile);
+    assert.equal('GIT_INDEX_FILE' in b, false);
+    assert.equal('GIT_INDEX_FILE' in c, false);
+  } finally { done(); removeDir(other); }
+});
