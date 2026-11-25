@@ -404,7 +404,7 @@ Rules for every task:
   - Covers: R5.3
   - First failing test: test/ward-snapshot.test.js "a logging git sees no checkout,
     switch, reset, restore, stash or clean"
-- [ ] 6.19 only the ward ref is written
+- [x] 6.19 only the ward ref is written
   - Covers: R5.4
   - First failing test: test/ward-snapshot.test.js "the set of refs after is the set
     before plus one ward ref"

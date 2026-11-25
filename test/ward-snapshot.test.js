@@ -291,3 +291,14 @@ test('a logging git sees no checkout, switch, reset, restore, stash or clean', a
     });
   } finally { removeDir(logging.dir); }
 });
+
+test('the set of refs after is the set before plus one ward ref', () => inRepo(async ({ dir, snap, g }) => {
+  g('branch', 'other');
+  g('tag', 'v1');
+  writeFileSync(join(dir, 'a.txt'), 'edited\n');
+  const refs = () => g('for-each-ref', '--format=%(refname) %(objectname)').trim().split('\n');
+  const before = refs();
+  const r = await snap();
+  assert.deepEqual(refs().filter((l) => !before.includes(l)), [`${r.ref} ${r.sha}`]);
+  assert.deepEqual(before.filter((l) => !refs().includes(l)), []);
+}));
