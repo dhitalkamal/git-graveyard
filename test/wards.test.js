@@ -87,3 +87,11 @@ test("'ward snapshot: before the demo' gives headline 'Ward snapshot: before the
   assert.deepEqual(parseWard('ward snapshot: ward: x', ''), { command: null, reason: 'ward: x', branch: null });
   assert.deepEqual(parseWard('ward snapshot:', ''), { command: null, reason: null, branch: null });
 });
+
+test("'ward: git reset --hard' still gives 'Saved before git reset --hard'; a 'detached at' body gives origin null; an epoch named ref still lists", () => {
+  const [g] = wardGraves([{ name: 'refs/graveyard/ward/1790000000', sha: SHA }], new Map([[SHA, commit('ward: git reset --hard\n\ndetached at abcdef0\n')]]), commitSummary);
+  assert.equal(g.headline, 'Saved before git reset --hard');
+  assert.equal(g.killer, 'git reset --hard');
+  assert.equal(g.origin, null);
+  assert.equal(g.id, 'w:1790000000');
+});

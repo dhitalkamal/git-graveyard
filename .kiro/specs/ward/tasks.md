@@ -254,7 +254,7 @@ Rules for every task:
     headline 'Ward snapshot: before the demo' and killer 'ward snapshot'"
   - Then "a reason 'ward: x' stays a reason", "'ward snapshot' alone gives headline
     'Ward snapshot'".
-- [ ] 4.9 wards.js keeps the command subject, the detached body and old names
+- [x] 4.9 wards.js keeps the command subject, the detached body and old names
   - Covers: R14.3, R14.4, R14.6
   - First failing test: test/wards.test.js "'ward: git reset --hard' still gives
     'Saved before git reset --hard'; a 'detached at' body gives origin null; a ward
