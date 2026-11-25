@@ -159,7 +159,7 @@ Rules for every task:
     name git, quotes a word with white space, replaces control characters and cuts
     at 200 characters"
   - Then "a no answer carries no text".
-- [ ] 2.14 properties for the check
+- [x] 2.14 properties for the check
   - Covers: R15.5, R1.1, R1.15, R1.21
   - First failing test: test/destructive.test.js "git status never matches" (fast-check)
   - Then "every spelling of reset --hard, --merge and --keep is yes with any

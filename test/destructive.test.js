@@ -103,3 +103,29 @@ test('the guarded text uses the base name git, quotes a word with white space, r
   assert.equal([...long].length, 200);
   assert.equal(guardedText(['git']), 'git');
 });
+
+test('git status never matches, and every spelling of reset --hard, --merge and --keep is yes', async () => {
+  const fc = (await import('fast-check')).default;
+  const GLOBALS = [['-C', 'dir'], ['-c', 'k=v'], ['--git-dir=g'], ['--work-tree', 'w'], ['--no-pager'], ['-p'], ['--bare']];
+  const globals = fc.array(fc.constantFrom(...GLOBALS), { maxLength: 4 }).map((a) => a.flat());
+  const anyArg = fc.array(fc.constantFrom('--hard', '-fd', 'main', '--', '.', 'a b', '-s', '--short'), { maxLength: 5 });
+  fc.assert(fc.property(globals, anyArg, (g, args) => {
+    assert.equal(classify(parseCall([...g, 'status', ...args])).answer, 'no');
+  }));
+  const prefixes = ['hard', 'merge', 'keep'].flatMap((n) => [...n].map((_, i) => `--${n.slice(0, i + 1)}`));
+  const around = fc.array(fc.constantFrom('HEAD', 'main', 'HEAD~2', 'a/b', '-q'), { maxLength: 3 });
+  fc.assert(fc.property(globals, fc.constantFrom(...prefixes), around, around, fc.boolean(), (g, flag, before, after, tail) => {
+    const rest = tail ? ['--', 'x'] : [];
+    assert.equal(classify(parseCall([...g, 'reset', ...before, flag, ...after, ...rest])).answer, 'yes');
+  }));
+});
+test('rm -f spellings are yes and the --cached variants are no; a checkout with a word and no -- is never no', async () => {
+  const fc = (await import('fast-check')).default;
+  fc.assert(fc.property(fc.constantFrom('-f', '--force', '-rf', '-fr', '-rfq', '--forc'), fc.array(fc.constantFrom('a', 'b/c'), { minLength: 1, maxLength: 3 }), (flag, paths) => {
+    assert.equal(ans(`rm ${flag} ${paths.join(' ')}`), 'yes');
+    assert.equal(ans(`rm ${flag} --cached ${paths.join(' ')}`), 'no');
+  }));
+  fc.assert(fc.property(fc.array(fc.constantFrom('-q', '--detach', '--quiet'), { maxLength: 2 }), fc.array(fc.constantFrom('main', 'src/app.js', 'x y', 'v1.0'), { minLength: 1, maxLength: 3 }), (flags, words) => {
+    assert.notEqual(classify(parseCall(['checkout', ...flags, ...words])).answer, 'no');
+  }));
+});
