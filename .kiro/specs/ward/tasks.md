@@ -140,7 +140,7 @@ Rules for every task:
   - First failing test: test/destructive.test.js "worktree remove --force path and
     -ff are yes with worktreePath; worktree add, list and remove path are no"
   - Then "reflog expire and reflog delete are yes; reflog and reflog show are no".
-- [ ] 2.10 destructive.js: gc, filter-branch, filter-repo
+- [x] 2.10 destructive.js: gc, filter-branch, filter-repo
   - Covers: R1.13, R1.14
   - First failing test: test/destructive.test.js "gc --prune=now and gc --prune are
     yes; gc, gc --no-prune and gc --prune=never are no"

@@ -1,4 +1,4 @@
-import { hasLong, hasOverride, parseFlags } from './git-options.js';
+import { hasLong, hasOverride, matchesLong, parseFlags } from './git-options.js';
 
 const YES = { answer: 'yes' };
 const NO = { answer: 'no' };
@@ -49,3 +49,13 @@ RULES.worktree = (f) => {
 };
 
 RULES.reflog = (f) => (['expire', 'delete'].includes(f.words[0]) ? YES : NO);
+
+RULES.gc = (f, args) => {
+  const end = args.indexOf('--');
+  const before = end === -1 ? args : args.slice(0, end);
+  const hit = before.some((a) => matchesLong(a, 'prune') && a.slice(a.indexOf('=') + 1) !== 'never');
+  return hit ? YES : NO;
+};
+
+RULES['filter-branch'] = () => YES;
+RULES['filter-repo'] = () => YES;

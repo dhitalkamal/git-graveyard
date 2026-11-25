@@ -69,3 +69,12 @@ test('reflog expire and reflog delete are yes; reflog and reflog show are no', (
   for (const l of ['reflog expire --all', 'reflog delete HEAD@{1}', 'reflog expire --expire=now --all']) assert.equal(ans(l), 'yes', l);
   for (const l of ['reflog', 'reflog show', 'reflog show --all', 'reflog exists main']) assert.equal(ans(l), 'no', l);
 });
+
+test('gc --prune=now and gc --prune are yes; gc, gc --no-prune and gc --prune=never are no', () => {
+  for (const l of ['gc --prune=now', 'gc --prune', 'gc --prune=2.weeks.ago', 'gc --prun=now', 'gc --aggressive --prune=all']) assert.equal(ans(l), 'yes', l);
+  for (const l of ['gc', 'gc --no-prune', 'gc --prune=never', 'gc --auto', 'gc -- --prune=now']) assert.equal(ans(l), 'no', l);
+});
+test('filter-branch and filter-repo are yes', () => {
+  assert.equal(ans('filter-branch --all'), 'yes');
+  assert.equal(ans('filter-repo --path x'), 'yes');
+});
