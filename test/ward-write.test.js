@@ -85,3 +85,15 @@ test('refuses read-tree, add and write-tree when GIT_INDEX_FILE is unset or outs
     assert.equal('GIT_INDEX_FILE' in c, false);
   } finally { done(); removeDir(other); }
 });
+
+test('add exit 1 returns code and stderr and does not throw; add exit 128 throws; other commands throw on exit 1', async () => {
+  const one = setup({ FAKE_EXIT: '1' });
+  const many = setup({ FAKE_EXIT: '128' });
+  try {
+    const r = await one.w.runAdd({ indexFile: one.indexFile });
+    assert.equal(r.code, 1);
+    assert.equal(typeof r.stderr, 'string');
+    await assert.rejects(() => one.w.run(['write-tree'], { indexFile: one.indexFile }), { name: 'GitFailed' });
+    await assert.rejects(() => many.w.runAdd({ indexFile: many.indexFile }), { name: 'GitFailed' });
+  } finally { one.done(); many.done(); }
+});

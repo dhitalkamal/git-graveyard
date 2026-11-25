@@ -43,5 +43,12 @@ export function openWardWriter({ repo, tempDir, env = process.env, signal }) {
     if (r.code !== 0) throw failureOf(args, r.code, r.stderr, cwd);
     return r.stdout;
   }
-  return { run };
+  // add exits 1 when it skipped files it could not read, and still writes the index
+  async function runAdd(opts) {
+    const args = ['add', '-A', '--ignore-errors'];
+    const r = await exec(args, opts);
+    if (r.code !== 0 && r.code !== 1) throw failureOf(args, r.code, r.stderr, cwd);
+    return { code: r.code, stderr: r.stderr };
+  }
+  return { run, runAdd };
 }

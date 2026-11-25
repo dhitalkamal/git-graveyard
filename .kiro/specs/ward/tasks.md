@@ -308,7 +308,7 @@ Rules for every task:
   - First failing test: test/ward-write.test.js "refuses read-tree, add and
     write-tree when GIT_INDEX_FILE is unset or outside the temp directory"
   - Then commit-tree and update-ref run with GIT_INDEX_FILE removed from the env.
-- [ ] 5.9 ward-write.js returns the exit code of add
+- [x] 5.9 ward-write.js returns the exit code of add
   - Covers: R3.10
   - First failing test: test/ward-write.test.js "add exit 1 returns code and stderr
     and does not throw; add exit 128 throws"
