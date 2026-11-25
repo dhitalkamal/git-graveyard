@@ -408,7 +408,7 @@ Rules for every task:
   - Covers: R5.4
   - First failing test: test/ward-snapshot.test.js "the set of refs after is the set
     before plus one ward ref"
-- [ ] 6.20 hooks stay off
+- [x] 6.20 hooks stay off
   - Covers: R5.5
   - First failing test: test/ward-snapshot.test.js "[R5.5] a reference-transaction
     hook that writes a marker file does not run during a snapshot, and the same hook

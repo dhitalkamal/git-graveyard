@@ -302,3 +302,17 @@ test('the set of refs after is the set before plus one ward ref', () => inRepo(a
   assert.deepEqual(refs().filter((l) => !before.includes(l)), [`${r.ref} ${r.sha}`]);
   assert.deepEqual(before.filter((l) => !refs().includes(l)), []);
 }));
+
+test('[R5.5] a reference-transaction hook that writes a marker file does not run during a snapshot, and the same hook does run for a plain git update-ref (control)', () => inRepo(async ({ dir, snap, g }) => {
+  const { existsSync, chmodSync } = await import('node:fs');
+  const marker = `${dir}-marker`;
+  const hook = join(dir, '.git', 'hooks', 'reference-transaction');
+  writeFileSync(hook, `#!/bin/sh\ntouch '${marker}'\n`);
+  chmodSync(hook, 0o755);
+  writeFileSync(join(dir, 'a.txt'), 'edited\n');
+  await snap();
+  assert.equal(existsSync(marker), false, 'the hook ran during the snapshot');
+  g('update-ref', 'refs/heads/control', 'HEAD');
+  assert.equal(existsSync(marker), true, 'the control hook never ran');
+  rmSync(marker);
+}));
