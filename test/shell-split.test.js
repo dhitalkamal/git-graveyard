@@ -42,3 +42,9 @@ test('FOO=1 sudo -u me env -i X=1 git reset --hard is found as a git call', () =
   }
   assert.equal(findGitCalls('command -v git', '/w').length, 0);
 });
+
+test('/usr/bin/git and git.exe are git calls, gitk and mygit are not', () => {
+  for (const l of ['/usr/bin/git status', 'git.exe status', './git status', 'GIT status']) assert.equal(findGitCalls(l, '/w').length, 1, l);
+  for (const l of ['gitk status', 'mygit status', 'echo git', 'git-lfs status']) assert.equal(findGitCalls(l, '/w').length, 0, l);
+  assert.deepEqual(findGitCalls('/usr/bin/git reset --hard', '/w')[0].words, ['/usr/bin/git', 'reset', '--hard']);
+});

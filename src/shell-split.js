@@ -44,6 +44,7 @@ export function splitCommands(input) {
   return cmds;
 }
 
+const GIT_NAMES = new Set(['git', 'git.exe']);
 const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
 const REDIRECT = /^\d*(>>?|<<?<?)/;
 
@@ -83,7 +84,7 @@ export function findGitCalls(input, cwd) {
   for (const raw of lines) {
     const tokens = stripRedirects(raw);
     const at = programAt(tokens);
-    if (path.basename(tokens[at] ?? '').toLowerCase() === 'git') {
+    if (GIT_NAMES.has(path.basename(tokens[at] ?? '').toLowerCase())) {
       const words = tokens.slice(at);
       found.push({ cwd, words, call: parseCall(words.slice(1)) });
     }

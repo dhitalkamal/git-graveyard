@@ -197,7 +197,7 @@ Rules for every task:
   - Covers: R2.2
   - First failing test: test/shell-split.test.js "FOO=1 sudo -u me env -i X=1 git
     reset --hard is found as a git call"
-- [ ] 3.6 shell-split.js finds the git program by base name
+- [x] 3.6 shell-split.js finds the git program by base name
   - Covers: R2.3
   - First failing test: test/shell-split.test.js "/usr/bin/git and git.exe are git
     calls, gitk and mygit are not"
