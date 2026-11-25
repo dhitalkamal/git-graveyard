@@ -62,3 +62,19 @@ test('a bare repo throws BareRepo; a plain directory throws NotARepo; a sha-256 
     else t.diagnostic('no sha-256 repo here');
   } finally { for (const d of [bare, plain, repo, sha]) if (d) removeDir(d); }
 });
+
+test("isRevision('main') is true and isRevision('src/app.js') is false in a temp repo; odd words reach git as one argument", async () => {
+  const { isRevision } = await import('../src/ward-read.js');
+  const { makeRepo } = await import('./fixtures/repo.js');
+  const repo = makeRepo();
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' };
+  try {
+    assert.equal(await isRevision('main', { cwd: repo, env }), true);
+    assert.equal(await isRevision('HEAD', { cwd: repo, env }), true);
+    assert.equal(await isRevision('a.txt', { cwd: repo, env }), false);
+    assert.equal(await isRevision('src/app.js', { cwd: repo, env }), false);
+    for (const w of ['-x', '--help', 'a\nb', 'x y', '$(touch pwned)', '']) assert.equal(await isRevision(w, { cwd: repo, env }), false, JSON.stringify(w));
+    assert.equal(await isRevision('main', { cwd: repo, env: { ...env, GRAVEYARD_REAL_GIT: '/nonexistent/git' } }), false);
+    assert.equal(await isRevision('main', { cwd: '/nonexistent/dir', env }), false);
+  } finally { removeDir(repo); }
+});

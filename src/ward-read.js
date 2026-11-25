@@ -34,3 +34,13 @@ export async function openWardRepo(dir, { env = process.env, signal } = {}) {
   const [gitDir, top, format] = out.trim().split('\n');
   return { dir, top, gitDir, format, bare: false };
 }
+
+// true when the word names a commit; an error, a timeout or a missing git means "not a revision"
+export async function isRevision(word, { cwd, env = process.env, signal } = {}) {
+  try {
+    const out = await runRead(['rev-parse', '--verify', '--quiet', '--end-of-options', `${word}^{commit}`], { cwd, env, signal });
+    return out.trim().length > 0;
+  } catch {
+    return false;
+  }
+}

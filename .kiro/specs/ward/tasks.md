@@ -281,7 +281,7 @@ Rules for every task:
   - Covers: R3.8, R6.5, R6.6
   - First failing test: test/ward-read.test.js "a bare repo throws BareRepo; a plain
     directory throws NotARepo; a sha-256 repo reports its format"
-- [ ] 5.4 ward-read.js resolves one word to a commit or not
+- [x] 5.4 ward-read.js resolves one word to a commit or not
   - Covers: R1.23
   - First failing test: test/ward-read.test.js "isRevision('main') is true and
     isRevision('src/app.js') is false in a temp repo; a word with a leading dash and
