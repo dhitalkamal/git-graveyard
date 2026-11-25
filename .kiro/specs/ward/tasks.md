@@ -235,7 +235,7 @@ Rules for every task:
   - Covers: R4.4
   - First failing test: test/ward-message.test.js "the message of a command is
     'ward: git reset --hard HEAD~1', a blank line, 'on branch main'"
-- [ ] 4.5 ward-message.js: the body
+- [x] 4.5 ward-message.js: the body
   - Covers: R4.5, R4.6
   - First failing test: test/ward-message.test.js "a detached HEAD gives 'detached
     at <sha7>' and no 'on branch' line"
