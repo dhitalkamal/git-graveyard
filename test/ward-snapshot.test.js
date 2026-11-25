@@ -232,3 +232,25 @@ test("git log -1 --format=%B of the ward is 'ward: git reset --hard' then 'on br
   assert.match(g('log', '-1', '--format=%s', d.sha), /^ward: git checkout -- "\$HOME" 'it's' \$\(touch /);
   assert.equal(await import('node:fs').then((fs) => fs.existsSync(join(dir, 'pwned'))), false);
 }));
+
+test('[R5.1] HEAD, index bytes, status, config, every existing ref and the digest of the work tree are the same after a snapshot, with one new ref; the same after a failed one', async () => {
+  const { snapshotState, compareState, workTreeDigest } = await import('./fixtures/protected-state.js');
+  const { readFileSync } = await import('node:fs');
+  await inRepo(async ({ dir, snap, g }) => {
+    writeFileSync(join(dir, 'a.txt'), 'edited\n');
+    writeFileSync(join(dir, 'new.txt'), 'n\n');
+    g('add', 'new.txt');
+    writeFileSync(join(dir, 'b.txt'), 'untracked\n');
+    const config = () => readFileSync(join(dir, '.git', 'config'), 'utf8');
+    const before = { s: snapshotState(dir), d: workTreeDigest(dir), c: config() };
+    const r = await snap();
+    assert.deepEqual(compareState(before.s, snapshotState(dir), { newRefs: [r.ref] }), []);
+    assert.equal(workTreeDigest(dir), before.d);
+    assert.equal(config(), before.c);
+    const failed = snap({ signal: AbortSignal.abort() });
+    await assert.rejects(() => failed);
+    assert.deepEqual(compareState(snapshotState(dir), snapshotState(dir)), []);
+    assert.deepEqual(compareState(before.s, snapshotState(dir), { newRefs: [r.ref] }), []);
+    assert.equal(workTreeDigest(dir), before.d);
+  });
+});

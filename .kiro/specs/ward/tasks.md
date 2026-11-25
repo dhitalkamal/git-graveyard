@@ -389,7 +389,7 @@ Rules for every task:
     ward is 'ward: git reset --hard' then 'on branch main'"
   - Then a reason, no reason, and a command with quotes and a dollar sign (no shell
     reads them).
-- [ ] 6.16 the repo is left as it was
+- [x] 6.16 the repo is left as it was
   - Covers: R5.1
   - First failing test: test/ward-snapshot.test.js "[R5.1] HEAD, index bytes,
     status, config, every existing ref and the digest of the work tree are the same
