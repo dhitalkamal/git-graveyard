@@ -57,3 +57,15 @@ test('the ward commit has HEAD as its only parent', () => inRepo(async ({ dir, s
   assert.equal(g('rev-parse', `${r.sha}^`).trim(), head);
   assert.equal(g('rev-list', '--parents', '-n', '1', r.sha).trim().split(' ').length, 2);
 }));
+
+test("an unborn repo with one file gives a root commit and the body 'on branch <name>'", async () => {
+  const { unbornRepo } = await import('./fixtures/repo-states.js');
+  await inRepo(async ({ dir, snap, g }) => {
+    writeFileSync(join(dir, 'x.txt'), 'x\n');
+    const r = await snap();
+    assert.equal(r.made, true);
+    assert.deepEqual(tree(g, r.sha), ['x.txt']);
+    assert.equal(g('rev-list', '--parents', '-n', '1', r.sha).trim(), r.sha);
+    assert.match(g('log', '-1', '--format=%B', r.sha), /^ward: git reset --hard\n\non branch main\n+$/);
+  }, { repo: unbornRepo });
+});

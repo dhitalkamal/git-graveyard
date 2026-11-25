@@ -342,7 +342,7 @@ Rules for every task:
   - Covers: R3.4
   - First failing test: test/ward-snapshot.test.js "the ward commit has HEAD as its
     only parent"
-- [ ] 6.5 an unborn HEAD gives a root commit
+- [x] 6.5 an unborn HEAD gives a root commit
   - Covers: R3.5
   - First failing test: test/ward-snapshot.test.js "an unborn repo with one file
     gives a root commit and the body 'on branch <name>'"
