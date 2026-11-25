@@ -422,7 +422,7 @@ Rules for every task:
   - Covers: R5.7
   - First failing test: test/ward-snapshot.test.js "after update-ref fails the tree
     and commit objects still exist"
-- [ ] 6.23 nothing to save
+- [x] 6.23 nothing to save
   - Covers: R6.3
   - First failing test: test/ward-snapshot.test.js "a clean work tree makes no ref
     and returns made false with the reason 'matches HEAD'"

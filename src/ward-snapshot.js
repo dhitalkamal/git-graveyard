@@ -7,6 +7,7 @@ import { candidates, wardName } from './ward-name.js';
 import { buildMessage } from './ward-message.js';
 import { GitFailed } from './git.js';
 
+const EMPTY = { sha1: '4b825dc642cb6eb9a060e54bf8d69288fbee4904', sha256: '6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321' };
 const zeroOf = (repo) => '0'.repeat(repo.format === 'sha256' ? 64 : 40);
 
 async function headOf(repo, opts) {
@@ -63,6 +64,9 @@ export async function snapshot({ dir, guarded = null, reason = '', env = process
     const added = await w.runAdd({ indexFile });
     const unreadable = [...new Set([...added.stderr.matchAll(/unable to index file '([^']+)'/g)].map((m) => m[1]))];
     const tree = (await w.run(['write-tree'], { indexFile })).trim();
+    const emptyTree = EMPTY[repo.format] ?? EMPTY.sha1;
+    const headTree = head ? (await runRead(['rev-parse', `${head}^{tree}`], opts)).trim() : emptyTree;
+    if (tree === headTree) return { made: false, why: 'nothing' };
     const message = buildMessage({ guarded, reason, branch, head });
     const sha = (await w.run(['commit-tree', tree, ...(head ? ['-p', head] : [])], { input: message })).trim();
     const id = await takeName({ w, repo, sha, opts, base: wardName(clockSeconds(env, now)) });

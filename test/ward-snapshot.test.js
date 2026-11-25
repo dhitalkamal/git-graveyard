@@ -181,3 +181,17 @@ test('with GRAVEYARD_NOW set, two different snapshots in one second give <name> 
   assert.equal(third.id, '20260921T141320-4');
   assert.equal(g('rev-parse', 'refs/graveyard/ward/20260921T141320').trim(), first.sha);
 }));
+
+test('a clean work tree makes no ref and returns made false with the reason nothing; the same for an empty unborn repo', async () => {
+  await inRepo(async ({ snap, g }) => {
+    const r = await snap();
+    assert.deepEqual({ made: r.made, why: r.why }, { made: false, why: 'nothing' });
+    assert.equal(g('for-each-ref', 'refs/graveyard/').trim(), '');
+  });
+  const { unbornRepo } = await import('./fixtures/repo-states.js');
+  await inRepo(async ({ snap, g }) => {
+    const r = await snap();
+    assert.equal(r.why, 'nothing');
+    assert.equal(g('for-each-ref', 'refs/graveyard/').trim(), '');
+  }, { repo: unbornRepo });
+});
