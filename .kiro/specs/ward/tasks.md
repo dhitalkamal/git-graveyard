@@ -135,7 +135,7 @@ Rules for every task:
     yes; stash, stash push, pop, apply and list are no"
   - Then "branch -D x and -Dr x are yes; branch -d -f x and --delete --force x are
     yes; branch -d x and branch --list are no".
-- [ ] 2.9 destructive.js: worktree and reflog
+- [x] 2.9 destructive.js: worktree and reflog
   - Covers: R1.11, R1.12
   - First failing test: test/destructive.test.js "worktree remove --force path and
     -ff are yes with worktreePath; worktree add, list and remove path are no"

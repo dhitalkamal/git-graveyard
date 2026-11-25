@@ -42,3 +42,10 @@ RULES.branch = (f) => {
   const del = f.shorts.has('d') || hasLong(f, 'delete');
   return del && (f.shorts.has('f') || hasLong(f, 'force')) ? YES : NO;
 };
+
+RULES.worktree = (f) => {
+  if (f.words[0] !== 'remove' || !(f.shorts.has('f') || hasLong(f, 'force'))) return NO;
+  return { answer: 'yes', worktreePath: f.words[1] ?? null };
+};
+
+RULES.reflog = (f) => (['expire', 'delete'].includes(f.words[0]) ? YES : NO);

@@ -58,3 +58,14 @@ test('branch -D x and -Dr x are yes; branch -d -f x and --delete --force x are y
   for (const l of ['branch -D x', 'branch -Dr x', 'branch -d -f x', 'branch -df x', 'branch --delete --force x', 'branch --del --for x']) assert.equal(ans(l), 'yes', l);
   for (const l of ['branch -d x', 'branch --list', 'branch', 'branch x', 'branch --delete x', 'branch -f x']) assert.equal(ans(l), 'no', l);
 });
+
+test('worktree remove --force path and -ff are yes with worktreePath; worktree add, list and remove path are no', () => {
+  assert.deepEqual(check('worktree remove --force ../wt'), { answer: 'yes', worktreePath: '../wt' });
+  assert.deepEqual(check('worktree remove -f -f ../wt'), { answer: 'yes', worktreePath: '../wt' });
+  assert.equal(check('worktree remove -ff ../wt').answer, 'yes');
+  for (const l of ['worktree add x', 'worktree list', 'worktree remove ../wt', 'worktree prune']) assert.equal(ans(l), 'no', l);
+});
+test('reflog expire and reflog delete are yes; reflog and reflog show are no', () => {
+  for (const l of ['reflog expire --all', 'reflog delete HEAD@{1}', 'reflog expire --expire=now --all']) assert.equal(ans(l), 'yes', l);
+  for (const l of ['reflog', 'reflog show', 'reflog show --all', 'reflog exists main']) assert.equal(ans(l), 'no', l);
+});
