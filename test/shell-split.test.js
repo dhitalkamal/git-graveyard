@@ -21,3 +21,13 @@ test('the same set of lines gives the same simple commands as scripts/hooks/git-
     '`git branch -D x`', 'FOO=1 git push', 'git log "unclosed', 'x\\ y z', '', '   '];
   for (const l of lines) assert.deepEqual(splitCommands(l), hook(l), l);
 });
+
+test('git checkout main >out has the words git, checkout and main', () => {
+  const words = (l) => findGitCalls(l, '/w')[0]?.words;
+  assert.deepEqual(words('git checkout main >out'), ['git', 'checkout', 'main']);
+  assert.deepEqual(words('git checkout main > out'), ['git', 'checkout', 'main']);
+  assert.deepEqual(words('git checkout main 2>err'), ['git', 'checkout', 'main']);
+  assert.deepEqual(words('git checkout main >> out 2> err'), ['git', 'checkout', 'main']);
+  assert.deepEqual(words('git checkout main <in'), ['git', 'checkout', 'main']);
+  assert.deepEqual(words('git reset --hard 2>&1'), ['git', 'reset', '--hard']);
+});

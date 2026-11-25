@@ -44,6 +44,28 @@ export function splitCommands(input) {
   return cmds;
 }
 
-export function findGitCalls() {
-  return [];
+const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
+const REDIRECT = /^\d*(>>?|<<?<?)/;
+
+// an operator that stands alone takes the next word as its target
+function stripRedirects(tokens) {
+  const out = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const m = tokens[i].match(REDIRECT);
+    if (!m) { out.push(tokens[i]); continue; }
+    if (m[0] === tokens[i]) i++;
+  }
+  return out;
+}
+
+export function findGitCalls(input, cwd) {
+  const lines = Array.isArray(input) ? [input] : splitCommands(input);
+  const found = [];
+  for (const raw of lines) {
+    const tokens = stripRedirects(raw);
+    if (path.basename(tokens[0] ?? '').toLowerCase() === 'git') {
+      found.push({ cwd, words: tokens, call: parseCall(tokens.slice(1)) });
+    }
+  }
+  return found;
 }

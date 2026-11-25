@@ -189,7 +189,7 @@ Rules for every task:
   - Covers: R2.1
   - First failing test: test/shell-split.test.js "the same set of lines gives the
     same simple commands as scripts/hooks/git-rules.js"
-- [ ] 3.4 shell-split.js drops redirections
+- [x] 3.4 shell-split.js drops redirections
   - Covers: R2.1, R1.22
   - First failing test: test/shell-split.test.js "git checkout main >out has the
     words git, checkout and main"
