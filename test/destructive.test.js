@@ -14,3 +14,8 @@ test('reset --hard HEAD~1 is yes, reset HEAD~1 --hard is yes, reset -- --hard is
   for (const f of ['--merge', '--keep', '--har', '--hard=x']) assert.equal(ans(`reset ${f}`), 'yes', f);
   for (const l of ['reset', 'reset --soft', 'reset --mixed', 'reset HEAD file', 'status']) assert.equal(ans(l), 'no', l);
 });
+
+test('clean -fd, -df, -xdf, -ffd and --force are yes; clean -n, -nfd and --dry-run are no', () => {
+  for (const l of ['clean -fd', 'clean -df', 'clean -xdf', 'clean -ffd', 'clean --force', 'clean -f', 'clean --forc']) assert.equal(ans(l), 'yes', l);
+  for (const l of ['clean -n', 'clean -nfd', 'clean --dry-run', 'clean -fdn', 'clean --dry', 'clean -d', 'clean']) assert.equal(ans(l), 'no', l);
+});

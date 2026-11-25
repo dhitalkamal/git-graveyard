@@ -102,7 +102,7 @@ Rules for every task:
   - First failing test: test/destructive.test.js "reset --hard HEAD~1 is yes, reset
     HEAD~1 --hard is yes, reset -- --hard is no"
   - Then --merge and --keep.
-- [ ] 2.2 destructive.js: clean
+- [x] 2.2 destructive.js: clean
   - Covers: R1.3, R1.4
   - First failing test: test/destructive.test.js "clean -fd, -df, -xdf, -ffd and
     --force are yes; clean -n, -nfd and --dry-run are no"

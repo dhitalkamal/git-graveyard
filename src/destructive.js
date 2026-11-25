@@ -1,4 +1,4 @@
-import { hasLong, parseFlags } from './git-options.js';
+import { hasLong, hasOverride, parseFlags } from './git-options.js';
 
 const YES = { answer: 'yes' };
 const NO = { answer: 'no' };
@@ -12,3 +12,9 @@ export function classify(call) {
 const RULES = {};
 
 RULES.reset = (f) => (['hard', 'merge', 'keep'].some((n) => hasLong(f, n)) ? YES : NO);
+
+RULES.clean = (f) => {
+  const force = f.shorts.has('f') || hasLong(f, 'force');
+  const dry = f.shorts.has('n') || hasOverride('clean', f, 'dry-run');
+  return force && !dry ? YES : NO;
+};
