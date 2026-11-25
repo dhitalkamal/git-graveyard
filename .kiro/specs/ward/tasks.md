@@ -467,7 +467,7 @@ Continues tasks.md (sections 0 to 7). The rules there hold here. Sections 8 to 1
 
 ## 13. Wiring, part 1: ward snapshot runs
 
-- [ ] 13.1 args.js accepts ward
+- [x] 13.1 args.js accepts ward
   - Covers: R6.1, R7.1
   - First failing test: test/args.test.js "ward snapshot, run, hook, install, shim,
     unshim, list and delete parse; an unknown action names the valid ones"

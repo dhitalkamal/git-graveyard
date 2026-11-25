@@ -68,3 +68,25 @@ test('scan accepts --all, show and revive do not', () => {
   assert.throws(() => parseArgs(['show', 'c:abc1234', '--all']), (e) => e instanceof UsageError && /unknown option --all/.test(e.message));
   assert.throws(() => parseArgs(['revive', 'c:abc1234', '--all']), (e) => e instanceof UsageError && /unknown option --all/.test(e.message));
 });
+
+test('ward snapshot, run, hook, install, shim, unshim, list and delete parse; an unknown action names the valid ones', async () => {
+  const { parseArgs, UsageError } = await import('../src/args.js');
+  assert.deepEqual(parseArgs(['ward', 'snapshot', 'why']), { command: 'ward', action: 'snapshot', reason: 'why' });
+  assert.deepEqual(parseArgs(['ward', 'run', '--', 'git', 'reset', '--hard']), { command: 'ward', action: 'run', words: ['git', 'reset', '--hard'] });
+  assert.deepEqual(parseArgs(['ward', 'hook']), { command: 'ward', action: 'hook' });
+  assert.deepEqual(parseArgs(['ward', 'list']), { command: 'ward', action: 'list' });
+  assert.deepEqual(parseArgs(['ward', 'install', '--kiro']), { command: 'ward', action: 'install', kiro: true, claude: false });
+  assert.deepEqual(parseArgs(['ward', 'install', '--claude', '--kiro']), { command: 'ward', action: 'install', kiro: true, claude: true });
+  assert.deepEqual(parseArgs(['ward', 'shim']), { command: 'ward', action: 'shim', dir: null });
+  assert.deepEqual(parseArgs(['ward', 'shim', '--dir', '/x y']), { command: 'ward', action: 'shim', dir: '/x y' });
+  assert.deepEqual(parseArgs(['ward', 'unshim', '--dir=/z']), { command: 'ward', action: 'unshim', dir: '/z' });
+  assert.deepEqual(parseArgs(['ward', 'delete', 'w:abc']), { command: 'ward', action: 'delete', id: 'w:abc' });
+  assert.throws(() => parseArgs(['ward', 'nope']), (e) => e instanceof UsageError && /Valid: snapshot, run, list, delete, hook, install, shim, unshim/.test(e.message));
+  assert.throws(() => parseArgs(['ward', 'run', 'git', 'status']), { name: 'UsageError', message: /ward run -- <command/ });
+  assert.throws(() => parseArgs(['ward', 'run', '--']), { name: 'UsageError' });
+  assert.throws(() => parseArgs(['ward', 'install']), { name: 'UsageError', message: /--kiro, --claude|--kiro --claude/ });
+  assert.throws(() => parseArgs(['ward', 'install', '--bad']), { name: 'UsageError', message: /--bad/ });
+  assert.throws(() => parseArgs(['ward', 'delete']), { name: 'UsageError' });
+  assert.throws(() => parseArgs(['ward', 'delete', 'a', 'b']), { name: 'UsageError' });
+  assert.throws(() => parseArgs(['ward', 'shim', '--dir']), { name: 'UsageError', message: /--dir needs a folder/ });
+});
