@@ -31,3 +31,11 @@ export const stop = (cwd = process.cwd()) => ({
   cwd,
   assistant_response: 'done',
 });
+
+export const claudeBash = (command, cwd = process.cwd()) => ({
+  session_id: 'test',
+  hook_event_name: 'PreToolUse',
+  tool_name: 'Bash',
+  tool_input: { command },
+  cwd,
+});

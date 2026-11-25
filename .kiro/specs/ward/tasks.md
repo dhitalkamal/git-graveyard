@@ -53,7 +53,7 @@ Rules for every task:
     NUL separated and exits with the code it was given"
   - Then "the slow git waits until it is killed", "the fake node records its
     arguments", "the fake real git prints its environment".
-- [ ] 0.4 hook-payloads.js gains the Claude Code shape
+- [x] 0.4 hook-payloads.js gains the Claude Code shape
   - Covers: R8.11
   - First failing test: test/ward-payload.test.js "claudeBash builds hook_event_name
     PreToolUse, tool_name Bash and tool_input.command"
