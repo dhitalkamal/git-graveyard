@@ -106,7 +106,7 @@ Rules for every task:
   - Covers: R1.3, R1.4
   - First failing test: test/destructive.test.js "clean -fd, -df, -xdf, -ffd and
     --force are yes; clean -n, -nfd and --dry-run are no"
-- [ ] 2.3 destructive.js: checkout yes forms
+- [x] 2.3 destructive.js: checkout yes forms
   - Covers: R1.5, R1.6
   - First failing test: test/destructive.test.js "checkout -- file, checkout . and
     checkout main -- file are yes; checkout -f main is yes"

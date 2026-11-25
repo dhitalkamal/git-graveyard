@@ -19,3 +19,7 @@ test('clean -fd, -df, -xdf, -ffd and --force are yes; clean -n, -nfd and --dry-r
   for (const l of ['clean -fd', 'clean -df', 'clean -xdf', 'clean -ffd', 'clean --force', 'clean -f', 'clean --forc']) assert.equal(ans(l), 'yes', l);
   for (const l of ['clean -n', 'clean -nfd', 'clean --dry-run', 'clean -fdn', 'clean --dry', 'clean -d', 'clean']) assert.equal(ans(l), 'no', l);
 });
+
+test('checkout -- file, checkout . and checkout main -- file are yes; checkout -f main is yes', () => {
+  for (const l of ['checkout -- file', 'checkout .', 'checkout main -- file', 'checkout -f main', 'checkout --force main', 'checkout -- .']) assert.equal(ans(l), 'yes', l);
+});

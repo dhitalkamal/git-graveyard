@@ -18,3 +18,11 @@ RULES.clean = (f) => {
   const dry = f.shorts.has('n') || hasOverride('clean', f, 'dry-run');
   return force && !dry ? YES : NO;
 };
+
+RULES.checkout = (f) => {
+  if (f.dashdash || f.words.includes('.')) return YES;
+  if (f.shorts.has('f') || hasLong(f, 'force') || hasLong(f, 'pathspec-from-file')) return YES;
+  if (f.shorts.has('b') || f.shorts.has('B') || hasLong(f, 'orphan')) return NO;
+  if (f.words.length >= 2) return YES;
+  return f.words.length === 1 ? { answer: 'maybe', word: f.words[0] } : NO;
+};
