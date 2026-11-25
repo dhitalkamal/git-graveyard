@@ -244,7 +244,7 @@ Rules for every task:
   - First failing test: test/ward-message.test.js "a reason gives 'ward snapshot:
     <reason>' with white space runs as one space and a cut at 200; white space only
     gives 'ward snapshot'"
-- [ ] 4.7 ward-message.js: always one subject line
+- [x] 4.7 ward-message.js: always one subject line
   - Covers: R4.9
   - First failing test: test/ward-message.test.js "a reason 'x\n\non branch evil'
     stays on the subject line" (then a property: no newline in any subject)

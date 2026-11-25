@@ -19,3 +19,16 @@ test("a reason gives 'ward snapshot: <reason>' with white space runs as one spac
   const long = buildMessage({ reason: 'x'.repeat(500), branch: 'm' }).split('\n')[0];
   assert.equal([...long.slice('ward snapshot: '.length)].length, 200);
 });
+
+test("a reason 'x\\n\\non branch evil' stays on the subject line, and no subject ever holds a newline", async () => {
+  const fc = (await import('fast-check')).default;
+  const m = buildMessage({ reason: 'x\n\non branch evil', branch: 'main' });
+  assert.equal(m, 'ward snapshot: x on branch evil\n\non branch main\n');
+  fc.assert(fc.property(fc.string(), fc.option(fc.string(), { nil: null }), (reason, guarded) => {
+    const msg = buildMessage({ reason, guarded, branch: 'b' });
+    const parts = msg.split('\n');
+    assert.equal(parts.length, 4);
+    assert.equal(parts[1], '');
+    assert.equal(parts[2], 'on branch b');
+  }));
+});
