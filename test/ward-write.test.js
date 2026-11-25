@@ -51,3 +51,16 @@ test('update-ref refuses a non-zero old value, a wrong id length and a ref name 
     assert.equal(fake.calls().length, 3);
   } finally { done(); }
 });
+
+test('[R5.5] every call starts with -c core.hooksPath=<null device>, -c gc.auto=0, -c commit.gpgsign=false and -c core.fsmonitor=false', async () => {
+  const { w, fake, indexFile, done } = setup();
+  try {
+    await w.run(['write-tree'], { indexFile });
+    await w.run(['commit-tree', SHA]);
+    await w.run(['update-ref', 'refs/graveyard/ward/x', SHA, ZERO]);
+    for (const argv of fake.calls()) {
+      assert.deepEqual(argv.slice(0, 8), ['-c', 'core.hooksPath=/dev/null', '-c', 'gc.auto=0', '-c', 'commit.gpgsign=false', '-c', 'core.fsmonitor=false']);
+    }
+    assert.equal(fake.calls().length, 3);
+  } finally { done(); }
+});

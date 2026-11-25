@@ -298,7 +298,7 @@ Rules for every task:
   - First failing test: test/ward-write.test.js "update-ref refuses a non-zero old
     value, a wrong id length and a ref name with a slash or a dot"
   - Then "update-ref -d needs the old id and the same ref pattern".
-- [ ] 5.7 ward-write.js turns hooks, gc, signing and fsmonitor off
+- [x] 5.7 ward-write.js turns hooks, gc, signing and fsmonitor off
   - Covers: R5.5, R5.6
   - First failing test: test/ward-write.test.js "every call starts with -c
     core.hooksPath=<null device>, -c gc.auto=0, -c commit.gpgsign=false and -c
