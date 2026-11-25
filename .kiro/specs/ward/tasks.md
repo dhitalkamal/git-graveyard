@@ -217,7 +217,7 @@ Rules for every task:
 
 ## 4. Names, messages and the parser
 
-- [ ] 4.1 ward-name.js: the ref name
+- [x] 4.1 ward-name.js: the ref name
   - Covers: R4.1
   - First failing test: test/ward-name.test.js "wardName(0) is 19700101T000000 and
     uses UTC"
