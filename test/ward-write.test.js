@@ -33,3 +33,21 @@ test('[R13.3] refuses git checkout before it starts git, and every other form ou
     assert.equal(fake.calls().length, 5);
   } finally { done(); }
 });
+
+test('update-ref refuses a non-zero old value, a wrong id length and a ref name with a slash or a dot; -d needs the old id', async () => {
+  const { w, fake, done } = setup();
+  try {
+    const ref = 'refs/graveyard/ward/20260101T000000';
+    for (const args of [['update-ref', ref, SHA, SHA], ['update-ref', ref, 'abc', ZERO], ['update-ref', ref, SHA, '0'.repeat(64)],
+      ['update-ref', 'refs/graveyard/ward/a/b', SHA, ZERO], ['update-ref', 'refs/graveyard/ward/a.b', SHA, ZERO], ['update-ref', 'refs/graveyard/ward/', SHA, ZERO],
+      ['update-ref', 'refs/graveyard/ward/../heads/main', SHA, ZERO], ['update-ref', '-d', ref], ['update-ref', '-d', ref, 'abc'],
+      ['update-ref', '-d', 'refs/heads/main', SHA], ['update-ref', '-m', 'x', ref, SHA, ZERO]]) {
+      await assert.rejects(() => w.run(args), { name: 'GitRefused' }, args.join(' '));
+    }
+    assert.deepEqual(fake.calls(), []);
+    await w.run(['update-ref', ref, SHA, ZERO]);
+    await w.run(['update-ref', `${ref}-2`, SHA, ZERO]);
+    await w.run(['update-ref', '-d', ref, SHA]);
+    assert.equal(fake.calls().length, 3);
+  } finally { done(); }
+});

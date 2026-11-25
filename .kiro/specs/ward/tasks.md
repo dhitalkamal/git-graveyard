@@ -293,7 +293,7 @@ Rules for every task:
     it starts git" (a fake git proves nothing spawned)
   - Then read-tree with a flag, add with another flag, update-ref with a ref
     outside refs/graveyard/ward/, and every other command.
-- [ ] 5.6 ward-write.js update-ref rules
+- [x] 5.6 ward-write.js update-ref rules
   - Covers: R13.3, R4.3
   - First failing test: test/ward-write.test.js "update-ref refuses a non-zero old
     value, a wrong id length and a ref name with a slash or a dot"
