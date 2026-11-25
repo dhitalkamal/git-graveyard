@@ -444,7 +444,7 @@ Rules for every task:
   - First failing test: test/ward-args.test.js "snapshot before the demo gives the
     reason 'before the demo'; snapshot -- -x gives the reason '-x'; snapshot --bad
     throws a usage error that names --bad"
-- [ ] 7.2 ward-format.js prints the result
+- [x] 7.2 ward-format.js prints the result
   - Covers: R6.2, R6.9
   - First failing test: test/ward-format.test.js "the saved text names the id, the
     file count, the ref, the revive command and 'kept until you run graveyard ward
