@@ -69,7 +69,7 @@ Rules for every task:
 
 ## 1. Option tables and calls
 
-- [ ] 1.1 git-options.js matches a destructive long option by any prefix
+- [x] 1.1 git-options.js matches a destructive long option by any prefix
   - Covers: R1.2
   - First failing test: test/git-options.test.js "--har and --h match the hard
     option of reset"
