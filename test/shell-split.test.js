@@ -7,3 +7,10 @@ test('splits at ; && || | newline parentheses and backticks, and keeps quoted wo
   assert.deepEqual(splitCommands(`git commit -m "a; b" 'c && d' e\\ f`), [['git', 'commit', '-m', 'a; b', 'c && d', 'e f']]);
   assert.deepEqual(splitCommands('echo "" x'), [['echo', '', 'x']]);
 });
+
+test('an open quote still gives the words read so far and does not throw', () => {
+  assert.deepEqual(splitCommands('git reset --hard "unclosed'), [['git', 'reset', '--hard', 'unclosed']]);
+  assert.deepEqual(splitCommands("echo 'a; git reset --hard"), [['echo', 'a; git reset --hard']]);
+  assert.deepEqual(splitCommands('trailing\\'), [['trailing\\']]);
+  assert.deepEqual(splitCommands(''), []);
+});

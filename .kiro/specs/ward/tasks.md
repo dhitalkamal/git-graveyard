@@ -181,7 +181,7 @@ Rules for every task:
   - Covers: R2.1
   - First failing test: test/shell-split.test.js "splits at ; && || | newline
     parentheses and backticks, and keeps quoted words whole"
-- [ ] 3.2 shell-split.js reads what it can of a broken line
+- [x] 3.2 shell-split.js reads what it can of a broken line
   - Covers: R2.9
   - First failing test: test/shell-split.test.js "an open quote still gives the
     words read so far and does not throw"
