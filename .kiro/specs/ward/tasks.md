@@ -81,15 +81,15 @@ Rules for every task:
   - Covers: R1.3, R1.7, R1.10
   - First failing test: test/git-options.test.js "-xdf holds f, -efoo stops at the
     value letter e, -fc holds f before the value letter c, -D is not -d"
-- [ ] 1.4 git-call.js finds the subcommand after global options
+- [x] 1.4 git-call.js finds the subcommand after global options
   - Covers: R1.16
   - First failing test: test/git-call.test.js "-C, -c and --git-dir are skipped with
     their value and the subcommand is found"
-- [ ] 1.5 git-call.js returns dirs, gitDir and workTree
+- [x] 1.5 git-call.js returns dirs, gitDir and workTree
   - Covers: R2.6
   - First failing test: test/git-call.test.js "every -C comes back in order, and
     --git-dir and --work-tree in both forms; a missing value gives sub null"
-- [ ] 1.6 property: global options never change the subcommand or the args
+- [x] 1.6 property: global options never change the subcommand or the args
   - Covers: R1.16, R15.5
   - First failing test: test/git-call.test.js "any global options in any order leave
     sub and args unchanged" (fast-check)
