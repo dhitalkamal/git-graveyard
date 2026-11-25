@@ -358,7 +358,7 @@ Rules for every task:
   - Covers: R3.8
   - First failing test: test/ward-snapshot.test.js "a sha-256 repo gives a ward with
     a 64 character sha" (skips with a note when git cannot make one)
-- [ ] 6.9 odd paths
+- [x] 6.9 odd paths
   - Covers: R3.9
   - First failing test: test/ward-snapshot.test.js "paths with spaces, a newline,
     quotes and a leading dash are saved with their exact names"

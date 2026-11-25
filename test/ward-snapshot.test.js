@@ -108,3 +108,14 @@ test('a sha-256 repo gives a ward with a 64 character sha', async (t) => {
     assert.equal(g('show', `${r.sha}:a.txt`), 'edited\n');
   }, { repo: sha256Repo });
 });
+
+test('paths with spaces, a newline, quotes and a leading dash are saved with their exact names', () => inRepo(async ({ dir, snap, g }) => {
+  const names = ['a b.txt', 'new\nline.txt', 'q"uote.txt', "it's.txt", '-dash.txt', '$HOME.txt', 'dir with space/inner file.txt'];
+  for (const n of names) {
+    mkdirSync(join(dir, n, '..'), { recursive: true });
+    writeFileSync(join(dir, n), `${n}\n`);
+  }
+  const r = await snap();
+  assert.deepEqual(tree(g, r.sha), ['a.txt', ...names].sort());
+  assert.equal(g('show', `${r.sha}:new\nline.txt`), 'new\nline.txt\n');
+}));
