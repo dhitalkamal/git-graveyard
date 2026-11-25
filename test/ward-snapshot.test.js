@@ -142,3 +142,14 @@ test('an embedded repo is saved as a gitlink and the snapshot does not fail', ()
   const r = await snap();
   assert.match(g('ls-tree', r.sha, 'sub'), /^160000 commit [0-9a-f]{40}\tsub\n$/);
 }));
+
+test('a file staged as A and edited to B on disk is saved as B, and the blob of A still exists', () => inRepo(async ({ dir, snap, g }) => {
+  writeFileSync(join(dir, 'a.txt'), 'version A\n');
+  g('add', 'a.txt');
+  writeFileSync(join(dir, 'a.txt'), 'version B\n');
+  const blobA = g('rev-parse', ':a.txt').trim();
+  const r = await snap();
+  assert.equal(g('show', `${r.sha}:a.txt`), 'version B\n');
+  assert.equal(g('cat-file', '-t', blobA).trim(), 'blob');
+  assert.equal(g('show', `:a.txt`), 'version A\n');
+}));

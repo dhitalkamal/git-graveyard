@@ -370,7 +370,7 @@ Rules for every task:
   - Covers: R3.11
   - First failing test: test/ward-snapshot.test.js "an embedded repo is saved as a
     gitlink and the snapshot does not fail"
-- [ ] 6.12 staged and disk differ
+- [x] 6.12 staged and disk differ
   - Covers: R3.12
   - First failing test: test/ward-snapshot.test.js "a file staged as A and edited to
     B on disk is saved as B, and the blob of A still exists"
