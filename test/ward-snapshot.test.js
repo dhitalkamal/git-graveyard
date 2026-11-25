@@ -69,3 +69,14 @@ test("an unborn repo with one file gives a root commit and the body 'on branch <
     assert.match(g('log', '-1', '--format=%B', r.sha), /^ward: git reset --hard\n\non branch main\n+$/);
   }, { repo: unbornRepo });
 });
+
+test("a detached HEAD gives a ward whose body says 'detached at <sha7>'", async () => {
+  const { detachedRepo } = await import('./fixtures/repo-states.js');
+  await inRepo(async ({ dir, snap, g }) => {
+    writeFileSync(join(dir, 'a.txt'), 'edited\n');
+    const head = g('rev-parse', 'HEAD').trim();
+    const r = await snap();
+    assert.match(g('log', '-1', '--format=%B', r.sha), new RegExp(`^ward: git reset --hard\\n\\ndetached at ${head.slice(0, 7)}\\n+$`));
+    assert.equal(r.branch, null);
+  }, { repo: detachedRepo });
+});

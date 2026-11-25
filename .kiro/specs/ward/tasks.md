@@ -346,7 +346,7 @@ Rules for every task:
   - Covers: R3.5
   - First failing test: test/ward-snapshot.test.js "an unborn repo with one file
     gives a root commit and the body 'on branch <name>'"
-- [ ] 6.6 a detached HEAD
+- [x] 6.6 a detached HEAD
   - Covers: R3.6, R4.6
   - First failing test: test/ward-snapshot.test.js "a detached HEAD gives a ward
     whose body says 'detached at <sha7>'"
