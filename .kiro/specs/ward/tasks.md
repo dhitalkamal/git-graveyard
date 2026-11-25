@@ -169,7 +169,7 @@ Rules for every task:
   - Covers: R1.2
   - First failing test: test/git-options.test.js "the table of each subcommand holds
     every long option that git <sub> -h prints"
-- [ ] 2.16 prefixes against real git
+- [x] 2.16 prefixes against real git
   - Covers: R1.2
   - First failing test: test/destructive-git.test.js "the shortest prefix of each
     destructive option that git accepts is yes" (a temp repo, real git)
