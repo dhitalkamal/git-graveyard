@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { homedir } from 'node:os';
 import { splitCommands, findGitCalls } from '../src/shell-split.js';
 
 test('splits at ; && || | newline parentheses and backticks, and keeps quoted words whole', () => {
@@ -56,4 +57,15 @@ test("bash -lc 'git reset --hard' is found; four nested levels are not", () => {
   assert.equal(findGitCalls(nest('git reset --hard', 4), '/w').length, 0);
   assert.equal(findGitCalls('bash script.sh', '/w').length, 0);
   assert.equal(findGitCalls('bash -c', '/w').length, 0);
+});
+
+test('cd app && git reset --hard has the call in <cwd>/app; cd $X and cd - keep the directory', () => {
+  assert.equal(findGitCalls('cd app && git reset --hard', '/w')[0].cwd, '/w/app');
+  assert.equal(findGitCalls('cd /abs; git reset --hard', '/w')[0].cwd, '/abs');
+  assert.equal(findGitCalls('cd a && cd b && git reset --hard', '/w')[0].cwd, '/w/a/b');
+  assert.equal(findGitCalls('cd $X && git reset --hard', '/w')[0].cwd, '/w');
+  assert.equal(findGitCalls('cd - && git reset --hard', '/w')[0].cwd, '/w');
+  assert.equal(findGitCalls('git status; cd x', '/w')[0].cwd, '/w');
+  assert.equal(findGitCalls('cd ~ && git reset --hard', '/w')[0].cwd, homedir());
+  assert.equal(findGitCalls('sh -c "cd app; git clean -fd"', '/w')[0].cwd, '/w/app');
 });

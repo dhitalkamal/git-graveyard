@@ -80,18 +80,31 @@ function programAt(tokens) {
 
 const SHELLS = new Set(['sh', 'bash', 'zsh']);
 
+// the directory after "cd <arg>"; a variable or "-" cannot be known, so the directory stays
+function afterCd(dir, arg) {
+  if (!arg || arg === '-' || arg.includes('$')) return dir;
+  const home = homedir();
+  const expanded = arg === '~' ? home : arg.startsWith('~/') ? path.join(home, arg.slice(2)) : arg;
+  return path.resolve(dir, expanded);
+}
+
 export function findGitCalls(input, cwd, depth = 0) {
   const lines = Array.isArray(input) ? [input] : splitCommands(input);
   const found = [];
+  let dir = cwd;
   for (const raw of lines) {
     const tokens = stripRedirects(raw);
+    if (tokens[0] === 'cd' || tokens[0] === 'pushd') {
+      dir = afterCd(dir, tokens[1]);
+      continue;
+    }
     const at = programAt(tokens);
     if (GIT_NAMES.has(path.basename(tokens[at] ?? '').toLowerCase())) {
       const words = tokens.slice(at);
-      found.push({ cwd, words, call: parseCall(words.slice(1)) });
+      found.push({ cwd: dir, words, call: parseCall(words.slice(1)) });
     } else if (SHELLS.has(path.basename(tokens[at] ?? '')) && depth < 3) {
       const [flag, script] = [tokens[at + 1], tokens[at + 2]];
-      if (/^-\w*c$/.test(flag ?? '') && script) found.push(...findGitCalls(script, cwd, depth + 1));
+      if (/^-\w*c$/.test(flag ?? '') && script) found.push(...findGitCalls(script, dir, depth + 1));
     }
   }
   return found;

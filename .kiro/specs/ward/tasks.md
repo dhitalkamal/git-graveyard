@@ -205,7 +205,7 @@ Rules for every task:
   - Covers: R2.4
   - First failing test: test/shell-split.test.js "bash -lc 'git reset --hard' is
     found; four nested levels are not"
-- [ ] 3.8 shell-split.js tracks cd
+- [x] 3.8 shell-split.js tracks cd
   - Covers: R2.5
   - First failing test: test/shell-split.test.js "cd app && git reset --hard has
     the call in <cwd>/app; cd $X and cd - keep the directory"
