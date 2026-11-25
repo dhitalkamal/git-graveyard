@@ -77,7 +77,7 @@ Rules for every task:
   - Covers: R1.2, R1.4
   - First failing test: test/git-options.test.js "a prefix of an override option
     that two options share does not match"
-- [ ] 1.3 git-options.js scans short clusters
+- [x] 1.3 git-options.js scans short clusters
   - Covers: R1.3, R1.7, R1.10
   - First failing test: test/git-options.test.js "-xdf holds f, -efoo stops at the
     value letter e, -fc holds f before the value letter c, -D is not -d"

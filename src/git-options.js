@@ -29,3 +29,16 @@ export function matchesOverride(sub, token, name) {
   const all = LONG[sub] ?? [name];
   return x === name || all.filter((n) => n.startsWith(x)).length === 1;
 }
+
+// short letters that take a value; the rest of a cluster after one is that value
+export const VALUE_SHORT = { clean: 'e', switch: 'cC', checkout: 'bB', restore: 's', branch: 'u', stash: 'm' };
+
+export function scanCluster(sub, token) {
+  const letters = new Set();
+  if (typeof token !== 'string' || token.startsWith('--') || token.length < 2 || token[0] !== '-') return letters;
+  for (const ch of token.slice(1)) {
+    letters.add(ch);
+    if ((VALUE_SHORT[sub] ?? '').includes(ch)) break;
+  }
+  return letters;
+}
