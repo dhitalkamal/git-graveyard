@@ -287,7 +287,7 @@ Rules for every task:
     isRevision('src/app.js') is false in a temp repo; a word with a leading dash and
     a newline reach git as one argument"
   - Then "an error, a timeout and a missing git give false".
-- [ ] 5.5 ward-write.js allows only the forms of R13.3
+- [x] 5.5 ward-write.js allows only the forms of R13.3
   - Covers: R13.3
   - First failing test: test/ward-write.test.js "[R13.3] refuses git checkout before
     it starts git" (a fake git proves nothing spawned)

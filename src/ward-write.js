@@ -1,0 +1,47 @@
+import { devNull } from 'node:os';
+import { GIT_FLAGS, failureOf } from './git.js';
+import { checkIndex } from './index-guard.js';
+import { execGit, wardEnv } from './ward-exec.js';
+import { GitRefused } from './ward-errors.js';
+
+const OFF = ['-c', `core.hooksPath=${devNull}`, '-c', 'gc.auto=0', '-c', 'commit.gpgsign=false', '-c', 'core.fsmonitor=false'];
+const NEEDS_INDEX = new Set(['read-tree', 'add', 'write-tree']);
+const REF = /^refs\/graveyard\/ward\/[A-Za-z0-9][A-Za-z0-9_-]*$/;
+const HEX = /^[0-9a-f]+$/;
+
+const zeroOf = (format) => '0'.repeat(format === 'sha256' ? 64 : 40);
+const isId = (s, format) => typeof s === 'string' && HEX.test(s) && s.length === zeroOf(format).length;
+
+// the exact forms of the design; anything else throws before git starts
+export function checkWrite(args, format) {
+  const [cmd, a, b, c] = args;
+  const n = args.length;
+  const ok = {
+    'read-tree': () => n === 2 && !a.startsWith('-'),
+    add: () => n === 3 && a === '-A' && b === '--ignore-errors',
+    'write-tree': () => n === 1,
+    'commit-tree': () => isId(a, format) && (n === 2 || (n === 4 && b === '-p' && isId(c, format))),
+    'update-ref': () => (a === '-d' ? n === 4 && REF.test(b) && isId(c, format) : n === 4 && REF.test(a) && isId(b, format) && c === zeroOf(format)),
+  }[cmd];
+  if (!ok || !ok()) throw new GitRefused(args, 'write runner');
+}
+
+// repo: { top, format }; tempDir: the one directory a throwaway index may live in
+export function openWardWriter({ repo, tempDir, env = process.env, signal }) {
+  const cwd = repo.top;
+  async function exec(args, { input, indexFile } = {}) {
+    checkWrite(args, repo.format);
+    const extra = {};
+    if (NEEDS_INDEX.has(args[0])) {
+      checkIndex(indexFile, tempDir);
+      extra.GIT_INDEX_FILE = indexFile;
+    }
+    return execGit(args, { cwd, env: wardEnv(env, extra), input, signal, flags: [...OFF, ...GIT_FLAGS] });
+  }
+  async function run(args, opts) {
+    const r = await exec(args, opts);
+    if (r.code !== 0) throw failureOf(args, r.code, r.stderr, cwd);
+    return r.stdout;
+  }
+  return { run };
+}
