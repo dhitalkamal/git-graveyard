@@ -95,3 +95,17 @@ test("'ward: git reset --hard' still gives 'Saved before git reset --hard'; a 'd
   assert.equal(g.origin, null);
   assert.equal(g.id, 'w:1790000000');
 });
+
+test('parseWard of buildMessage returns the command or reason that went in', async () => {
+  const { buildMessage, line } = await import('../src/ward-message.js');
+  const text = fc.string({ maxLength: 120 }).filter((s) => !/[\r\n]/.test(s));
+  fc.assert(fc.property(text, fc.constantFrom('main', 'feat/x'), (t, branch) => {
+    const one = line(t);
+    const [subject, , body] = buildMessage({ guarded: t, branch }).split('\n');
+    const cmd = parseWard(subject, body);
+    if (one) assert.deepEqual(cmd, { command: one, reason: null, branch });
+    const [rsub, , rbody] = buildMessage({ reason: t, branch }).split('\n');
+    const rs = parseWard(rsub, rbody);
+    assert.deepEqual(rs, { command: null, reason: one || null, branch });
+  }));
+});

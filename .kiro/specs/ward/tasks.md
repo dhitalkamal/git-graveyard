@@ -259,7 +259,7 @@ Rules for every task:
   - First failing test: test/wards.test.js "'ward: git reset --hard' still gives
     'Saved before git reset --hard'; a 'detached at' body gives origin null; a ward
     ref named with epoch seconds still lists"
-- [ ] 4.10 round trip between writer and parser
+- [x] 4.10 round trip between writer and parser
   - Covers: R14.7
   - First failing test: test/wards.test.js "parseWard of buildMessage returns the
     command or reason that went in" (fast-check, text without newlines)
