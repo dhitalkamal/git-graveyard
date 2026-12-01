@@ -215,7 +215,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-promises.test.js "test titles with [R5.1], [R5.5],
     [R7.5], [R7.9], [R8.6], [R10.8], [R10.11], [R10.12], [R11.6], [R12.1] and
     [R13.3] exist"
-- [ ] 14.5 ward tests keep the home clean
+- [x] 14.5 ward tests keep the home clean
   - Covers: R15.1, R15.2
   - First failing test: test/ward-promises.test.js "every test file named ward-*
     imports ward-env.js and none of them uses process.cwd() as a repo"

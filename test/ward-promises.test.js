@@ -67,3 +67,20 @@ test('test titles with every promise tag exist for the modules that are built', 
     .map(([tag]) => tag);
   assert.deepEqual(missing, []);
 });
+
+test('every ward test file that can start git imports ward-env.js, and none uses process.cwd() as a repo', () => {
+  const names = readdirSync(TESTS).filter((f) => /^ward-.*\.test\.js$/.test(f) && f !== 'ward-promises.test.js');
+  assert.ok(names.length > 10);
+  const startsGit = [];
+  for (const f of names) {
+    const file = join(TESTS, f);
+    const text = readFileSync(file, 'utf8');
+    const own = importsOf(file).local;
+    const reachable = reach(own.filter((p) => p.startsWith(SRC)));
+    const dynamic = [...text.matchAll(/import\('(\.\.\/src\/[^']+)'\)/g)].map((m) => resolve(TESTS, m[1]));
+    const all = new Set([...reachable, ...reach(dynamic)]);
+    if (all.has(src('ward-exec.js'))) startsGit.push([f, /fixtures\/ward-env\.js/.test(text)]);
+    assert.equal(/process\.cwd\(\)/.test(text), false, `${f} uses process.cwd()`);
+  }
+  assert.deepEqual(startsGit.filter(([, ok]) => !ok).map(([f]) => f), []);
+});

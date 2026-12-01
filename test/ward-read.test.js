@@ -1,12 +1,17 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runRead } from '../src/ward-read.js';
 import { makeArgvProgram } from './fixtures/ward-fakes.js';
 import { removeDir } from './fixtures/repo.js';
+import { makeWardEnv } from './fixtures/ward-env.js';
+
+// a temp HOME and no global git config, so these tests never read the real ones
+const base = makeWardEnv();
+after(() => base.cleanup());
 
 const setup = (extra = {}) => {
   const fake = makeArgvProgram('realgit');
-  const env = { ...process.env, ...fake.env, GRAVEYARD_REAL_GIT: fake.path, ...extra };
+  const env = { ...base.env, ...fake.env, GRAVEYARD_REAL_GIT: fake.path, ...extra };
   return { fake, env, cwd: fake.dir, done: () => removeDir(fake.dir) };
 };
 
@@ -46,7 +51,7 @@ test('a bare repo throws BareRepo; a plain directory throws NotARepo; a sha-256 
   const { bareRepo, sha256Repo } = await import('./fixtures/repo-states.js');
   const { makeDir, makeRepo } = await import('./fixtures/repo.js');
   const { realpathSync } = await import('node:fs');
-  const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CEILING_DIRECTORIES: '/' };
+  const env = { ...base.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CEILING_DIRECTORIES: '/' };
   const bare = bareRepo();
   const plain = makeDir('graveyard-plain-');
   const repo = makeRepo();
@@ -67,7 +72,7 @@ test("isRevision('main') is true and isRevision('src/app.js') is false in a temp
   const { isRevision } = await import('../src/ward-read.js');
   const { makeRepo } = await import('./fixtures/repo.js');
   const repo = makeRepo();
-  const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' };
+  const env = { ...base.env, GIT_CONFIG_GLOBAL: '/dev/null' };
   try {
     assert.equal(await isRevision('main', { cwd: repo, env }), true);
     assert.equal(await isRevision('HEAD', { cwd: repo, env }), true);

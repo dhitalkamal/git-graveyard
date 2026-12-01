@@ -1,9 +1,14 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { openWardWriter } from '../src/ward-write.js';
 import { makeArgvProgram } from './fixtures/ward-fakes.js';
 import { makeDir, removeDir } from './fixtures/repo.js';
+import { makeWardEnv } from './fixtures/ward-env.js';
+
+// a temp HOME and no global git config, so these tests never read the real ones
+const base = makeWardEnv();
+after(() => base.cleanup());
 
 const SHA = 'a'.repeat(40);
 const ZERO = '0'.repeat(40);
@@ -12,7 +17,7 @@ function setup(extra = {}) {
   const fake = makeArgvProgram('realgit');
   const tempDir = makeDir('graveyard-wtemp-');
   const repo = { dir: tempDir, top: tempDir, format: 'sha1' };
-  const env = { ...process.env, ...fake.env, GRAVEYARD_REAL_GIT: fake.path, ...extra };
+  const env = { ...base.env, ...fake.env, GRAVEYARD_REAL_GIT: fake.path, ...extra };
   const w = openWardWriter({ repo, tempDir, env });
   return { fake, tempDir, w, indexFile: join(tempDir, 'index'), done: () => { removeDir(fake.dir); removeDir(tempDir); } };
 }
@@ -122,9 +127,9 @@ test('without an identity commit-tree gets Graveyard <graveyard@localhost>, and 
     assert.doesNotMatch(plainGit(bare.dir, bare.baseEnv, 'cat-file', '-p', sha2), /1790000000/);
     const ok = makeRepo();
     try {
-      const w3 = openWardWriter({ repo: { top: ok, dir: ok, format: 'sha1' }, tempDir: temp, env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 'Real', GIT_AUTHOR_EMAIL: 'r@example.com', GIT_COMMITTER_NAME: 'Real', GIT_COMMITTER_EMAIL: 'r@example.com' } });
+      const w3 = openWardWriter({ repo: { top: ok, dir: ok, format: 'sha1' }, tempDir: temp, env: { ...base.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 'Real', GIT_AUTHOR_EMAIL: 'r@example.com', GIT_COMMITTER_NAME: 'Real', GIT_COMMITTER_EMAIL: 'r@example.com' } });
       const sha3 = (await w3.run(['commit-tree', EMPTY])).trim();
-      assert.match(plainGit(ok, process.env, 'cat-file', '-p', sha3), /^author Real <r@example.com>/m);
+      assert.match(plainGit(ok, base.env, 'cat-file', '-p', sha3), /^author Real <r@example.com>/m);
     } finally { removeDir(ok); }
   } finally { removeDir(bare.dir); removeDir(bare.home); removeDir(temp); }
 });
@@ -135,7 +140,7 @@ test('an aborted signal kills the slow git and rejects, in the write runner and 
   const slow = makeSlowProgram('realgit');
   const tempDir = makeDir('graveyard-wtemp-');
   try {
-    const env = { ...process.env, ...slow.env, GRAVEYARD_REAL_GIT: slow.path };
+    const env = { ...base.env, ...slow.env, GRAVEYARD_REAL_GIT: slow.path };
     for (const start of [
       (signal) => openWardWriter({ repo: { top: tempDir, format: 'sha1' }, tempDir, env, signal }).run(['commit-tree', SHA]),
       (signal) => runRead(['rev-parse', 'HEAD'], { cwd: tempDir, env, signal }),
