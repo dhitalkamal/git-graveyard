@@ -78,7 +78,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-run.test.js "[R12.1] with GRAVEYARD_REAL_GIT set to
     a missing file, a read-only objects folder and a timeout, the command runs and
     its exit code comes back, and one warning line is printed"
-- [ ] 8.16 the command is never changed
+- [x] 8.16 the command is never changed
   - Covers: R12.2, R12.3
   - First failing test: test/ward-run.test.js "the arguments, environment, cwd, stdio
     and exit code are unchanged; GRAVEYARD_SHIM_ACTIVE is not in the command's

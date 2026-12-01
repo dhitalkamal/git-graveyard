@@ -4,7 +4,8 @@ import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runCommand } from '../src/ward-run.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { makeArgvProgram, makeSlowProgram } from './fixtures/ward-fakes.js';
 import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
 import { makeLoggingGit } from './fixtures/logging-git.js';
@@ -107,4 +108,23 @@ test('[R12.1] with GRAVEYARD_REAL_GIT set to a missing file, a read-only objects
       assert.match(err.t.text, readOnly ? /^graveyard: could not read 1 file, not saved: a\.txt\.\n$/ : /^graveyard: ward failed: .+ The command runs anyway\.\n$/);
     }
   } finally { removeDir(slow.dir); }
+}));
+
+test('the arguments, environment, cwd, stdio and exit code are unchanged; GRAVEYARD_SHIM_ACTIVE is not in the command environment', () => inRepo(async ({ dir, env, run }) => {
+  const fake = makeArgvProgram('git');
+  try {
+    const realGit = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
+    const input = { ...env, ...fake.env, GRAVEYARD_REAL_GIT: realGit, FAKE_EXIT: '3', FAKE_NO_STDIN: '1', MARK: 'kept' };
+    assert.equal(await run(['git', 'reset', '--hard', 'a b'], { env: input }), 3);
+    assert.deepEqual(fake.calls(), [['reset', '--hard', 'a b']]);
+    const seen = fake.envs()[0];
+    assert.equal('GRAVEYARD_SHIM_ACTIVE' in seen, false);
+    const shellOwn = ['PWD', 'OLDPWD', 'SHLVL', '_'];
+    for (const [k, v] of Object.entries(input)) if (!shellOwn.includes(k)) assert.equal(seen[k], v, k);
+    assert.deepEqual(Object.keys(seen).filter((k) => !(k in input) && !shellOwn.includes(k)), []);
+  } finally { removeDir(fake.dir); }
+  const src = fileURLToPath(new URL('../src/ward-run.js', import.meta.url));
+  const code = `import(${JSON.stringify(src)}).then((m) => m.runCommand(['sh', '-c', 'cat; echo out; echo err >&2; exit 4'], { cwd: ${JSON.stringify(dir)} })).then((c) => { process.exitCode = c; })`;
+  const r = spawnSync(process.execPath, ['-e', code], { input: 'in\n', encoding: 'utf8', env });
+  assert.deepEqual([r.status, r.stdout, r.stderr], [4, 'in\nout\n', 'err\n']);
 }));
