@@ -49,7 +49,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R12.6
   - First failing test: test/ward-guard.test.js "an error thrown inside judge is
     caught, warned about and returned"
-- [ ] 8.10 ward-run.js passes the command through
+- [x] 8.10 ward-run.js passes the command through
   - Covers: R7.5, R7.6
   - First failing test: test/ward-run.test.js "[R7.5] the command gets the same
     words, environment, cwd and stdio; its exit code and a signal (128 plus the
