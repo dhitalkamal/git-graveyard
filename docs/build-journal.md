@@ -360,10 +360,10 @@ and a second run printed "already installed"; ward hook with a Kiro payload and 
 run -- git reset --hard each made a ward, printed one line on stderr and exited 0 and
 with the command's own code; graveyard scan listed both.
 
-Not built: the shim (section 11), ward list and ward delete (section 12), 15.1 (the
-scanner spec edit) and 15.3 (the sandbox real run). Their tasks are unticked and the
-README says planned. design.md and design-2.md still hold the old wording where the build changed it
-(the guard returns unreadable files, ward-run is runCommand); that drift is not applied yet.
+Not built: the shim (section 11), ward list and ward delete (section 12). 15.1 and
+the design drift were done after this entry, before the merge. 15.3 was replaced by a
+real run of the hook and the revive by hand in a temp repo. Their tasks are unticked and the
+README says planned. The drift is applied: design-2.md has a "Changes from the first design" section.
 
 What the tests found:
 - 8.15 found a real gap. With a read-only .git/objects, git add skips the file, the

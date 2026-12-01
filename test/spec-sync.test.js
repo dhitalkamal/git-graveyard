@@ -51,3 +51,17 @@ test("scanner requirements.md and design.md name 'ward snapshot:' and 'detached 
     assert.match(text, /detached at/, `${name} names the detached body`);
   }
 });
+
+test('design-2.md has a Changes from the first design section that names the unreadable-files fix and the promise tag rule', () => {
+  const text = readFileSync(new URL('../.kiro/specs/ward/design-2.md', import.meta.url), 'utf8');
+  const at = text.indexOf('## Changes from the first design');
+  assert.ok(at !== -1, 'no section');
+  const section = text.slice(at);
+  assert.match(section, /unreadable/);
+  assert.match(section, /could not read/);
+  assert.match(section, /ward-shim\.js/);
+  assert.match(section, /ward-list\.js/);
+  assert.match(section, /ward-exec\.js/);
+  const guard = readFileSync(new URL('../.kiro/specs/ward/design.md', import.meta.url), 'utf8');
+  assert.match(guard, /unreadable/);
+});

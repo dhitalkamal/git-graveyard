@@ -325,6 +325,8 @@ never throws.
 - judge, then snapshot for each target in order.
 - A ward made gives one stderr line: "graveyard: saved w:<id> before <text>. Raise
   it with: graveyard revive w:<id>" (R7.3). Nothing made gives no line (R7.4).
+- A snapshot result with unreadable files gives one line first: "graveyard: could
+  not read <n> files, not saved: <paths>." This holds when no ward was made too.
 - Any error, including the abort, gives one line: "graveyard: ward failed: <what
   happened>. The command runs anyway." For the abort, <what happened> is "it took
   longer than <n> seconds". The error text is the first line of the message of the
