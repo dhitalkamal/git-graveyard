@@ -141,7 +141,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R9.3
   - First failing test: test/ward-install.test.js "both files hold the command
     'graveyard ward hook || true'"
-- [ ] 10.4 install is idempotent
+- [x] 10.4 install is idempotent
   - Covers: R9.4, R9.8
   - First failing test: test/ward-install.test.js "a second install prints 'already
     installed' and leaves the bytes and the mtime of both files"

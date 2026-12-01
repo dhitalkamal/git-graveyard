@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { install } from '../src/ward-install.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
@@ -50,4 +50,27 @@ test('install --claude merges one PreToolUse entry with matcher Bash and keeps e
   assert.deepEqual(Object.keys(JSON.parse(text)), ['model', 'permissions', 'hooks', 'note']);
   assert.equal(/[^\x20-\x7e\n]/.test(text), false);
   assert.ok(text.endsWith('}\n'));
+}));
+
+test("both files hold the command 'graveyard ward hook || true'", () => inRepo(async ({ kiroPath, claudePath, add }) => {
+  await add({ kiro: true, claude: true });
+  assert.equal(JSON.parse(readFileSync(kiroPath, 'utf8')).hooks[0].action.command, 'graveyard ward hook || true');
+  assert.equal(JSON.parse(readFileSync(claudePath, 'utf8')).hooks.PreToolUse[0].hooks[0].command, 'graveyard ward hook || true');
+}));
+
+test("a second install prints 'already installed' and leaves the bytes and the mtime of both files; an existing entry whose command holds 'graveyard ward hook' counts as installed", () => inRepo(async ({ kiroPath, claudePath, add }) => {
+  const first = await add({ kiro: true, claude: true });
+  assert.deepEqual(first.map((x) => x.result), ['installed', 'installed']);
+  const old = new Date('2020-01-01T00:00:00Z');
+  for (const p of [kiroPath, claudePath]) utimesSync(p, old, old);
+  const before = [kiroPath, claudePath].map((p) => readFileSync(p, 'utf8'));
+  const second = await add({ kiro: true, claude: true });
+  assert.deepEqual(second.map((x) => x.result), ['already installed', 'already installed']);
+  assert.deepEqual([kiroPath, claudePath].map((p) => readFileSync(p, 'utf8')), before);
+  for (const p of [kiroPath, claudePath]) assert.equal(statSync(p).mtimeMs, old.getTime());
+  const mine = { matcher: '*', hooks: [{ type: 'command', command: 'node x.js; graveyard ward hook' }] };
+  writeFileSync(claudePath, JSON.stringify({ hooks: { PreToolUse: [mine] } }));
+  const third = await add({ claude: true });
+  assert.equal(third[0].result, 'already installed');
+  assert.deepEqual(JSON.parse(readFileSync(claudePath, 'utf8')), { hooks: { PreToolUse: [mine] } });
 }));

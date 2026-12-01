@@ -21,25 +21,34 @@ const CLAUDE_ENTRY = { matcher: 'Bash', hooks: [{ type: 'command', command: COMM
 // two-space indent, a final newline, non-ASCII escaped so the file is ASCII
 const serialize = (value) => `${JSON.stringify(value, null, 2).replace(/[^\x20-\x7e\n]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)}\n`;
 
+const hasHook = (entries) => entries.some((e) => (e?.hooks ?? []).some((h) => String(h?.command).includes('graveyard ward hook')));
+
 // dir: any directory in the repo. Returns [{ path, result }]
 export async function install({ dir, kiro = false, claude = false, env = process.env }) {
   const repo = await openWardRepo(dir, { env });
   const done = [];
   if (kiro) {
     const path = join(repo.top, '.kiro', 'hooks', 'graveyard-ward.json');
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, serialize(KIRO_FILE));
-    done.push({ path, result: 'installed' });
+    const text = serialize(KIRO_FILE);
+    if (existsSync(path) && readFileSync(path, 'utf8') === text) done.push({ path, result: 'already installed' });
+    else {
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, text);
+      done.push({ path, result: 'installed' });
+    }
   }
   if (claude) {
     const path = join(repo.top, '.claude', 'settings.json');
     const settings = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
     settings.hooks ??= {};
     settings.hooks.PreToolUse ??= [];
-    settings.hooks.PreToolUse.push(CLAUDE_ENTRY);
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, serialize(settings));
-    done.push({ path, result: 'installed' });
+    if (hasHook(settings.hooks.PreToolUse)) done.push({ path, result: 'already installed' });
+    else {
+      settings.hooks.PreToolUse.push(CLAUDE_ENTRY);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, serialize(settings));
+      done.push({ path, result: 'installed' });
+    }
   }
   return done;
 }
