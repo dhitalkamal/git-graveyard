@@ -176,7 +176,7 @@ Continues tasks.md. The rules and the build order there hold here.
 
 ## 13. Wiring, part 2: the promises
 
-- [ ] 13.3 the write runner is out of reach of the reading code
+- [x] 13.3 the write runner is out of reach of the reading code
   - Covers: R13.1, R13.2
   - First failing test: test/ward-promises.test.js "the import graph from scan.js,
     show.js, ward-list.js's reads, destructive.js and shell-split.js never reaches
