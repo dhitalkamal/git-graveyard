@@ -359,3 +359,14 @@ test('a file git cannot add is listed as unreadable even when nothing else chang
     assert.equal(r.unreadable.length, 1);
   } finally { execFileSync('chmod', ['-R', 'u+w', join(dir, '.git', 'objects')]); }
 }));
+
+test('a bare repository is refused with a message that says to run from a work tree, and no ward is made', async () => {
+  const { bareRepo } = await import('./fixtures/repo-states.js');
+  const dir = bareRepo();
+  const w = makeWardEnv();
+  try {
+    await assert.rejects(snapshot({ dir, env: w.env }), { name: 'BareRepo', message: `bare repository: ${dir}. Run graveyard ward from a repo with a work tree.` });
+    assert.equal(git(dir, 'for-each-ref', 'refs/graveyard/', { env: w.env }), '');
+    w.assertHomeEmpty();
+  } finally { removeDir(dir); w.cleanup(); }
+});

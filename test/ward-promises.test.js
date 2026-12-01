@@ -84,3 +84,9 @@ test('every ward test file that can start git imports ward-env.js, and none uses
   }
   assert.deepEqual(startsGit.filter(([, ok]) => !ok).map(([f]) => f), []);
 });
+
+test('ward-snapshot.test.js uses the unborn, detached, bare, linked worktree and sha-256 builders of test/fixtures', () => {
+  const text = readFileSync(join(TESTS, 'ward-snapshot.test.js'), 'utf8');
+  const missing = ['unbornRepo', 'detachedRepo', 'bareRepo', 'linkedRepo', 'sha256Repo'].filter((b) => !new RegExp(`\\b${b}\\(|repo: ${b}\\b`).test(text));
+  assert.deepEqual(missing, []);
+});

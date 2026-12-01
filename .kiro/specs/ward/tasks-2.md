@@ -219,7 +219,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R15.1, R15.2
   - First failing test: test/ward-promises.test.js "every test file named ward-*
     imports ward-env.js and none of them uses process.cwd() as a repo"
-- [ ] 14.6 the fixture builders cover the states
+- [x] 14.6 the fixture builders cover the states
   - Covers: R15.8
   - First failing test: test/ward-promises.test.js "ward-snapshot.test.js uses the
     unborn, detached, bare, linked worktree and sha-256 builders of test/fixtures"
