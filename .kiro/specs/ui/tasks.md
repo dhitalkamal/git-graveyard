@@ -26,7 +26,7 @@ Rules for every task:
 
 Existing tests pass unchanged after each one.
 
-- [ ] 1.1 move the sort comparators and SORTS to src/sort.js
+- [x] 1.1 move the sort comparators and SORTS to src/sort.js
   - Covers: R6.3. Design: Routes
   - First failing test: test/sort.test.js "sortGraves orders as before" and
     "filters.js still exports SORTS and sortGraves"
