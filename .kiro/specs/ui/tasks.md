@@ -30,7 +30,7 @@ Existing tests pass unchanged after each one.
   - Covers: R6.3. Design: Routes
   - First failing test: test/sort.test.js "sortGraves orders as before" and
     "filters.js still exports SORTS and sortGraves"
-- [ ] 1.2 move the duration text to src/duration.js
+- [x] 1.2 move the duration text to src/duration.js
   - Covers: R5.6. Design: scene, hover card
   - First failing test: test/duration.test.js "formatDuration of 0, null, 90 minutes
     and 3 days reads as the CLI does"; property: equals the old output for any ms
