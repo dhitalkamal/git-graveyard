@@ -29,7 +29,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R8.7
   - First failing test: test/ward-judge.test.js "a destructive call in a directory
     that is not a repo and a cd into a missing directory give no target and no error"
-- [ ] 8.6 ward-guard.js saves and prints one line
+- [x] 8.6 ward-guard.js saves and prints one line
   - Covers: R7.2, R7.3, R7.4
   - First failing test: test/ward-guard.test.js "a destructive call makes a ward and
     prints 'graveyard: saved w:<id> before <text>. Raise it with: graveyard revive
