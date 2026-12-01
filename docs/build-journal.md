@@ -362,8 +362,8 @@ with the command's own code; graveyard scan listed both.
 
 Not built: the shim (section 11), ward list and ward delete (section 12), 15.1 (the
 scanner spec edit) and 15.3 (the sandbox real run). Their tasks are unticked and the
-README says planned. The design files still say the old wording where the build
-changed it (see below); that drift is not applied yet.
+README says planned. design.md and design-2.md still hold the old wording where the build changed it
+(the guard returns unreadable files, ward-run is runCommand); that drift is not applied yet.
 
 What the tests found:
 - 8.15 found a real gap. With a read-only .git/objects, git add skips the file, the
