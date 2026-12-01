@@ -25,7 +25,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-judge.test.js "worktree remove --force <linked>
     targets the linked worktree; a path that is not a worktree targets the current
     one"
-- [ ] 8.5 ward-judge.js skips a directory that is not a repo
+- [x] 8.5 ward-judge.js skips a directory that is not a repo
   - Covers: R8.7
   - First failing test: test/ward-judge.test.js "a destructive call in a directory
     that is not a repo and a cd into a missing directory give no target and no error"

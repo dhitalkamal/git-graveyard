@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { judge } from '../src/ward-judge.js';
 import { linkedRepo } from './fixtures/repo-states.js';
@@ -67,4 +67,14 @@ test('worktree remove --force <linked> targets the linked worktree; a path that 
     const [v] = await judge('git worktree remove --force ../linked', dir, { env: w.env });
     assert.equal(realpathSync(v.dir), realpathSync(linked));
   } finally { removeDir(root); w.cleanup(); }
+});
+
+test('a destructive call in a directory that is not a repo and a cd into a missing directory give no target and no error', async () => {
+  const plain = makeDir('graveyard-plain-');
+  const w = makeWardEnv({ GIT_CEILING_DIRECTORIES: dirname(plain) });
+  try {
+    assert.deepEqual(await judge('git reset --hard', plain, { env: w.env }), []);
+    assert.deepEqual(await judge('cd missing && git reset --hard', plain, { env: w.env }), []);
+    assert.deepEqual(await judge('git -C missing worktree remove -f x', plain, { env: w.env }), []);
+  } finally { removeDir(plain); w.cleanup(); }
 });
