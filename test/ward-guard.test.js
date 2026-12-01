@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, readdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -9,6 +9,10 @@ import { guard, timeoutOf } from '../src/ward-guard.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
 import { makeSlowProgram } from './fixtures/ward-fakes.js';
 import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
+
+// a private temp folder, so counting ward temp directories ignores other test files running at once
+process.env.TMPDIR = makeDir('graveyard-private-tmp-');
+after(() => removeDir(process.env.TMPDIR));
 
 async function inRepo(fn, extra = {}) {
   const w = makeWardEnv({ GRAVEYARD_NOW: '1790000000', ...extra });

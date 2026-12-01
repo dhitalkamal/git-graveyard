@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,6 +9,10 @@ import { makeWardEnv } from './fixtures/ward-env.js';
 import { makeSlowProgram } from './fixtures/ward-fakes.js';
 import { claudeBash, shell } from './fixtures/hook-payloads.js';
 import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
+
+// a private temp folder, so counting ward temp directories ignores other test files running at once
+process.env.TMPDIR = makeDir('graveyard-private-tmp-');
+after(() => removeDir(process.env.TMPDIR));
 
 const sink = () => { const t = { text: '' }; return { write: (s) => { t.text += s; }, t }; };
 const feed = (payload) => Readable.from([typeof payload === 'string' ? payload : JSON.stringify(payload)]);
