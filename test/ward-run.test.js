@@ -68,3 +68,8 @@ test("an unknown program prints 'command not found: <program>. Check the name an
   assert.equal(await run([file]), 126);
   assert.equal(err.t.text, `cannot run ${file}: permission denied. Check the file mode.\n`);
 }));
+
+test('run -- with no words prints the usage and returns 1', () => inRepo(async ({ err, run }) => {
+  assert.equal(await run([]), 1);
+  assert.equal(err.t.text, 'usage: graveyard ward run -- <command...>. Put -- before the command you want to guard.\n');
+}));

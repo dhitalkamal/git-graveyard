@@ -64,7 +64,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-run.test.js "an unknown program prints 'command not
     found: <program>. Check the name and PATH.' and returns 127; a file without the
     execute bit returns 126"
-- [ ] 8.13 ward-run.js needs a command
+- [x] 8.13 ward-run.js needs a command
   - Covers: R7.8
   - First failing test: test/ward-run.test.js "run -- with no words prints the usage
     and returns 1"

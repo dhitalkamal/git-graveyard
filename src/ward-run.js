@@ -6,6 +6,10 @@ const FORWARDED = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 
 // starts the command with the same words, env, cwd and stdio; resolves with its exit code
 export async function runCommand(words, { cwd = process.cwd(), env = process.env, err = process.stderr } = {}) {
+  if (!words.length) {
+    err.write('usage: graveyard ward run -- <command...>. Put -- before the command you want to guard.\n');
+    return 1;
+  }
   await guard(words, cwd, { env, warn: (line) => err.write(`${line}\n`) });
   return new Promise((resolve) => {
     const child = spawn(words[0], words.slice(1), { stdio: 'inherit', cwd, env });
