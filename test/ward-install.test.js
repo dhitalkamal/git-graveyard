@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { install } from '../src/ward-install.js';
 import { InstallFailed, WardError } from '../src/ward-errors.js';
@@ -102,4 +102,16 @@ test('a settings.json that is not JSON, or is an array, is left as it was, the m
   const err = { text: '', write(s) { this.text += s; } };
   assert.equal(await runWard({ command: 'ward', action: 'install', kiro: false, claude: true }, { cwd: dir, env, out: err, err }), 1);
   assert.match(err.text, /Fix the file, then run install again\.\n$/);
+}));
+
+test('the file is written through a temp file in the same folder and renamed; no temp file stays', () => inRepo(async ({ dir, kiroPath, claudePath, add }) => {
+  await add({ kiro: true, claude: true });
+  writeFileSync(kiroPath, 'old\n');
+  writeFileSync(claudePath, '{}\n');
+  const inodes = [kiroPath, claudePath].map((p) => statSync(p).ino);
+  await add({ kiro: true, claude: true });
+  assert.notEqual(statSync(kiroPath).ino, inodes[0]);
+  assert.notEqual(statSync(claudePath).ino, inodes[1]);
+  for (const folder of [join(dir, '.kiro', 'hooks'), join(dir, '.claude')]) assert.equal(readdirSync(folder).some((n) => n.endsWith('.tmp')), false);
+  assert.deepEqual(readdirSync(join(dir, '.claude')), ['settings.json']);
 }));

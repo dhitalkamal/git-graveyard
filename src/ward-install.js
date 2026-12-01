@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { openWardRepo } from './ward-read.js';
 import { InstallFailed } from './ward-errors.js';
@@ -21,6 +21,19 @@ const CLAUDE_ENTRY = { matcher: 'Bash', hooks: [{ type: 'command', command: COMM
 
 // two-space indent, a final newline, non-ASCII escaped so the file is ASCII
 const serialize = (value) => `${JSON.stringify(value, null, 2).replace(/[^\x20-\x7e\n]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)}\n`;
+
+// a temp file in the same folder, then a rename, so a reader never sees half a file
+function writeAtomic(path, text) {
+  mkdirSync(dirname(path), { recursive: true });
+  const temp = `${path}.${process.pid}.tmp`;
+  try {
+    writeFileSync(temp, text);
+    renameSync(temp, path);
+  } catch (e) {
+    rmSync(temp, { force: true });
+    throw e;
+  }
+}
 
 const hasHook = (entries) => entries.some((e) => (e?.hooks ?? []).some((h) => String(h?.command).includes('graveyard ward hook')));
 
@@ -55,8 +68,7 @@ export async function install({ dir, kiro = false, claude = false, env = process
     const had = existsSync(path) ? readFileSync(path, 'utf8') : null;
     if (had === text) done.push({ path, result: 'already installed' });
     else {
-      mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(path, text);
+      writeAtomic(path, text);
       done.push({ path, result: had === null ? 'installed' : 'updated' });
     }
   }
@@ -66,8 +78,7 @@ export async function install({ dir, kiro = false, claude = false, env = process
     if (hasHook(settings.hooks.PreToolUse)) done.push({ path, result: 'already installed' });
     else {
       settings.hooks.PreToolUse.push(CLAUDE_ENTRY);
-      mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(path, serialize(settings));
+      writeAtomic(path, serialize(settings));
       done.push({ path, result: 'installed' });
     }
   }
