@@ -51,8 +51,8 @@ Code yet.
 
 Planned, not built yet: ward shim (a git wrapper on PATH), ward list and ward delete.
 Until the shim exists, a git command that you type yourself, or that a script runs,
-is not guarded unless it goes through ward run or the hook. Use graveyard scan to
-see wards until ward list exists.
+is not guarded unless the run command or the hook above covers it. Use graveyard
+scan to see wards until the list command exists.
 
 GRAVEYARD_NOW (epoch seconds) fixes the clock of the ref name and the commit dates.
 It exists for tests.
