@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { openWardRepo } from './ward-read.js';
+import { UsageError } from './usage-error.js';
 import { InstallFailed } from './ward-errors.js';
 
 const COMMAND = 'graveyard ward hook || true';
@@ -60,6 +61,7 @@ function readSettings(path) {
 
 // dir: any directory in the repo. Returns [{ path, result }]
 export async function install({ dir, kiro = false, claude = false, env = process.env }) {
+  if (!kiro && !claude) throw new UsageError('usage: graveyard ward install --kiro --claude. Give --kiro, --claude or both.');
   const repo = await openWardRepo(dir, { env });
   const done = [];
   if (kiro) {

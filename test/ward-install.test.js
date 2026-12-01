@@ -115,3 +115,12 @@ test('the file is written through a temp file in the same folder and renamed; no
   for (const folder of [join(dir, '.kiro', 'hooks'), join(dir, '.claude')]) assert.equal(readdirSync(folder).some((n) => n.endsWith('.tmp')), false);
   assert.deepEqual(readdirSync(join(dir, '.claude')), ['settings.json']);
 }));
+
+test('--kiro --claude does both; neither prints the usage and returns 1', () => inRepo(async ({ dir, env, kiroPath, claudePath, add }) => {
+  const both = await add({ kiro: true, claude: true });
+  assert.deepEqual(both.map((x) => x.path), [kiroPath, claudePath]);
+  const { runWard } = await import('../src/ward-cli.js');
+  const err = { text: '', write(s) { this.text += s; } };
+  assert.equal(await runWard({ command: 'ward', action: 'install', kiro: false, claude: false }, { cwd: dir, env, out: err, err }), 1);
+  assert.equal(err.text, 'usage: graveyard ward install --kiro --claude. Give --kiro, --claude or both.\n');
+}));

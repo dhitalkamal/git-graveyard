@@ -160,7 +160,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R9.9
   - First failing test: test/ward-install.test.js "the file is written through a
     temp file in the same folder and renamed; no temp file stays"
-- [ ] 10.8 install needs a target
+- [x] 10.8 install needs a target
   - Covers: R9.10
   - First failing test: test/ward-install.test.js "--kiro --claude does both;
     neither prints the usage and returns 1"
