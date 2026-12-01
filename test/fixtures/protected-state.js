@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync } from 'node:fs';
 import { git } from './repo.js';
 
 const QUIET = { env: { GIT_OPTIONAL_LOCKS: '0' } };
@@ -41,4 +41,22 @@ export function compareState(before, after, { newRefs = [] } = {}) {
     if (!(ref in before.refs) && !newRefs.includes(ref)) problems.push(`refs: new ref ${ref}`);
   }
   return problems;
+}
+
+// one hash over the path, bytes and mtime of every file outside .git
+export function workTreeDigest(dir) {
+  const h = createHash('sha256');
+  const walk = (rel) => {
+    const abs = rel ? `${dir}/${rel}` : dir;
+    for (const name of readdirSync(abs).sort()) {
+      if (!rel && name === '.git') continue;
+      const path = rel ? `${rel}/${name}` : name;
+      const st = lstatSync(`${dir}/${path}`);
+      if (st.isDirectory()) { walk(path); continue; }
+      const bytes = st.isSymbolicLink() ? readlinkSync(`${dir}/${path}`) : readFileSync(`${dir}/${path}`);
+      h.update(`${path}\0${st.mtimeMs}\0`).update(bytes).update('\0');
+    }
+  };
+  walk('');
+  return h.digest('hex');
 }

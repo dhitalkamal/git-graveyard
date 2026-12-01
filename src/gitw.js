@@ -1,20 +1,12 @@
 import { spawn } from 'node:child_process';
-import { lstatSync, realpathSync } from 'node:fs';
-import { basename, dirname, isAbsolute } from 'node:path';
 import { devNull } from 'node:os';
+import { checkIndex, IndexGuard } from './index-guard.js';
 import { GIT_FLAGS, FIXED_ENV, GitMissing, failureOf } from './git.js';
 
 export class GitRefused extends Error {
   constructor(args) {
     super(`git ${args.join(' ')} is not allowed in revive. Only the five write commands of the design may run.`);
     this.name = 'GitRefused';
-  }
-}
-
-export class IndexGuard extends Error {
-  constructor(file, why) {
-    super(`refused index file ${file ?? '(unset)'}: ${why}. Revive only uses an index inside its own temp directory.`);
-    this.name = 'IndexGuard';
   }
 }
 
@@ -46,26 +38,6 @@ export function checkWrite(args, format) {
   if (!ALLOWED.has(args[0])) throw new GitRefused(args);
   if (NEEDS_INDEX.has(args[0])) checkIndexCommand(args);
   if (args[0] === 'update-ref') checkUpdateRef(args, format);
-}
-
-// the index file must sit directly in the temp directory this run created
-export function checkIndex(file, tempDir) {
-  if (!file) throw new IndexGuard(file, 'GIT_INDEX_FILE is not set');
-  if (!isAbsolute(file)) throw new IndexGuard(file, 'the path is not absolute');
-  const name = basename(file);
-  if (name === '.' || name === '..') throw new IndexGuard(file, 'the path has no file name');
-  let dir;
-  try {
-    dir = realpathSync(dirname(file));
-  } catch {
-    throw new IndexGuard(file, 'the directory does not exist');
-  }
-  if (dir !== realpathSync(tempDir)) throw new IndexGuard(file, 'the file is outside the temp directory');
-  let st = null;
-  try {
-    st = lstatSync(file);
-  } catch { /* a new file is fine */ }
-  if (st && !st.isFile()) throw new IndexGuard(file, 'the file is not a regular file');
 }
 
 function spawnWrite(args, { cwd, env }) {
@@ -129,3 +101,5 @@ export function openWriter({ repo, tempDir, baseEnv = process.env }) {
   }
   return { run };
 }
+
+export { checkIndex, IndexGuard };

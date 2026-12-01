@@ -154,10 +154,13 @@ snapshot, so that I can raise it after a destructive command.
    with git for-each-ref.
 2. WHEN a ward ref is found THE SYSTEM SHALL report one ward grave with id
    w:<last segment of the ref name>.
-3. WHEN a ward commit message names a guarded command THE SYSTEM SHALL use it as
-   the killer, else "ward snapshot".
+3. WHEN a ward commit subject is "ward: <command>" THE SYSTEM SHALL use the command
+   as the killer. WHEN the subject is "ward snapshot: <reason>" or "ward snapshot"
+   THE SYSTEM SHALL use "ward snapshot" as the killer and show the reason in the
+   headline as "Ward snapshot: <reason>".
 4. WHEN a ward commit message contains "on branch <name>" THE SYSTEM SHALL set
-   origin branch to <name>, else null.
+   origin branch to <name>, else null. WHEN the body holds "detached at <sha7>" and
+   no "on branch" line THE SYSTEM SHALL set origin to null.
 5. WHEN a ward grave is reported THE SYSTEM SHALL set died-at to the ward commit's
    committer date and count files as the difference from its first parent.
 6. WHEN a ward grave is reported THE SYSTEM SHALL set time left to never and state

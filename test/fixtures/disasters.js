@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { makeDir } from './repo.js';
 
 export const DAY = 24 * 60 * 60 * 1000;
@@ -167,18 +168,18 @@ function stagedThenDiscarded(d, now) {
   return { blob, stagedAt: Math.floor(t / 1000) * 1000 };
 }
 
-// a snapshot graveyard saved before a risky command: one extra file on top of HEAD
+// a snapshot made by the real ward code, in a child process because the fixture is synchronous
 function wardSnapshot(d, now) {
-  const t = now - 2 * 60 * MINUTE;
+  const seconds = Math.floor((now - 2 * 60 * MINUTE) / 1000);
   const command = 'git reset --hard HEAD~1';
-  const blob = d.run(t, ['hash-object', '-w', '--stdin'], 'half-written idea\n');
-  const listing = d.run(t, ['ls-tree', 'HEAD']);
-  const tree = d.run(t, ['mktree'], `${listing}\n100644 blob ${blob}\twip-notes.txt\n`);
-  const head = d.run(t, ['rev-parse', 'HEAD']);
-  const sha = d.run(t, ['commit-tree', tree, '-p', head, '-m', `ward: ${command}\n\non branch main`]);
-  const name = String(Math.floor(t / 1000));
-  d.run(t, ['update-ref', `refs/graveyard/ward/${name}`, sha]);
-  return { sha, name, command, at: Math.floor(t / 1000) * 1000 };
+  d.write('wip-notes.txt', 'half-written idea\n');
+  const script = fileURLToPath(new URL('./run-snapshot.js', import.meta.url));
+  const out = execFileSync(process.execPath, [script, d.dir, command], {
+    env: { ...cleanEnv(), GRAVEYARD_NOW: String(seconds) }, encoding: 'utf8',
+  });
+  rmSync(join(d.dir, 'wip-notes.txt'));
+  const { sha, id } = JSON.parse(out);
+  return { sha, name: id, command, at: seconds * 1000 };
 }
 
 export function buildDisasters({ now = Date.now(), dir, packed = 'none' } = {}) {

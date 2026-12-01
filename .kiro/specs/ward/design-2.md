@@ -279,6 +279,38 @@ properties.
 Timing in tests: GRAVEYARD_WARD_TIMEOUT_MS is set small with a slow fake git. No
 test sleeps for the real 20 seconds.
 
+## Changes from the first design
+
+What the build changed. The code is the truth where this list and the text above differ.
+
+- snapshot() returns an unreadable list on every result, not only on "made". git
+  add skips a file it cannot write to the object store and the tree can then equal
+  HEAD. Without the list the guard printed nothing and the command ran with the edit
+  unsaved. The guard now prints "graveyard: could not read <n> files, not saved:
+  <paths>." (the text of ward-format.js formatUnreadable) before it looks at "made".
+- ward-guard.js exports guard() and timeoutOf(env). guard() takes { env, timeoutMs,
+  warn, snapshot } and returns { saved }. There is no readOnly option.
+- ward-run.js exports runCommand(words, { cwd, env, err, guard }). The usage line for
+  no words and the 126 and 127 messages are printed there. An error before the spawn
+  prints the warning of R12.1 and runs the command.
+- ward-hook.js exports runHook({ stdin, cwd, env, err, guard, readMs }). ward-cli.js
+  handles the hook action itself so that no error can give a code other than 0.
+- ward-payload.js exports parsePayload(text) and returns { command, cwd } or null;
+  cwd is null when the payload has none, and the caller uses its own.
+- ward-install.js install({ dir, kiro, claude, env }) returns [{ path, result }] with
+  result "installed", "updated" or "already installed". Wrong JSON shapes in
+  settings.json throw InstallFailed (a WardError, exit 1). Without a target it throws
+  a UsageError.
+- Promise tags (R15.7): test/ward-promises.test.js requires a test title for a tag
+  only when the module it guards exists. R10.8, R10.11 and R10.12 wait for
+  src/ward-shim.js and R11.6 waits for src/ward-list.js. The other seven are required
+  now. Building the module turns the check on, with no edit to the test.
+- Test home rule (R15.1): the check applies to test files whose imports reach
+  ward-exec.js, the module that starts git, not to every ward-* test file. Pure
+  parser tests have no git to isolate.
+- The fixture ward uses test/fixtures/run-snapshot.js as designed. Its ref name is
+  YYYYMMDDTHHMMSS from GRAVEYARD_NOW.
+
 ## Requirement coverage
 
 | Requirement | Where in this design |
