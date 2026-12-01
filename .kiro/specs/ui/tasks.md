@@ -34,7 +34,7 @@ Existing tests pass unchanged after each one.
   - Covers: R5.6. Design: scene, hover card
   - First failing test: test/duration.test.js "formatDuration of 0, null, 90 minutes
     and 3 days reads as the CLI does"; property: equals the old output for any ms
-- [ ] 1.3 diffs.js graveDiffs returns one record per file
+- [x] 1.3 diffs.js graveDiffs returns one record per file
   - Covers: R3.2, R3.5. Design: Routes
   - First failing test: test/diffs.test.js "graveDiffs returns path, added, removed,
     binary and diff per file"; show output test stays unchanged
