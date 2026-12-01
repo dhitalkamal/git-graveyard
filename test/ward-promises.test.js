@@ -41,3 +41,12 @@ test('every git write in src/ward-*.js goes through ward-write.js: only the two 
   const starters = [...readdirSync(SRC)].filter((f) => importsOf(src(f)).builtin.includes('node:child_process'));
   assert.deepEqual(starters.filter((f) => f.startsWith('ward-')).sort(), ['ward-exec.js', 'ward-run.js']);
 });
+
+test('the network promise: no src/ward-*.js, destructive.js, shell-split.js or git-*.js imports node:http, node:https, node:net or node:dns', () => {
+  const files = readdirSync(SRC).filter((f) => /^(ward-.*|git-.*|destructive|shell-split)\.js$/.test(f));
+  assert.ok(files.length > 10);
+  for (const f of files) {
+    const bad = importsOf(src(f)).builtin.filter((b) => ['node:http', 'node:https', 'node:net', 'node:dns'].includes(b));
+    assert.deepEqual(bad, [], `${f} imports ${bad}`);
+  }
+});

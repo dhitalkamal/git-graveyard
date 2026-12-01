@@ -186,7 +186,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R13.5
   - First failing test: test/ward-readonly.test.js "scan, show and ward list leave
     the protected state unchanged with a ward present"
-- [ ] 13.5 the network promise
+- [x] 13.5 the network promise
   - Covers: R13.6
   - First failing test: test/ward-promises.test.js "no src/ward-*.js,
     destructive.js, shell-split.js or git-*.js imports node:http, node:https,
