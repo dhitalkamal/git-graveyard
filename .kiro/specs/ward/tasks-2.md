@@ -54,7 +54,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-run.test.js "[R7.5] the command gets the same
     words, environment, cwd and stdio; its exit code and a signal (128 plus the
     number) come back"
-- [ ] 8.11 ward-run.js snapshots first
+- [x] 8.11 ward-run.js snapshots first
   - Covers: R7.1, R7.2, R7.10
   - First failing test: test/ward-run.test.js "run -- git reset --hard HEAD~1 makes
     a ward before the reset, and the ward holds the unstaged edit the reset removes"

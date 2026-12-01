@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { runCommand } from '../src/ward-run.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
 import { makeArgvProgram } from './fixtures/ward-fakes.js';
-import { makeDir, makeRepo, removeDir } from './fixtures/repo.js';
+import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
+import { makeLoggingGit } from './fixtures/logging-git.js';
 
 const sink = () => { const t = { text: '' }; return { write: (s) => { t.text += s; }, t }; };
 
@@ -28,3 +29,31 @@ test('[R7.5] the command gets the same words, environment, cwd and stdio; its ex
     assert.equal(await runCommand(['/bin/sh', '-c', 'kill -HUP $$'], { cwd: dir, env, err: sink() }), 129);
   } finally { removeDir(fake.dir); removeDir(dir); w.cleanup(); }
 });
+
+async function inRepo(fn, { logging = false } = {}) {
+  const log = logging ? makeLoggingGit() : null;
+  const w = makeWardEnv({ GRAVEYARD_NOW: '1790000000', ...(log ? { PATH: log.baseEnv.PATH, LOGGING_GIT_LOG: log.baseEnv.LOGGING_GIT_LOG } : {}) });
+  const dir = makeRepo();
+  try {
+    writeFileSync(join(dir, 'b.txt'), 'b\n');
+    git(dir, 'add', 'b.txt');
+    git(dir, 'commit', '-q', '-m', 'second');
+    const err = sink();
+    const g = (...a) => git(dir, ...a, { env: w.env });
+    await fn({ dir, env: w.env, err, log, g, run: (words, extra = {}) => runCommand(words, { cwd: dir, env: w.env, err, ...extra }) });
+    w.assertHomeEmpty();
+  } finally { removeDir(dir); if (log) removeDir(log.dir); w.cleanup(); }
+}
+
+test('run -- git reset --hard HEAD~1 makes a ward before the reset, and the ward holds the unstaged edit the reset removes; git starts for the snapshot only before the command', () => inRepo(async ({ dir, err, log, g, run }) => {
+  writeFileSync(join(dir, 'a.txt'), 'precious edit\n');
+  assert.equal(await run(['git', 'reset', '--hard', 'HEAD~1']), 0);
+  const subs = log.calls().map((c) => c.sub);
+  assert.equal(readFileSync(join(dir, 'a.txt'), 'utf8'), 'a\n');
+  const ref = g('for-each-ref', '--format=%(refname)', 'refs/graveyard/ward/').trim();
+  assert.match(ref, /^refs\/graveyard\/ward\/\d{8}T\d{6}$/);
+  assert.equal(g('show', `${ref}:a.txt`), 'precious edit\n');
+  assert.match(err.t.text, /^graveyard: saved w:\S+ before git reset --hard HEAD~1\. Raise it with: graveyard revive w:\S+\n$/);
+  assert.equal(subs.at(-1), 'reset');
+  assert.equal(subs.filter((s) => s === 'reset').length, 1);
+}, { logging: true }));
