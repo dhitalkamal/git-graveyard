@@ -28,3 +28,18 @@ test('docs/build-journal.md has a ward entry that names the hooks of this repo a
   assert.match(entry, /not built/i);
   assert.match(entry, /Kiro features used/);
 });
+
+test('docs/build-journal.md has a second ward entry that names run, hook and install, the hook run counts from hooks.json, the env -i run and what is not built', () => {
+  const journal = readFileSync(new URL('../docs/build-journal.md', import.meta.url), 'utf8');
+  const at = journal.indexOf('## 2026-12-01 - ward, part 2');
+  assert.ok(at !== -1, 'no part 2 entry');
+  const entry = journal.slice(at);
+  for (const word of ['ward run', 'ward hook', 'ward install']) assert.match(entry, new RegExp(word), word);
+  for (const hook of ['guard-git', 'style-check', 'tests-on-stop']) assert.match(entry, new RegExp(hook), hook);
+  assert.match(entry, /hooks\.json/);
+  assert.match(entry, /env -i/);
+  assert.match(entry, /Not built: .*shim/s);
+  assert.match(entry, /ward list/);
+  assert.match(entry, /ward delete/);
+  assert.match(entry, /What the tests found/);
+});
