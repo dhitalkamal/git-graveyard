@@ -56,7 +56,7 @@ At the end of this section graveyard ui lists graves as plain HTML. No three.js 
   - Covers: R1.1, R2.1. Design: Server security
   - First failing test: test/ui-server.test.js "[R2.1] the server address is
     127.0.0.1 and GET / answers 200 html"
-- [ ] 2.4 GET /api/graves answers the scan
+- [x] 2.4 GET /api/graves answers the scan
   - Covers: R3.1, R3.6. Design: Routes
   - First failing test: test/ui-routes.test.js "GET /api/graves equals scan --json
     --all in a throwaway repo, with generatedAt"
