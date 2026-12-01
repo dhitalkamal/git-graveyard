@@ -1,10 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { chmodSync, readdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { guard } from '../src/ward-guard.js';
+import { guard, timeoutOf } from '../src/ward-guard.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
-import { git, makeRepo, removeDir } from './fixtures/repo.js';
+import { makeSlowProgram } from './fixtures/ward-fakes.js';
+import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
 
 async function inRepo(fn, extra = {}) {
   const w = makeWardEnv({ GRAVEYARD_NOW: '1790000000', ...extra });
@@ -42,3 +46,48 @@ test("a failing snapshot prints 'graveyard: ward failed: <what happened>. The co
   await run('git reset --hard', { env: { ...env, GRAVEYARD_REAL_GIT: '/nonexistent/git' } });
   assert.deepEqual(lines, ['graveyard: ward failed: git not found on PATH. Install git and try again. The command runs anyway.']);
 }));
+
+const wardDirs = () => readdirSync(tmpdir()).filter((n) => n.startsWith('graveyard-ward-'));
+
+test('with GRAVEYARD_WARD_TIMEOUT_MS=50 and the slow git the guard returns within a second and warns that it took longer than the limit', () => inRepo(async ({ dir, env, lines, run }) => {
+  const slow = makeSlowProgram();
+  try {
+    writeFileSync(join(dir, 'a.txt'), 'edited\n');
+    const t0 = Date.now();
+    const r = await run('git reset --hard', { env: { ...env, GRAVEYARD_REAL_GIT: slow.path, GRAVEYARD_WARD_TIMEOUT_MS: '50' } });
+    assert.ok(Date.now() - t0 < 1000);
+    assert.deepEqual(r, { saved: [] });
+    assert.deepEqual(lines, ['graveyard: ward failed: it took longer than 0.05 seconds. The command runs anyway.']);
+  } finally { removeDir(slow.dir); }
+}));
+
+test('a value that is not a positive integer is ignored', () => {
+  assert.equal(timeoutOf({ GRAVEYARD_WARD_TIMEOUT_MS: '50' }), 50);
+  for (const v of ['0', '-5', '1.5', 'abc', '', ' 7', '1e3', undefined]) assert.equal(timeoutOf({ GRAVEYARD_WARD_TIMEOUT_MS: v }), 20000, String(v));
+  assert.equal(timeoutOf({}), 20000);
+});
+
+test('a timeout in the middle of the snapshot leaves no temp directory', () => inRepo(async ({ dir, env, run }) => {
+  const stall = makeDir('graveyard-stall-');
+  try {
+    const real = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
+    const fake = join(stall, 'git');
+    writeFileSync(fake, `#!/bin/sh\nfor a in "$@"; do [ "$a" = read-tree ] && exec sleep 30; done\nexec ${real} "$@"\n`);
+    chmodSync(fake, 0o755);
+    const before = wardDirs().length;
+    await run('git reset --hard', { env: { ...env, GRAVEYARD_REAL_GIT: fake, GRAVEYARD_WARD_TIMEOUT_MS: '400' } });
+    assert.equal(wardDirs().length, before);
+  } finally { removeDir(stall); }
+}));
+
+test('the timer does not keep the process alive', async () => {
+  const w = makeWardEnv();
+  const dir = makeRepo();
+  try {
+    const src = fileURLToPath(new URL('../src/ward-guard.js', import.meta.url));
+    const code = `import(${JSON.stringify(src)}).then((m) => m.guard('git status', ${JSON.stringify(dir)}, { warn() {} }))`;
+    const t0 = Date.now();
+    execFileSync(process.execPath, ['-e', code], { env: { ...w.env, GRAVEYARD_WARD_TIMEOUT_MS: '600000' }, timeout: 10000 });
+    assert.ok(Date.now() - t0 < 8000);
+  } finally { removeDir(dir); w.cleanup(); }
+});

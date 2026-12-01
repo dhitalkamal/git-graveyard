@@ -38,7 +38,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R12.1
   - First failing test: test/ward-guard.test.js "a failing snapshot prints 'graveyard:
     ward failed: <what happened>. The command runs anyway.' and the guard returns"
-- [ ] 8.8 ward-guard.js has a deadline
+- [x] 8.8 ward-guard.js has a deadline
   - Covers: R8.9, R12.4
   - First failing test: test/ward-guard.test.js "with GRAVEYARD_WARD_TIMEOUT_MS=50
     and the slow git the guard returns within a second and warns that it took
