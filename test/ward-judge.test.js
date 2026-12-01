@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { judge } from '../src/ward-judge.js';
+import { linkedRepo } from './fixtures/repo-states.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
 import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
 
@@ -54,3 +55,16 @@ test('git checkout src/app.js gives a target and git checkout main gives none; a
     assert.equal((await judge('git checkout main', dir, { env: old })).length, 1);
   } finally { removeDir(bin); }
 }));
+
+test('worktree remove --force <linked> targets the linked worktree; a path that is not a worktree targets the current one', async () => {
+  const w = makeWardEnv();
+  const { root, dir, linked } = linkedRepo();
+  try {
+    const [t] = await judge(`git worktree remove --force ${linked}`, dir, { env: w.env });
+    assert.equal(realpathSync(t.dir), realpathSync(linked));
+    const [u] = await judge(`git worktree remove --force ${join(root, 'nope')}`, dir, { env: w.env });
+    assert.equal(u.dir, dir);
+    const [v] = await judge('git worktree remove --force ../linked', dir, { env: w.env });
+    assert.equal(realpathSync(v.dir), realpathSync(linked));
+  } finally { removeDir(root); w.cleanup(); }
+});

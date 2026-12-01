@@ -20,7 +20,7 @@ Continues tasks.md. The rules and the build order there hold here.
     target and git checkout main gives none, in a temp repo with a main branch"
   - Then a remote-only branch name gives a target, and an old git (fake) that fails
     the rev-parse gives a target.
-- [ ] 8.4 ward-judge.js targets the worktree being removed
+- [x] 8.4 ward-judge.js targets the worktree being removed
   - Covers: R2.7
   - First failing test: test/ward-judge.test.js "worktree remove --force <linked>
     targets the linked worktree; a path that is not a worktree targets the current
