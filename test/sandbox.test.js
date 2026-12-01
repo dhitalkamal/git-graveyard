@@ -76,3 +76,20 @@ test('the script prints the path and the next command and exits 0', () => {
     removeDir(dir);
   }
 });
+
+test('the sandbox run lists the ward as w:<name> and git show <sha>:wip-notes.txt prints the saved text', async () => {
+  const dir = makeDir('graveyard-sb-');
+  try {
+    await buildSandbox(dir, { now: NOW });
+    const ward = (await scan(dir, { now: NOW })).find((g) => g.kind === 'ward-snapshot');
+    assert.match(ward.id, /^w:\d{8}T\d{6}$/);
+    const ref = `refs/graveyard/ward/${ward.id.slice(2)}`;
+    const sha = spawnSync('git', ['rev-parse', ref], { cwd: dir, encoding: 'utf8' }).stdout.trim();
+    const shown = spawnSync('git', ['show', `${sha}:wip-notes.txt`], { cwd: dir, encoding: 'utf8' });
+    assert.equal(shown.stdout, 'half-written idea\n');
+    const listed = spawnSync(process.execPath, [join(root, 'bin', 'graveyard.js'), '--all'], { cwd: dir, encoding: 'utf8' });
+    assert.match(listed.stdout, new RegExp(ward.id));
+  } finally {
+    removeDir(dir);
+  }
+});

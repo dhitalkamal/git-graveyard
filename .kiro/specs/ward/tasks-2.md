@@ -206,7 +206,7 @@ Continues tasks.md. The rules and the build order there hold here.
     branch main', and its committer date is fx.ward.at"
   - Then the scan and revive tests that use fx.ward pass; tests that counted files
     are updated in the same commit.
-- [ ] 14.3 the sandbox shows the ward
+- [x] 14.3 the sandbox shows the ward
   - Covers: R15.4
   - First failing test: test/sandbox.test.js "the sandbox run lists the ward as w:
     <name> and git show <sha>:wip-notes.txt prints the saved text"
