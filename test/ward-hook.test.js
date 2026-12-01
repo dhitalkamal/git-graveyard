@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { runHook } from '../src/ward-hook.js';
@@ -91,4 +92,14 @@ test('a payload over 1 MiB does nothing, a stdin that never ends is dropped at t
     assert.ok(Date.now() - t1 < 1000);
     assert.equal(err.t.text, 'graveyard: ward failed: it took longer than 0.05 seconds. The command runs anyway.\n');
   } finally { removeDir(slow.dir); }
+}));
+
+test('after a hook run the temp HOME is empty and the temp directory of the run is gone', () => inRepo(async ({ dir, run, env }) => {
+  const wardDirs = () => readdirSync(tmpdir()).filter((n) => n.startsWith('graveyard-ward-')).length;
+  const before = wardDirs();
+  writeFileSync(join(dir, 'a.txt'), 'edit\n');
+  assert.equal(await run(shell('git reset --hard', dir)), 0);
+  assert.equal(wardDirs(), before);
+  assert.deepEqual(readdirSync(env.HOME), []);
+  assert.deepEqual(readdirSync(env.GRAVEYARD_HOME), []);
 }));

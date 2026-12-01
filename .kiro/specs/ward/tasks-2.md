@@ -119,7 +119,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R8.1, R8.9
   - First failing test: test/ward-hook.test.js "a payload over 1 MiB does nothing,
     and the slow git ends the hook with a warning and exit 0 within the limit"
-- [ ] 9.6 ward-hook.js touches only the repo and the temp directory
+- [x] 9.6 ward-hook.js touches only the repo and the temp directory
   - Covers: R8.10
   - First failing test: test/ward-hook.test.js "after a hook run the temp HOME is
     empty and the temp directory of the run is gone"
