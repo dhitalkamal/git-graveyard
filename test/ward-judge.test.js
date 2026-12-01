@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
+import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { judge } from '../src/ward-judge.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
-import { git, makeRepo, removeDir } from './fixtures/repo.js';
+import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
 
 async function inRepo(fn) {
   const w = makeWardEnv();
@@ -37,4 +38,19 @@ test('git --git-dir=x/.git --work-tree=x reset --hard gives a target whose env h
     assert.equal(r.env.GIT_DIR, join(dir, '.git'));
     assert.equal(r.env.GIT_WORK_TREE, dir);
   } finally { removeDir(x); }
+}));
+
+test('git checkout src/app.js gives a target and git checkout main gives none; a remote-only branch name and an old git that fails rev-parse give a target', () => inRepo(async ({ dir, env, j }) => {
+  assert.equal((await j('git checkout src/app.js')).length, 1);
+  assert.equal((await j('git checkout main')).length, 0);
+  assert.equal((await j('git checkout feature')).length, 1);
+  const bin = makeDir('graveyard-oldgit-');
+  try {
+    const fake = join(bin, 'git');
+    const realGit = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
+    writeFileSync(fake, `#!/bin/sh\nfor a in "$@"; do [ "$a" = --verify ] && exit 1; done\nexec ${realGit} "$@"\n`);
+    chmodSync(fake, 0o755);
+    const old = { ...env, PATH: `${bin}:${env.PATH}` };
+    assert.equal((await judge('git checkout main', dir, { env: old })).length, 1);
+  } finally { removeDir(bin); }
 }));

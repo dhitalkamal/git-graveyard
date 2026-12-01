@@ -14,7 +14,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-judge.test.js "git --git-dir=x/.git
     --work-tree=x reset --hard gives a target whose env holds GIT_DIR and
     GIT_WORK_TREE, resolved against the directory"
-- [ ] 8.3 ward-judge.js resolves maybe
+- [x] 8.3 ward-judge.js resolves maybe
   - Covers: R1.23
   - First failing test: test/ward-judge.test.js "git checkout src/app.js gives a
     target and git checkout main gives none, in a temp repo with a main branch"
