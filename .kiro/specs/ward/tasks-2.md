@@ -115,7 +115,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-hook.test.js "[R8.6] the exit code is 0 for a bad
     payload, a missing repo, a missing cwd, a missing git and a failed snapshot"
   - Then "a failed snapshot prints one warning that says the command runs anyway".
-- [ ] 9.5 ward-hook.js has a deadline and a size limit
+- [x] 9.5 ward-hook.js has a deadline and a size limit
   - Covers: R8.1, R8.9
   - First failing test: test/ward-hook.test.js "a payload over 1 MiB does nothing,
     and the slow git ends the hook with a warning and exit 0 within the limit"

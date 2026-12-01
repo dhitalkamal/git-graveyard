@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { runHook } from '../src/ward-hook.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
+import { makeSlowProgram } from './fixtures/ward-fakes.js';
 import { claudeBash, shell } from './fixtures/hook-payloads.js';
 import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
 
@@ -70,4 +71,24 @@ test('[R8.6] the exit code is 0 for a bad payload, a missing repo, a missing cwd
     const broken = new Readable({ read() { this.destroy(new Error('stdin broke')); } });
     assert.equal(await run('', { stdin: broken }), 0);
   } finally { removeDir(plain); }
+}));
+
+test('a payload over 1 MiB does nothing, a stdin that never ends is dropped at the read limit, and the slow git ends the hook with a warning and exit 0 within the limit', () => inRepo(async ({ dir, env, err, run, g }) => {
+  writeFileSync(join(dir, 'a.txt'), 'edit\n');
+  const big = { ...shell('git reset --hard', dir), pad: 'x'.repeat(1024 * 1024) };
+  assert.equal(await run(big), 0);
+  assert.equal(err.t.text, '');
+  assert.equal(g('for-each-ref', 'refs/graveyard/ward/'), '');
+  const t0 = Date.now();
+  const never = new Readable({ read() {} });
+  assert.equal(await run('', { stdin: never, readMs: 50 }), 0);
+  assert.ok(Date.now() - t0 < 1000);
+  never.destroy();
+  const slow = makeSlowProgram();
+  try {
+    const t1 = Date.now();
+    assert.equal(await run(shell('git reset --hard', dir), { env: { ...env, GRAVEYARD_REAL_GIT: slow.path, GRAVEYARD_WARD_TIMEOUT_MS: '50' } }), 0);
+    assert.ok(Date.now() - t1 < 1000);
+    assert.equal(err.t.text, 'graveyard: ward failed: it took longer than 0.05 seconds. The command runs anyway.\n');
+  } finally { removeDir(slow.dir); }
 }));
