@@ -106,7 +106,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-hook.test.js "a Kiro event with git reset --hard
     makes a ward, prints one line on stderr and nothing on stdout"
   - Then the same with the Claude Code event.
-- [ ] 9.3 ward-hook.js ignores events it does not guard
+- [x] 9.3 ward-hook.js ignores events it does not guard
   - Covers: R8.3
   - First failing test: test/ward-hook.test.js "a git status event, a write event, an
     empty stdin and a payload that is not JSON make no ward and print nothing"

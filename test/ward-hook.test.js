@@ -36,3 +36,19 @@ test('a Kiro event with git reset --hard makes a ward, prints one line on stderr
   assert.equal(out.t.text, '');
   assert.equal(g('for-each-ref', 'refs/graveyard/ward/').trim().split('\n').length, 2);
 }));
+
+test('a git status event, a write event, an empty stdin and a payload that is not JSON make no ward and print nothing', () => inRepo(async ({ dir, out, err, run, g }) => {
+  writeFileSync(join(dir, 'a.txt'), 'edit\n');
+  const payloads = [
+    shell('git status', dir),
+    { ...shell('git reset --hard', dir), tool_name: 'write' },
+    { ...shell('git reset --hard', dir), hook_event_name: 'postToolUse' },
+    '',
+    'git reset --hard',
+    '{"tool_name": ',
+  ];
+  for (const p of payloads) assert.equal(await run(p), 0);
+  assert.equal(err.t.text, '');
+  assert.equal(out.t.text, '');
+  assert.equal(g('for-each-ref', 'refs/graveyard/ward/'), '');
+}));
