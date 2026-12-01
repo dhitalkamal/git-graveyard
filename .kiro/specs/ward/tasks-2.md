@@ -59,7 +59,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-run.test.js "run -- git reset --hard HEAD~1 makes
     a ward before the reset, and the ward holds the unstaged edit the reset removes"
   - Then "git starts for the snapshot only before the command, never after".
-- [ ] 8.12 ward-run.js handles a command that cannot start
+- [x] 8.12 ward-run.js handles a command that cannot start
   - Covers: R7.7
   - First failing test: test/ward-run.test.js "an unknown program prints 'command not
     found: <program>. Check the name and PATH.' and returns 127; a file without the

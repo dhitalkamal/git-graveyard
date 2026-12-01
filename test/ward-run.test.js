@@ -57,3 +57,14 @@ test('run -- git reset --hard HEAD~1 makes a ward before the reset, and the ward
   assert.equal(subs.at(-1), 'reset');
   assert.equal(subs.filter((s) => s === 'reset').length, 1);
 }, { logging: true }));
+
+test("an unknown program prints 'command not found: <program>. Check the name and PATH.' and returns 127; a file without the execute bit returns 126", () => inRepo(async ({ dir, err, run }) => {
+  assert.equal(await run(['no-such-program-xyz', 'a']), 127);
+  assert.equal(err.t.text, 'command not found: no-such-program-xyz. Check the name and PATH.\n');
+  const file = join(dir, 'tool.sh');
+  writeFileSync(file, '#!/bin/sh\nexit 0\n');
+  chmodSync(file, 0o644);
+  err.t.text = '';
+  assert.equal(await run([file]), 126);
+  assert.equal(err.t.text, `cannot run ${file}: permission denied. Check the file mode.\n`);
+}));
