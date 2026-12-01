@@ -9,7 +9,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-judge.test.js "cd app && git -C sub reset --hard
     targets <cwd>/app/sub; two destructive calls in one work tree give one target
     with the first call's text"
-- [ ] 8.2 ward-judge.js passes --git-dir and --work-tree on
+- [x] 8.2 ward-judge.js passes --git-dir and --work-tree on
   - Covers: R2.6
   - First failing test: test/ward-judge.test.js "git --git-dir=x/.git
     --work-tree=x reset --hard gives a target whose env holds GIT_DIR and

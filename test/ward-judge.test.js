@@ -26,3 +26,15 @@ test('cd app && git -C sub reset --hard targets <cwd>/app/sub; two destructive c
   assert.equal(two.length, 1);
   assert.equal(two[0].text, 'git reset --hard HEAD~1');
 }));
+
+test('git --git-dir=x/.git --work-tree=x reset --hard gives a target whose env holds GIT_DIR and GIT_WORK_TREE, resolved against the directory', () => inRepo(async ({ dir, j }) => {
+  const x = makeRepo();
+  try {
+    const [t] = await j(`git --git-dir=${x}/.git --work-tree=${x} reset --hard`);
+    assert.equal(t.env.GIT_DIR, join(x, '.git'));
+    assert.equal(t.env.GIT_WORK_TREE, x);
+    const [r] = await j('git --git-dir=.git --work-tree=. reset --hard');
+    assert.equal(r.env.GIT_DIR, join(dir, '.git'));
+    assert.equal(r.env.GIT_WORK_TREE, dir);
+  } finally { removeDir(x); }
+}));

@@ -12,9 +12,12 @@ export async function judge(input, cwd, { env = process.env, signal } = {}) {
   for (const { cwd: base, words, call } of findGitCalls(input, cwd)) {
     if (!call.sub || classify(call).answer !== 'yes') continue;
     const dir = call.dirs.reduce((d, c) => path.resolve(d, c), base);
-    const repo = await openWardRepo(dir, { env, signal });
+    const own = {};
+    if (call.gitDir) own.GIT_DIR = path.resolve(dir, call.gitDir);
+    if (call.workTree) own.GIT_WORK_TREE = path.resolve(dir, call.workTree);
+    const repo = await openWardRepo(dir, { env: { ...env, ...own }, signal });
     const key = `${real(repo.top)}\0${real(repo.gitDir)}`;
-    if (!targets.has(key)) targets.set(key, { dir, env: {}, text: guardedText(words), worktree: null });
+    if (!targets.has(key)) targets.set(key, { dir, env: own, text: guardedText(words), worktree: null });
   }
   return [...targets.values()];
 }
