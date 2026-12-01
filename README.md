@@ -24,10 +24,35 @@ When the same work is already saved it says that too. graveyard scan lists wards
 no expiry: git keeps it until you delete its ref. Any time estimate that graveyard
 prints for other graves is an estimate, because gc settings vary.
 
-Planned, not built yet: ward run (snapshot, then run a command), ward hook (for Kiro
-and Claude Code hooks), ward install, ward list, ward delete and ward shim (a git
-wrapper on PATH). The destructive-command check they share is built and tested
-(src/destructive.js), including "git checkout <path>" with no "--".
+    graveyard ward run -- <command...>
+
+runs the command with the same arguments, environment, directory, streams and exit
+code. When the command is a destructive git call (reset --hard, clean -f, checkout
+of a path, branch -D, stash drop and the others the check knows), it saves the work
+tree first and prints one line on stderr: "graveyard: saved w:<id> before <command>".
+A command that is not destructive costs no git call. If the ward fails or takes
+longer than GRAVEYARD_WARD_TIMEOUT_MS (default 20000), it prints a warning and runs
+the command anyway. The check reads shell lines: cd, &&, ;, sh -c up to three deep,
+sudo and env wrappers, and git -C <dir>.
+
+    graveyard ward hook
+
+is for the PreToolUse hook of Kiro and Claude Code. It reads the hook JSON on stdin,
+saves the work tree when the shell command is destructive, prints nothing on stdout
+and always exits 0, so it never blocks the agent.
+
+    graveyard ward install --kiro
+
+writes .kiro/hooks/graveyard-ward.json in the repo, with the command
+"graveyard ward hook || true". A second run prints "already installed". With
+--claude it merges the same hook into .claude/settings.json and keeps every other
+setting; that file is written by the same code but has not been tried inside Claude
+Code yet.
+
+Planned, not built yet: ward shim (a git wrapper on PATH), ward list and ward delete.
+Until the shim exists, a git command that you type yourself, or that a script runs,
+is not guarded unless it goes through ward run or the hook. Use graveyard scan to
+see wards until ward list exists.
 
 GRAVEYARD_NOW (epoch seconds) fixes the clock of the ref name and the commit dates.
 It exists for tests.
