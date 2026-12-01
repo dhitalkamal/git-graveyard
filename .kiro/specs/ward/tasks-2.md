@@ -68,7 +68,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R7.8
   - First failing test: test/ward-run.test.js "run -- with no words prints the usage
     and returns 1"
-- [ ] 8.14 ward-run.js starts no git for a command that is not destructive
+- [x] 8.14 ward-run.js starts no git for a command that is not destructive
   - Covers: R7.9
   - First failing test: test/ward-run.test.js "[R7.9] run -- git status and run --
     ls make no snapshot and a logging git sees only the command's own call"

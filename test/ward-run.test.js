@@ -73,3 +73,13 @@ test('run -- with no words prints the usage and returns 1', () => inRepo(async (
   assert.equal(await run([]), 1);
   assert.equal(err.t.text, 'usage: graveyard ward run -- <command...>. Put -- before the command you want to guard.\n');
 }));
+
+test('[R7.9] run -- git status and run -- ls make no snapshot and a logging git sees only the command own call; git checkout main costs one rev-parse and no snapshot', () => inRepo(async ({ g, log, run }) => {
+  await run(['git', 'status']);
+  assert.deepEqual(log.calls().map((c) => c.sub), ['status']);
+  await run(['ls']);
+  assert.equal(log.calls().length, 1);
+  await run(['git', 'checkout', 'main']);
+  assert.deepEqual(log.calls().slice(1).map((c) => c.sub), ['rev-parse', 'checkout']);
+  assert.equal(g('for-each-ref', 'refs/graveyard/ward/'), '');
+}, { logging: true }));
