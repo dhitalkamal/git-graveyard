@@ -95,7 +95,7 @@ Continues tasks.md. The rules and the build order there hold here.
 
 ## 9. graveyard ward hook
 
-- [ ] 9.1 ward-payload.js reads both shapes
+- [x] 9.1 ward-payload.js reads both shapes
   - Covers: R8.2, R8.3, R8.11
   - First failing test: test/ward-payload.test.js "the Kiro shape and the Claude Code
     shape for the same command give the same { command, cwd }"
