@@ -34,7 +34,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-guard.test.js "a destructive call makes a ward and
     prints 'graveyard: saved w:<id> before <text>. Raise it with: graveyard revive
     w:<id>' once; nothing to save and already saved print nothing"
-- [ ] 8.7 ward-guard.js warns and returns on failure
+- [x] 8.7 ward-guard.js warns and returns on failure
   - Covers: R12.1
   - First failing test: test/ward-guard.test.js "a failing snapshot prints 'graveyard:
     ward failed: <what happened>. The command runs anyway.' and the guard returns"

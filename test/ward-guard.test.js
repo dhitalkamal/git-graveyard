@@ -30,3 +30,15 @@ test("a destructive call makes a ward and prints 'graveyard: saved w:<id> before
   await run('git status');
   assert.equal(lines.length, 1);
 }));
+
+test("a failing snapshot prints 'graveyard: ward failed: <what happened>. The command runs anyway.' and the guard returns", () => inRepo(async ({ dir, env, lines, run }) => {
+  const boom = async () => { throw new Error(`cannot lock ref.${'x'.repeat(300)}\nsecond line`); };
+  const r = await run('git reset --hard', { snapshot: boom });
+  assert.deepEqual(r, { saved: [] });
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /^graveyard: ward failed: cannot lock ref\.x+\. The command runs anyway\.$/);
+  assert.ok(lines[0].length < 260);
+  lines.length = 0;
+  await run('git reset --hard', { env: { ...env, GRAVEYARD_REAL_GIT: '/nonexistent/git' } });
+  assert.deepEqual(lines, ['graveyard: ward failed: git not found on PATH. Install git and try again. The command runs anyway.']);
+}));
