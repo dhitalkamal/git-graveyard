@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { install } from '../src/ward-install.js';
 import { InstallFailed, WardError } from '../src/ward-errors.js';
@@ -9,13 +9,15 @@ import { makeDir, makeRepo, removeDir } from './fixtures/repo.js';
 
 async function inRepo(fn) {
   const w = makeWardEnv();
-  const dir = makeRepo();
+  const made = makeRepo();
+  // git reports the real path of the top, and install builds its paths from that
+  const dir = realpathSync(made);
   try {
     const kiroPath = join(dir, '.kiro', 'hooks', 'graveyard-ward.json');
     const claudePath = join(dir, '.claude', 'settings.json');
     await fn({ dir, env: w.env, kiroPath, claudePath, add: (opts) => install({ dir, env: w.env, ...opts }) });
     w.assertHomeEmpty();
-  } finally { removeDir(dir); w.cleanup(); }
+  } finally { removeDir(made); w.cleanup(); }
 }
 
 test('install --kiro writes .kiro/hooks/graveyard-ward.json with name graveyard-ward, trigger PreToolUse, matcher shell, timeout 30, two-space indent, a final newline, ASCII only', () => inRepo(async ({ kiroPath, add }) => {
