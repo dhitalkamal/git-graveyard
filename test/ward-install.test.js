@@ -124,3 +124,28 @@ test('--kiro --claude does both; neither prints the usage and returns 1', () => 
   assert.equal(await runWard({ command: 'ward', action: 'install', kiro: false, claude: false }, { cwd: dir, env, out: err, err }), 1);
   assert.equal(err.text, 'usage: graveyard ward install --kiro --claude. Give --kiro, --claude or both.\n');
 }));
+
+function digest(root) {
+  const out = {};
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.name === '.git') continue;
+      if (e.isDirectory()) walk(p); else out[p] = readFileSync(p, 'utf8');
+    }
+  };
+  walk(root);
+  return out;
+}
+
+test('install writes only its two paths: the temp HOME stays empty, no .gitignore is touched and no other file in the repo changes', () => inRepo(async ({ dir, env, kiroPath, claudePath, add }) => {
+  writeFileSync(join(dir, '.gitignore'), 'node_modules\n');
+  const before = digest(dir);
+  await add({ kiro: true, claude: true });
+  const after = digest(dir);
+  const changed = Object.keys(after).filter((p) => before[p] !== after[p]).sort();
+  assert.deepEqual(changed, [claudePath, kiroPath].sort());
+  assert.deepEqual(Object.keys(before).filter((p) => !(p in after)), []);
+  assert.deepEqual(readdirSync(env.HOME), []);
+  assert.deepEqual(readdirSync(env.GRAVEYARD_HOME), []);
+}));

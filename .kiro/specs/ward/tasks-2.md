@@ -164,7 +164,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R9.10
   - First failing test: test/ward-install.test.js "--kiro --claude does both;
     neither prints the usage and returns 1"
-- [ ] 10.9 install writes only its two paths
+- [x] 10.9 install writes only its two paths
   - Covers: R9.11, R15.2
   - First failing test: test/ward-install.test.js "the temp HOME stays empty, no
     .gitignore is touched and no other file in the repo changes"
