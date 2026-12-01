@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { runHook } from '../src/ward-hook.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
 import { claudeBash, shell } from './fixtures/hook-payloads.js';
-import { git, makeRepo, removeDir } from './fixtures/repo.js';
+import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
 
 const sink = () => { const t = { text: '' }; return { write: (s) => { t.text += s; }, t }; };
 const feed = (payload) => Readable.from([typeof payload === 'string' ? payload : JSON.stringify(payload)]);
@@ -51,4 +51,23 @@ test('a git status event, a write event, an empty stdin and a payload that is no
   assert.equal(err.t.text, '');
   assert.equal(out.t.text, '');
   assert.equal(g('for-each-ref', 'refs/graveyard/ward/'), '');
+}));
+
+test('[R8.6] the exit code is 0 for a bad payload, a missing repo, a missing cwd, a missing git, a failed snapshot, a guard that throws and a stdin that fails; a failed snapshot prints one warning that says the command runs anyway', () => inRepo(async ({ dir, env, err, run }) => {
+  writeFileSync(join(dir, 'a.txt'), 'edit\n');
+  const plain = makeDir('graveyard-plain-');
+  try {
+    const ceiling = { ...env, GIT_CEILING_DIRECTORIES: dirname(plain) };
+    assert.equal(await run('{{{'), 0);
+    assert.equal(await run(shell('git reset --hard', plain), { env: ceiling }), 0);
+    assert.equal(await run(shell('git reset --hard', join(plain, 'missing'))), 0);
+    assert.equal(err.t.text, '');
+    assert.equal(await run(shell('git reset --hard', dir), { env: { ...env, GRAVEYARD_REAL_GIT: '/nonexistent/git' } }), 0);
+    assert.equal(err.t.text, 'graveyard: ward failed: git not found on PATH. Install git and try again. The command runs anyway.\n');
+    err.t.text = '';
+    assert.equal(await run(shell('git reset --hard', dir), { guard: async () => { throw new Error('boom'); } }), 0);
+    assert.equal(err.t.text, 'graveyard: ward failed: boom. The command runs anyway.\n');
+    const broken = new Readable({ read() { this.destroy(new Error('stdin broke')); } });
+    assert.equal(await run('', { stdin: broken }), 0);
+  } finally { removeDir(plain); }
 }));

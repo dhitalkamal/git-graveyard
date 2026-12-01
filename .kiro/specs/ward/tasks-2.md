@@ -110,7 +110,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R8.3
   - First failing test: test/ward-hook.test.js "a git status event, a write event, an
     empty stdin and a payload that is not JSON make no ward and print nothing"
-- [ ] 9.4 ward-hook.js always exits 0
+- [x] 9.4 ward-hook.js always exits 0
   - Covers: R8.6, R8.7, R8.8
   - First failing test: test/ward-hook.test.js "[R8.6] the exit code is 0 for a bad
     payload, a missing repo, a missing cwd, a missing git and a failed snapshot"
