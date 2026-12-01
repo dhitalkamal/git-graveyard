@@ -147,7 +147,7 @@ Continues tasks.md. The rules and the build order there hold here.
     installed' and leaves the bytes and the mtime of both files"
   - Then "an existing entry whose command holds 'graveyard ward hook' counts as
     installed".
-- [ ] 10.5 install replaces a different Kiro file
+- [x] 10.5 install replaces a different Kiro file
   - Covers: R9.5
   - First failing test: test/ward-install.test.js "a graveyard-ward.json with other
     content is replaced and the text says updated"

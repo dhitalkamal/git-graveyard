@@ -74,3 +74,12 @@ test("a second install prints 'already installed' and leaves the bytes and the m
   assert.equal(third[0].result, 'already installed');
   assert.deepEqual(JSON.parse(readFileSync(claudePath, 'utf8')), { hooks: { PreToolUse: [mine] } });
 }));
+
+test('a graveyard-ward.json with other content is replaced and the result says updated', () => inRepo(async ({ kiroPath, add }) => {
+  await add({ kiro: true });
+  const good = readFileSync(kiroPath, 'utf8');
+  writeFileSync(kiroPath, '{"version":"v0","hooks":[]}\n');
+  const r = await add({ kiro: true });
+  assert.deepEqual(r, [{ path: kiroPath, result: 'updated' }]);
+  assert.equal(readFileSync(kiroPath, 'utf8'), good);
+}));

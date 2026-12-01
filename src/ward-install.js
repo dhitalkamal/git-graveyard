@@ -30,11 +30,12 @@ export async function install({ dir, kiro = false, claude = false, env = process
   if (kiro) {
     const path = join(repo.top, '.kiro', 'hooks', 'graveyard-ward.json');
     const text = serialize(KIRO_FILE);
-    if (existsSync(path) && readFileSync(path, 'utf8') === text) done.push({ path, result: 'already installed' });
+    const had = existsSync(path) ? readFileSync(path, 'utf8') : null;
+    if (had === text) done.push({ path, result: 'already installed' });
     else {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, text);
-      done.push({ path, result: 'installed' });
+      done.push({ path, result: had === null ? 'installed' : 'updated' });
     }
   }
   if (claude) {
