@@ -145,3 +145,9 @@ test('with a shim folder first on PATH, the snapshot own git calls carry GRAVEYA
     assert.equal(g('for-each-ref', 'refs/graveyard/ward/').trim().split('\n').length, 1);
   } finally { removeDir(shimDir); }
 }));
+
+test('an error thrown before the spawn is caught, warned about, and the command runs', () => inRepo(async ({ err, run }) => {
+  const boom = async () => { throw new Error('boom'); };
+  assert.equal(await run(['sh', '-c', 'exit 5'], { guard: boom }), 5);
+  assert.equal(err.t.text, 'graveyard: ward failed: boom. The command runs anyway.\n');
+}));

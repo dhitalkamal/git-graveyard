@@ -1,16 +1,20 @@
 import { spawn } from 'node:child_process';
 import { constants } from 'node:os';
-import { guard } from './ward-guard.js';
+import { guard as guardLine } from './ward-guard.js';
 
 const FORWARDED = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 
 // starts the command with the same words, env, cwd and stdio; resolves with its exit code
-export async function runCommand(words, { cwd = process.cwd(), env = process.env, err = process.stderr } = {}) {
+export async function runCommand(words, { cwd = process.cwd(), env = process.env, err = process.stderr, guard = guardLine } = {}) {
   if (!words.length) {
     err.write('usage: graveyard ward run -- <command...>. Put -- before the command you want to guard.\n');
     return 1;
   }
-  await guard(words, cwd, { env, warn: (line) => err.write(`${line}\n`) });
+  try {
+    await guard(words, cwd, { env, warn: (line) => err.write(`${line}\n`) });
+  } catch (e) {
+    err.write(`graveyard: ward failed: ${String(e?.message ?? e).split('\n')[0]}. The command runs anyway.\n`);
+  }
   return new Promise((resolve) => {
     const child = spawn(words[0], words.slice(1), { stdio: 'inherit', cwd, env });
     const forward = FORWARDED.map((sig) => {

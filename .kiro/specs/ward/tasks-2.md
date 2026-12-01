@@ -87,7 +87,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R12.5, R5.8
   - First failing test: test/ward-run.test.js "with the shim folder first on PATH,
     the snapshot's own git calls make no second ward"
-- [ ] 8.18 an unexpected error runs the command
+- [x] 8.18 an unexpected error runs the command
   - Covers: R12.6
   - First failing test: test/ward-run.test.js "an error thrown before the spawn is
     caught, warned about, and the command runs"
