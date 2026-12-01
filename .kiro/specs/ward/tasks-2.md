@@ -210,7 +210,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R15.4
   - First failing test: test/sandbox.test.js "the sandbox run lists the ward as w:
     <name> and git show <sha>:wip-notes.txt prints the saved text"
-- [ ] 14.4 every promise tag has a test
+- [x] 14.4 every promise tag has a test
   - Covers: R15.7
   - First failing test: test/ward-promises.test.js "test titles with [R5.1], [R5.5],
     [R7.5], [R7.9], [R8.6], [R10.8], [R10.11], [R10.12], [R11.6], [R12.1] and

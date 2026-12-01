@@ -50,3 +50,20 @@ test('the network promise: no src/ward-*.js, destructive.js, shell-split.js or g
     assert.deepEqual(bad, [], `${f} imports ${bad}`);
   }
 });
+
+const TESTS = fileURLToPath(new URL('./', import.meta.url));
+
+// a tag may lack a test only while the module it guards is not built; building the module makes the tag required
+const TAGS = {
+  'R5.1': null, 'R5.5': null, 'R7.5': null, 'R7.9': null, 'R8.6': null, 'R12.1': null, 'R13.3': null,
+  'R10.8': 'ward-shim.js', 'R10.11': 'ward-shim.js', 'R10.12': 'ward-shim.js', 'R11.6': 'ward-list.js',
+};
+
+test('test titles with every promise tag exist for the modules that are built', () => {
+  const titles = readdirSync(TESTS).filter((f) => /^ward-.*\.test\.js$/.test(f) && f !== 'ward-promises.test.js')
+    .flatMap((f) => [...readFileSync(join(TESTS, f), 'utf8').matchAll(/^test\((['"`])(\[R[\d.]+\])/gm)].map((m) => m[2]));
+  const missing = Object.entries(TAGS)
+    .filter(([tag, module]) => (module === null || existsSync(src(module))) && !titles.includes(`[${tag}]`))
+    .map(([tag]) => tag);
+  assert.deepEqual(missing, []);
+});
