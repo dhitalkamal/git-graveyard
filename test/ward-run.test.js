@@ -4,7 +4,8 @@ import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runCommand } from '../src/ward-run.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
-import { makeArgvProgram } from './fixtures/ward-fakes.js';
+import { execFileSync } from 'node:child_process';
+import { makeArgvProgram, makeSlowProgram } from './fixtures/ward-fakes.js';
 import { git, makeDir, makeRepo, removeDir } from './fixtures/repo.js';
 import { makeLoggingGit } from './fixtures/logging-git.js';
 
@@ -83,3 +84,27 @@ test('[R7.9] run -- git status and run -- ls make no snapshot and a logging git 
   assert.deepEqual(log.calls().slice(1).map((c) => c.sub), ['rev-parse', 'checkout']);
   assert.equal(g('for-each-ref', 'refs/graveyard/ward/'), '');
 }, { logging: true }));
+
+test('[R12.1] with GRAVEYARD_REAL_GIT set to a missing file, a read-only objects folder and a timeout, the command runs and its exit code comes back, and one warning line is printed', () => inRepo(async ({ dir, env, err, run }) => {
+  const slow = makeSlowProgram();
+  const objects = join(dir, '.git', 'objects');
+  try {
+    const cases = [
+      { GRAVEYARD_REAL_GIT: '/nonexistent/git' },
+      { GRAVEYARD_WARD_TIMEOUT_MS: '50', GRAVEYARD_REAL_GIT: slow.path },
+      { readOnly: true },
+    ];
+    for (const c of cases) {
+      const { readOnly, ...extra } = c;
+      writeFileSync(join(dir, 'a.txt'), 'edit\n');
+      err.t.text = '';
+      if (readOnly) execFileSync('chmod', ['-R', 'a-w', objects]);
+      const code = await run(['git', 'reset', '--hard', 'HEAD'], { env: { ...env, ...extra } });
+      if (readOnly) execFileSync('chmod', ['-R', 'u+w', objects]);
+      assert.equal(code, 0);
+      assert.equal(readFileSync(join(dir, 'a.txt'), 'utf8'), 'a\n');
+      assert.equal(err.t.text.split('\n').filter(Boolean).length, 1, JSON.stringify([c, err.t.text]));
+      assert.match(err.t.text, readOnly ? /^graveyard: could not read 1 file, not saved: a\.txt\.\n$/ : /^graveyard: ward failed: .+ The command runs anyway\.\n$/);
+    }
+  } finally { removeDir(slow.dir); }
+}));

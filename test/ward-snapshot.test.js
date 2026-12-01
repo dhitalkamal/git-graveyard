@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdirSync, rmSync, chmodSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { snapshot } from '../src/ward-snapshot.js';
@@ -348,3 +349,13 @@ test('after update-ref fails the tree and commit objects still exist', async () 
     });
   } finally { removeDir(bin); }
 });
+
+test('a file git cannot add is listed as unreadable even when nothing else changed', () => inRepo(async ({ dir, snap }) => {
+  writeFileSync(join(dir, 'a.txt'), 'edited\n');
+  execFileSync('chmod', ['-R', 'a-w', join(dir, '.git', 'objects')]);
+  try {
+    const r = await snap();
+    assert.equal(r.made, false);
+    assert.equal(r.unreadable.length, 1);
+  } finally { execFileSync('chmod', ['-R', 'u+w', join(dir, '.git', 'objects')]); }
+}));

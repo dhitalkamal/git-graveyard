@@ -73,7 +73,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-run.test.js "[R7.9] run -- git status and run --
     ls make no snapshot and a logging git sees only the command's own call"
   - Then "git checkout main costs one rev-parse and no snapshot".
-- [ ] 8.15 a failing snapshot does not stop the command
+- [x] 8.15 a failing snapshot does not stop the command
   - Covers: R12.1
   - First failing test: test/ward-run.test.js "[R12.1] with GRAVEYARD_REAL_GIT set to
     a missing file, a read-only objects folder and a timeout, the command runs and

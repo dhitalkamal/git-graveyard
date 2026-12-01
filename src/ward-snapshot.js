@@ -66,10 +66,10 @@ export async function snapshot({ dir, guarded = null, reason = '', env = process
     const tree = (await w.run(['write-tree'], { indexFile })).trim();
     const emptyTree = EMPTY[repo.format] ?? EMPTY.sha1;
     const headTree = head ? (await runRead(['rev-parse', `${head}^{tree}`], opts)).trim() : emptyTree;
-    if (tree === headTree) return { made: false, why: 'nothing' };
+    if (tree === headTree) return { made: false, why: 'nothing', unreadable };
     const newest = (await runRead(['for-each-ref', '--sort=-committerdate', '--count=1', '--format=%(refname)%1f%(tree)%1f%(parent)', 'refs/graveyard/ward/'], opts)).trim();
     const [ref, newestTree, newestParent] = newest.split('\x1f');
-    if (newest && newestTree === tree && newestParent === (head ?? '')) return { made: false, why: 'saved', id: ref.slice(ref.lastIndexOf('/') + 1) };
+    if (newest && newestTree === tree && newestParent === (head ?? '')) return { made: false, why: 'saved', id: ref.slice(ref.lastIndexOf('/') + 1), unreadable };
     const message = buildMessage({ guarded, reason, branch, head });
     const sha = (await w.run(['commit-tree', tree, ...(head ? ['-p', head] : [])], { input: message })).trim();
     const id = await takeName({ w, repo, sha, opts, base: wardName(clockSeconds(env, now)) });

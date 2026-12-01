@@ -1,5 +1,6 @@
 import { judge } from './ward-judge.js';
 import { snapshot as takeSnapshot } from './ward-snapshot.js';
+import { formatUnreadable } from './ward-format.js';
 
 const toStderr = (line) => process.stderr.write(`${line}\n`);
 const DEFAULT_MS = 20000;
@@ -22,6 +23,7 @@ export async function guard(input, cwd, { env = process.env, timeoutMs = timeout
   try {
     for (const t of await judge(input, cwd, { env, signal: ctl.signal })) {
       const r = await snapshot({ dir: t.dir, guarded: t.text, env: { ...env, ...t.env }, signal: ctl.signal });
+      if (r.unreadable?.length) warn(formatUnreadable(r.unreadable).trimEnd());
       if (!r.made) continue;
       saved.push(r);
       warn(`graveyard: saved w:${r.id} before ${t.text}. Raise it with: graveyard revive w:${r.id}`);
