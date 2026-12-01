@@ -137,7 +137,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-install.test.js "install --claude merges one
     PreToolUse entry with matcher Bash and keeps every other key and every other
     entry; it creates .claude/settings.json and its folder when missing"
-- [ ] 10.3 the command text
+- [x] 10.3 the command text
   - Covers: R9.3
   - First failing test: test/ward-install.test.js "both files hold the command
     'graveyard ward hook || true'"
