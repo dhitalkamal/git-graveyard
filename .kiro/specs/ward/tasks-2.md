@@ -101,7 +101,7 @@ Continues tasks.md. The rules and the build order there hold here.
     shape for the same command give the same { command, cwd }"
   - Then "shell, execute_bash, bash and run_command in any case are shells; write
     tools, other events, empty text, bad JSON and arrays give null".
-- [ ] 9.2 ward-hook.js snapshots and prints one line
+- [x] 9.2 ward-hook.js snapshots and prints one line
   - Covers: R8.4, R8.5
   - First failing test: test/ward-hook.test.js "a Kiro event with git reset --hard
     makes a ward, prints one line on stderr and nothing on stdout"

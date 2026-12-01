@@ -1,0 +1,38 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Readable } from 'node:stream';
+import { runHook } from '../src/ward-hook.js';
+import { makeWardEnv } from './fixtures/ward-env.js';
+import { claudeBash, shell } from './fixtures/hook-payloads.js';
+import { git, makeRepo, removeDir } from './fixtures/repo.js';
+
+const sink = () => { const t = { text: '' }; return { write: (s) => { t.text += s; }, t }; };
+const feed = (payload) => Readable.from([typeof payload === 'string' ? payload : JSON.stringify(payload)]);
+
+async function inRepo(fn, extra = {}) {
+  const w = makeWardEnv({ GRAVEYARD_NOW: '1790000000', ...extra });
+  const dir = makeRepo();
+  try {
+    const out = sink();
+    const err = sink();
+    const run = (payload, opts = {}) => runHook({ stdin: feed(payload), cwd: dir, env: w.env, out, err, ...opts });
+    await fn({ dir, env: w.env, out, err, run, g: (...a) => git(dir, ...a, { env: w.env }) });
+    w.assertHomeEmpty();
+  } finally { removeDir(dir); w.cleanup(); }
+}
+
+test('a Kiro event with git reset --hard makes a ward, prints one line on stderr and nothing on stdout; the Claude Code event does the same', () => inRepo(async ({ dir, out, err, run, g }) => {
+  writeFileSync(join(dir, 'a.txt'), 'edit one\n');
+  assert.equal(await run(shell('git reset --hard', dir)), 0);
+  assert.match(err.t.text, /^graveyard: saved w:\S+ before git reset --hard\. Raise it with: graveyard revive w:\S+\n$/);
+  assert.equal(out.t.text, '');
+  assert.equal(g('for-each-ref', 'refs/graveyard/ward/').trim().split('\n').length, 1);
+  writeFileSync(join(dir, 'a.txt'), 'edit two\n');
+  err.t.text = '';
+  assert.equal(await run(claudeBash('git reset --hard', dir)), 0);
+  assert.match(err.t.text, /^graveyard: saved w:\S+ before git reset --hard\. Raise it with: graveyard revive w:\S+\n$/);
+  assert.equal(out.t.text, '');
+  assert.equal(g('for-each-ref', 'refs/graveyard/ward/').trim().split('\n').length, 2);
+}));
