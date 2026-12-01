@@ -182,7 +182,7 @@ Continues tasks.md. The rules and the build order there hold here.
     show.js, ward-list.js's reads, destructive.js and shell-split.js never reaches
     ward-write.js, gitw.js or revive.js"
   - Then "every git write in src/ward-*.js goes through ward-write.js".
-- [ ] 13.4 scan, show and list stay read-only
+- [x] 13.4 scan, show and list stay read-only
   - Covers: R13.5
   - First failing test: test/ward-readonly.test.js "scan, show and ward list leave
     the protected state unchanged with a ward present"
