@@ -36,3 +36,27 @@ test('a GitRefused error and a failed update-ref give a message that says what t
     assert.match(e.t.text, /Report this as a bug|Run git fsck/);
   }
 });
+
+test('ward run passes the command exit code back and ward hook exits 0 and makes a ward, through the real bin', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { writeFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const { makeRepo } = await import('./fixtures/repo.js');
+  const { shell } = await import('./fixtures/hook-payloads.js');
+  const bin = fileURLToPath(new URL('../bin/graveyard.js', import.meta.url));
+  const w = makeWardEnv();
+  const dir = makeRepo();
+  try {
+    const ran = spawnSync(process.execPath, [bin, 'ward', 'run', '--', 'sh', '-c', 'exit 6'], { cwd: dir, env: w.env, encoding: 'utf8' });
+    assert.equal(ran.status, 6);
+    writeFileSync(join(dir, 'a.txt'), 'edit\n');
+    const hooked = spawnSync(process.execPath, [bin, 'ward', 'hook'], { cwd: dir, env: w.env, input: JSON.stringify(shell('git reset --hard', dir)), encoding: 'utf8', timeout: 20000 });
+    assert.equal(hooked.status, 0);
+    assert.equal(hooked.stdout, '');
+    assert.match(hooked.stderr, /^graveyard: saved w:\S+ before git reset --hard\./);
+    const idle = spawnSync(process.execPath, [bin, 'ward', 'hook'], { cwd: dir, env: w.env, input: '', encoding: 'utf8', timeout: 20000 });
+    assert.equal(idle.status, 0);
+    w.assertHomeEmpty();
+  } finally { removeDir(dir); w.cleanup(); }
+});
