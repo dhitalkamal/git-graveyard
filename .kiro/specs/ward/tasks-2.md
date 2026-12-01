@@ -4,7 +4,7 @@ Continues tasks.md. The rules and the build order there hold here.
 
 ## 8. Judge, guard and run
 
-- [ ] 8.1 ward-judge.js picks targets from a line
+- [x] 8.1 ward-judge.js picks targets from a line
   - Covers: R2.6, R2.8
   - First failing test: test/ward-judge.test.js "cd app && git -C sub reset --hard
     targets <cwd>/app/sub; two destructive calls in one work tree give one target

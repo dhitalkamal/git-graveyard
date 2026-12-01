@@ -1,0 +1,20 @@
+import path from 'node:path';
+import { realpathSync } from 'node:fs';
+import { findGitCalls } from './shell-split.js';
+import { classify, guardedText } from './destructive.js';
+import { openWardRepo } from './ward-read.js';
+
+const real = (p) => { try { return realpathSync(p); } catch { return p; } };
+
+// input: a shell line or one word list. Returns [{ dir, env, text, worktree }], one per work tree
+export async function judge(input, cwd, { env = process.env, signal } = {}) {
+  const targets = new Map();
+  for (const { cwd: base, words, call } of findGitCalls(input, cwd)) {
+    if (!call.sub || classify(call).answer !== 'yes') continue;
+    const dir = call.dirs.reduce((d, c) => path.resolve(d, c), base);
+    const repo = await openWardRepo(dir, { env, signal });
+    const key = `${real(repo.top)}\0${real(repo.gitDir)}`;
+    if (!targets.has(key)) targets.set(key, { dir, env: {}, text: guardedText(words), worktree: null });
+  }
+  return [...targets.values()];
+}
