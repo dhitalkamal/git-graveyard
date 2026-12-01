@@ -195,7 +195,7 @@ Continues tasks.md. The rules and the build order there hold here.
 
 ## 14. Fixture, sandbox and tags
 
-- [ ] 14.1 run-snapshot.js
+- [x] 14.1 run-snapshot.js
   - Covers: R15.3
   - First failing test: test/disasters.test.js "run-snapshot.js prints the sha and
     the id as JSON for a temp repo with GRAVEYARD_NOW set"

@@ -38,3 +38,24 @@ test('the user config is not read', () => {
     removeDir(fx.dir);
   }
 });
+
+test('run-snapshot.js prints the sha and the id as JSON for a temp repo with GRAVEYARD_NOW set', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { writeFileSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  const { makeWardEnv } = await import('./fixtures/ward-env.js');
+  const { makeRepo } = await import('./fixtures/repo.js');
+  const script = fileURLToPath(new URL('./fixtures/run-snapshot.js', import.meta.url));
+  const w = makeWardEnv({ GRAVEYARD_NOW: '1790000000' });
+  const dir = makeRepo();
+  try {
+    writeFileSync(`${dir}/wip-notes.txt`, 'half-written idea\n');
+    const r = spawnSync(process.execPath, [script, dir, 'git reset --hard HEAD~1'], { env: w.env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.match(out.sha, /^[0-9a-f]{40}$/);
+    assert.equal(out.id, '20260921T141320');
+    assert.equal(git(dir, 'show', `${out.sha}:wip-notes.txt`), 'half-written idea\n');
+    w.assertHomeEmpty();
+  } finally { removeDir(dir); w.cleanup(); }
+});
