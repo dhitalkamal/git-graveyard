@@ -52,7 +52,7 @@ At the end of this section graveyard ui lists graves as plain HTML. No three.js 
   - Covers: R1.1. Design: Command line
   - First failing test: test/args.test.js "graveyard ui --port 5000 parses to command
     ui"; test/cli.test.js "run ui calls the injected ui starter"
-- [ ] 2.3 ui-server.js serves one page on 127.0.0.1
+- [x] 2.3 ui-server.js serves one page on 127.0.0.1
   - Covers: R1.1, R2.1. Design: Server security
   - First failing test: test/ui-server.test.js "[R2.1] the server address is
     127.0.0.1 and GET / answers 200 html"
