@@ -199,7 +199,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R15.3
   - First failing test: test/disasters.test.js "run-snapshot.js prints the sha and
     the id as JSON for a temp repo with GRAVEYARD_NOW set"
-- [ ] 14.2 the fixture builds its ward with the real code
+- [x] 14.2 the fixture builds its ward with the real code
   - Covers: R15.3
   - First failing test: test/disasters.test.js "fx.ward.name looks like
     YYYYMMDDTHHMMSS, its commit message is 'ward: git reset --hard HEAD~1' then 'on

@@ -59,3 +59,18 @@ test('run-snapshot.js prints the sha and the id as JSON for a temp repo with GRA
     w.assertHomeEmpty();
   } finally { removeDir(dir); w.cleanup(); }
 });
+
+test('fx.ward.name looks like YYYYMMDDTHHMMSS, its commit message is ward: git reset --hard HEAD~1 then on branch main, and its committer date is fx.ward.at', () => {
+  const fx = buildDisasters({ now: NOW });
+  try {
+    assert.match(fx.ward.name, /^\d{8}T\d{6}$/);
+    assert.equal(fx.ward.name, '20261116T100000');
+    assert.equal(git(fx.dir, 'log', '-1', '--format=%B', fx.ward.sha), 'ward: git reset --hard HEAD~1\n\non branch main\n\n');
+    assert.equal(git(fx.dir, 'rev-parse', `refs/graveyard/ward/${fx.ward.name}`).trim(), fx.ward.sha);
+    assert.equal(Number(git(fx.dir, 'log', '-1', '--format=%ct', fx.ward.sha).trim()) * 1000, fx.ward.at);
+    assert.equal(fx.ward.at, NOW - 2 * 60 * 60 * 1000);
+    assert.equal(git(fx.dir, 'show', `${fx.ward.sha}:wip-notes.txt`), 'half-written idea\n');
+  } finally {
+    removeDir(fx.dir);
+  }
+});
