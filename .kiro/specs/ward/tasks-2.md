@@ -132,7 +132,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-install.test.js "install --kiro writes
     .kiro/hooks/graveyard-ward.json with name graveyard-ward, trigger PreToolUse,
     matcher shell, timeout 30, two-space indent, a final newline, ASCII only"
-- [ ] 10.2 install --claude
+- [x] 10.2 install --claude
   - Covers: R9.2, R9.6
   - First failing test: test/ward-install.test.js "install --claude merges one
     PreToolUse entry with matcher Bash and keeps every other key and every other
