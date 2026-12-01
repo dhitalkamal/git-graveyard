@@ -83,7 +83,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - First failing test: test/ward-run.test.js "the arguments, environment, cwd, stdio
     and exit code are unchanged; GRAVEYARD_SHIM_ACTIVE is not in the command's
     environment"
-- [ ] 8.17 a snapshot starts no ward
+- [x] 8.17 a snapshot starts no ward
   - Covers: R12.5, R5.8
   - First failing test: test/ward-run.test.js "with the shim folder first on PATH,
     the snapshot's own git calls make no second ward"

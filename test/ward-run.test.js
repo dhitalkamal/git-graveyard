@@ -128,3 +128,20 @@ test('the arguments, environment, cwd, stdio and exit code are unchanged; GRAVEY
   const r = spawnSync(process.execPath, ['-e', code], { input: 'in\n', encoding: 'utf8', env });
   assert.deepEqual([r.status, r.stdout, r.stderr], [4, 'in\nout\n', 'err\n']);
 }));
+
+test('with a shim folder first on PATH, the snapshot own git calls carry GRAVEYARD_SHIM_ACTIVE and make no second ward; only the command call does not', () => inRepo(async ({ dir, env, g, run }) => {
+  const shimDir = makeDir('graveyard-shimstub-');
+  try {
+    const realGit = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
+    const log = join(shimDir, 'log');
+    writeFileSync(join(shimDir, 'git'), `#!/bin/sh\nprintf '%s %s\\n' "\${GRAVEYARD_SHIM_ACTIVE-unset}" "$*" >> ${log}\nexec ${realGit} "$@"\n`);
+    chmodSync(join(shimDir, 'git'), 0o755);
+    writeFileSync(join(dir, 'a.txt'), 'edit\n');
+    assert.equal(await run(['git', 'reset', '--hard', 'HEAD~1'], { env: { ...env, PATH: `${shimDir}:${env.PATH}` } }), 0);
+    const lines = readFileSync(log, 'utf8').split('\n').filter(Boolean);
+    assert.ok(lines.length > 3);
+    assert.deepEqual(lines.slice(0, -1).filter((l) => !l.startsWith('1 ')), []);
+    assert.match(lines.at(-1), /^unset .*reset --hard HEAD~1$/);
+    assert.equal(g('for-each-ref', 'refs/graveyard/ward/').trim().split('\n').length, 1);
+  } finally { removeDir(shimDir); }
+}));
