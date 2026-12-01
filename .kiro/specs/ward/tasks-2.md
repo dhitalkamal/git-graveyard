@@ -168,7 +168,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R9.11, R15.2
   - First failing test: test/ward-install.test.js "the temp HOME stays empty, no
     .gitignore is touched and no other file in the repo changes"
-- [ ] 10.10 install needs a repo
+- [x] 10.10 install needs a repo
   - Covers: R9.12
   - First failing test: test/ward-install.test.js "outside a repo install prints the
     message of R6.5 and returns 1"

@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { install } from '../src/ward-install.js';
 import { InstallFailed, WardError } from '../src/ward-errors.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
-import { makeRepo, removeDir } from './fixtures/repo.js';
+import { makeDir, makeRepo, removeDir } from './fixtures/repo.js';
 
 async function inRepo(fn) {
   const w = makeWardEnv();
@@ -149,3 +149,15 @@ test('install writes only its two paths: the temp HOME stays empty, no .gitignor
   assert.deepEqual(readdirSync(env.HOME), []);
   assert.deepEqual(readdirSync(env.GRAVEYARD_HOME), []);
 }));
+
+test('outside a repo install prints the message of R6.5, returns 1 and writes nothing', async () => {
+  const plain = makeDir('graveyard-plain-');
+  const w = makeWardEnv({ GIT_CEILING_DIRECTORIES: dirname(plain) });
+  try {
+    const { runWard } = await import('../src/ward-cli.js');
+    const err = { text: '', write(s) { this.text += s; } };
+    assert.equal(await runWard({ command: 'ward', action: 'install', kiro: true, claude: true }, { cwd: plain, env: w.env, out: err, err }), 1);
+    assert.equal(err.text, `not a git repository: ${plain}. Run graveyard from inside a repo.\n`);
+    assert.deepEqual(readdirSync(plain), []);
+  } finally { removeDir(plain); w.cleanup(); }
+});
