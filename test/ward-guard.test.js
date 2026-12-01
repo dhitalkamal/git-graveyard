@@ -91,3 +91,10 @@ test('the timer does not keep the process alive', async () => {
     assert.ok(Date.now() - t0 < 8000);
   } finally { removeDir(dir); w.cleanup(); }
 });
+
+test('an error thrown inside judge is caught, warned about and returned', () => inRepo(async ({ lines, run }) => {
+  const r = await run(null);
+  assert.deepEqual(r, { saved: [] });
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /^graveyard: ward failed: .+\. The command runs anyway\.$/);
+}));

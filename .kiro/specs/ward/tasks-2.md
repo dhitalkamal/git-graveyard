@@ -45,7 +45,7 @@ Continues tasks.md. The rules and the build order there hold here.
     longer than the limit"
   - Then "a value that is not a positive integer is ignored", "the temp directory is
     gone", "the timer does not keep the process alive".
-- [ ] 8.9 ward-guard.js never throws
+- [x] 8.9 ward-guard.js never throws
   - Covers: R12.6
   - First failing test: test/ward-guard.test.js "an error thrown inside judge is
     caught, warned about and returned"
