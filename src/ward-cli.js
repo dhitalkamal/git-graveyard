@@ -1,5 +1,5 @@
 import { snapshot as takeSnapshot } from './ward-snapshot.js';
-import { formatSnapshot, formatUnreadable } from './ward-format.js';
+import { formatInstall, formatSnapshot, formatUnreadable } from './ward-format.js';
 import { GitMissing, NotARepo } from './git.js';
 import { UsageError } from './usage-error.js';
 import { WardError } from './ward-errors.js';
@@ -26,6 +26,10 @@ export async function runWard(args, { cwd = process.cwd(), out = process.stdout,
       const r = await snapshot({ dir: cwd, reason: args.reason, env });
       if (r.unreadable?.length) err.write(formatUnreadable(r.unreadable));
       out.write(formatSnapshot(r));
+    }
+    if (args.action === 'install') {
+      const { install } = await import('./ward-install.js');
+      out.write(formatInstall(await install({ dir: cwd, kiro: args.kiro, claude: args.claude, env })));
     }
     if (args.action === 'run') return await (await import('./ward-run.js')).runCommand(args.words, { cwd, env, err });
     return 0;

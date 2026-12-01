@@ -20,6 +20,13 @@ export class NoDirectory extends WardError {
   }
 }
 
+export class InstallFailed extends WardError {
+  constructor(path, why) {
+    super(`${path} is not valid JSON: ${why}. Fix the file, then run install again.`);
+    this.name = 'InstallFailed';
+  }
+}
+
 // a bug, not a user error: the ward asked for a git command it must never run
 export class GitRefused extends Error {
   constructor(args, who) {

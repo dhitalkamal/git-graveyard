@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { openWardRepo } from './ward-read.js';
+import { InstallFailed } from './ward-errors.js';
 
 const COMMAND = 'graveyard ward hook || true';
 
@@ -23,6 +24,27 @@ const serialize = (value) => `${JSON.stringify(value, null, 2).replace(/[^\x20-\
 
 const hasHook = (entries) => entries.some((e) => (e?.hooks ?? []).some((h) => String(h?.command).includes('graveyard ward hook')));
 
+const kindOf = (v) => (Array.isArray(v) ? 'an array' : v === null ? 'null' : typeof v === 'object' ? 'an object' : `a ${typeof v}`);
+
+// the parsed settings with hooks.PreToolUse in place; throws InstallFailed and writes nothing on a wrong shape
+function readSettings(path) {
+  let settings = {};
+  if (existsSync(path)) {
+    try {
+      settings = JSON.parse(readFileSync(path, 'utf8'));
+    } catch (e) {
+      throw new InstallFailed(path, e.message);
+    }
+  }
+  const plain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  if (!plain(settings)) throw new InstallFailed(path, `the top value is ${kindOf(settings)}, not an object`);
+  if (settings.hooks !== undefined && !plain(settings.hooks)) throw new InstallFailed(path, `"hooks" is ${kindOf(settings.hooks)}, not an object`);
+  settings.hooks ??= {};
+  if (settings.hooks.PreToolUse !== undefined && !Array.isArray(settings.hooks.PreToolUse)) throw new InstallFailed(path, `"hooks.PreToolUse" is ${kindOf(settings.hooks.PreToolUse)}, not an array`);
+  settings.hooks.PreToolUse ??= [];
+  return settings;
+}
+
 // dir: any directory in the repo. Returns [{ path, result }]
 export async function install({ dir, kiro = false, claude = false, env = process.env }) {
   const repo = await openWardRepo(dir, { env });
@@ -40,9 +62,7 @@ export async function install({ dir, kiro = false, claude = false, env = process
   }
   if (claude) {
     const path = join(repo.top, '.claude', 'settings.json');
-    const settings = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
-    settings.hooks ??= {};
-    settings.hooks.PreToolUse ??= [];
+    const settings = readSettings(path);
     if (hasHook(settings.hooks.PreToolUse)) done.push({ path, result: 'already installed' });
     else {
       settings.hooks.PreToolUse.push(CLAUDE_ENTRY);

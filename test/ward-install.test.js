@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { install } from '../src/ward-install.js';
+import { InstallFailed, WardError } from '../src/ward-errors.js';
 import { makeWardEnv } from './fixtures/ward-env.js';
 import { makeRepo, removeDir } from './fixtures/repo.js';
 
@@ -82,4 +83,23 @@ test('a graveyard-ward.json with other content is replaced and the result says u
   const r = await add({ kiro: true });
   assert.deepEqual(r, [{ path: kiroPath, result: 'updated' }]);
   assert.equal(readFileSync(kiroPath, 'utf8'), good);
+}));
+
+test('a settings.json that is not JSON, or is an array, is left as it was, the message names the file and says to fix it, and the code is 1', () => inRepo(async ({ dir, env, claudePath, add }) => {
+  mkdirSync(join(dir, '.claude'));
+  const bad = ['{"hooks": ', '[]', '"text"', '{"hooks": []}', '{"hooks": {"PreToolUse": {}}}'];
+  for (const text of bad) {
+    writeFileSync(claudePath, text);
+    await assert.rejects(add({ claude: true }), (e) => {
+      assert.ok(e instanceof InstallFailed);
+      assert.ok(e instanceof WardError);
+      assert.match(e.message, new RegExp(`^${claudePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} is not valid JSON: .+\\. Fix the file, then run install again\\.$`));
+      return true;
+    }, text);
+    assert.equal(readFileSync(claudePath, 'utf8'), text);
+  }
+  const { runWard } = await import('../src/ward-cli.js');
+  const err = { text: '', write(s) { this.text += s; } };
+  assert.equal(await runWard({ command: 'ward', action: 'install', kiro: false, claude: true }, { cwd: dir, env, out: err, err }), 1);
+  assert.match(err.text, /Fix the file, then run install again\.\n$/);
 }));

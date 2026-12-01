@@ -151,7 +151,7 @@ Continues tasks.md. The rules and the build order there hold here.
   - Covers: R9.5
   - First failing test: test/ward-install.test.js "a graveyard-ward.json with other
     content is replaced and the text says updated"
-- [ ] 10.6 install refuses a broken settings file
+- [x] 10.6 install refuses a broken settings file
   - Covers: R9.7
   - First failing test: test/ward-install.test.js "a settings.json that is not
     JSON, or is an array, is left as it was, the message names the file and says to
