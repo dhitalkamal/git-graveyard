@@ -43,7 +43,7 @@ Existing tests pass unchanged after each one.
 
 At the end of this section graveyard ui lists graves as plain HTML. No three.js yet.
 
-- [ ] 2.1 ui-args.js reads --port and --no-open
+- [x] 2.1 ui-args.js reads --port and --no-open
   - Covers: R1.4, R1.6. Design: Command line
   - First failing test: test/ui-args.test.js "default port is 4747 and open is true"
   - Then: --port 5000, --no-open, port 0, 70000 and "abc" give the usage message
