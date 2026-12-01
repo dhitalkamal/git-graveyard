@@ -90,3 +90,9 @@ test('ward snapshot, run, hook, install, shim, unshim, list and delete parse; an
   assert.throws(() => parseArgs(['ward', 'delete', 'a', 'b']), { name: 'UsageError' });
   assert.throws(() => parseArgs(['ward', 'shim', '--dir']), { name: 'UsageError', message: /--dir needs a folder/ });
 });
+
+test('ui parses its options and unknown ones name the valid ones', () => {
+  assert.deepEqual(parseArgs(['ui', '--port', '5000', '--no-open']), { command: 'ui', options: { port: 5000, open: false } });
+  assert.deepEqual(parseArgs(['ui']), { command: 'ui', options: { port: 4747, open: true } });
+  assert.throws(() => parseArgs(['ui', '--x']), /unknown option --x\. Valid: --port, --no-open/);
+});

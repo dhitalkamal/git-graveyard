@@ -1,12 +1,13 @@
 import { SORTS } from './filters.js';
 import { UsageError } from './usage-error.js';
 import { parseWardArgs } from './ward-args.js';
+import { parseUiArgs } from './ui-args.js';
 
 export { UsageError } from './usage-error.js';
 
 const BOOLEANS = ['--json', '--big', '--dying', '--remotes', '--no-ghosts', '--all'];
 export const SCAN_FLAGS = [...BOOLEANS, '--sort'];
-const COMMANDS = ['scan', 'show', 'revive', 'ward'];
+const COMMANDS = ['scan', 'show', 'revive', 'ward', 'ui'];
 
 const camel = (flag) => flag.slice(2).replace(/-(.)/g, (_, c) => c.toUpperCase());
 
@@ -57,5 +58,6 @@ export function parseArgs(argv) {
   if (first === 'show') return parseShow(rest);
   if (first === 'revive') return parseRevive(rest);
   if (first === 'ward') return parseWardArgs(rest);
+  if (first === 'ui') return { command: 'ui', options: parseUiArgs(rest) };
   throw new UsageError(`unknown command ${first}. Valid: ${COMMANDS.join(', ')}`);
 }

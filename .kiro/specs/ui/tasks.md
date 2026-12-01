@@ -48,7 +48,7 @@ At the end of this section graveyard ui lists graves as plain HTML. No three.js 
   - First failing test: test/ui-args.test.js "default port is 4747 and open is true"
   - Then: --port 5000, --no-open, port 0, 70000 and "abc" give the usage message
     (property: any integer 1..65535 is accepted)
-- [ ] 2.2 args.js and cli.js route the ui command
+- [x] 2.2 args.js and cli.js route the ui command
   - Covers: R1.1. Design: Command line
   - First failing test: test/args.test.js "graveyard ui --port 5000 parses to command
     ui"; test/cli.test.js "run ui calls the injected ui starter"
