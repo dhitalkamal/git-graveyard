@@ -227,7 +227,7 @@ Continues tasks.md. The rules and the build order there hold here.
 
 ## 15. Spec sync and a real run, before the shim
 
-- [ ] 15.1 the scanner spec says what the parser does
+- [x] 15.1 the scanner spec says what the parser does
   - Covers: R14.1, R14.4
   - First failing test: test/spec-sync.test.js "scanner requirements.md and
     design.md name 'ward snapshot:' and 'detached at'"

@@ -43,3 +43,11 @@ test('docs/build-journal.md has a second ward entry that names run, hook and ins
   assert.match(entry, /ward delete/);
   assert.match(entry, /What the tests found/);
 });
+
+test("scanner requirements.md and design.md name 'ward snapshot:' and 'detached at'", () => {
+  for (const name of ['requirements.md', 'design.md']) {
+    const text = read(name);
+    assert.match(text, /ward snapshot:/, `${name} names the reason subject`);
+    assert.match(text, /detached at/, `${name} names the detached body`);
+  }
+});

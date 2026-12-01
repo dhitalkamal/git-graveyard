@@ -221,10 +221,12 @@ read. The seance reads the remaining HEAD text files under the same limits, buil
 ghost and scores shared / (ghost lines + file lines - shared). Best score of 0.40
 or more is the guess (R4.5).
 
-Ward snapshots (R5). Refs under refs/graveyard/ward/. The ward spec will write the
-subject "ward: <command>" and a body line "on branch <name>". The scanner reads
-both. The killer is the command, else "ward snapshot"; the headline is "Saved
-before <command>", else "Ward snapshot"; origin is the branch, else null. died-at
+Ward snapshots (R5). Refs under refs/graveyard/ward/. The ward code writes the
+subject "ward: <command>", "ward snapshot: <reason>" or "ward snapshot", and a body
+line "on branch <name>" or "detached at <sha7>". The scanner reads all of them
+(wards.js parseWard). The killer is the command, else "ward snapshot"; the headline
+is "Saved before <command>", else "Ward snapshot: <reason>", else "Ward snapshot";
+origin is the branch, else null (null for "detached at"). died-at
 is the committer date. Files come from the diff to the first parent (the empty tree
 for a root commit). A ward ref whose commit is missing is skipped. The ward grave
 sets timeLeft (never) and state (fresh) itself; time-left.js leaves it alone.
