@@ -127,7 +127,7 @@ Continues tasks.md. The rules and the build order there hold here.
 
 ## 10. graveyard ward install
 
-- [ ] 10.1 install --kiro
+- [x] 10.1 install --kiro
   - Covers: R9.1, R9.13
   - First failing test: test/ward-install.test.js "install --kiro writes
     .kiro/hooks/graveyard-ward.json with name graveyard-ward, trigger PreToolUse,
