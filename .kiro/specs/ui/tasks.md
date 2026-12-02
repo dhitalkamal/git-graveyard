@@ -181,7 +181,7 @@ Pure files under src/ui/, no three, no DOM.
   - Then: view order equals sortGraves for newest, dying and biggest (property);
     changing the tab closes the panel when the picked grave is gone and keeps it
     when it is still shown; the store never touches storage
-- [ ] 6.2 state.js keyboard moves for the list
+- [x] 6.2 state.js keyboard moves for the list
   - Covers: R7.1. Design: list view and state
   - First failing test: test/ui-state.test.js "Down from the last row stays on it;
     Home goes to row 0; Escape closes the panel"

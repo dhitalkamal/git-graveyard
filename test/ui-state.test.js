@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import fc from 'fast-check';
-import { createStore, TABS } from '../src/ui/state.js';
+import { createStore, TABS, listKey } from '../src/ui/state.js';
 import { sortGraves } from '../src/sort.js';
 
 const DAY = 86400000;
@@ -76,4 +76,28 @@ test('[R6.3] property: view order equals sortGraves for newest, dying and bigges
 test('[R6.6] the store never touches storage, cookies or the url', () => {
   const text = readFileSync(new URL('../src/ui/state.js', import.meta.url), 'utf8');
   assert.doesNotMatch(text, /localStorage|sessionStorage|document\.cookie|location|history\.|indexedDB|fetch\(/);
+});
+
+test('[R7.1] Down from the last row stays on it; Home goes to row 0; Escape closes the panel', () => {
+  assert.deepEqual(listKey('ArrowDown', { index: 3, count: 4 }), { index: 3 });
+  assert.deepEqual(listKey('ArrowDown', { index: 1, count: 4 }), { index: 2 });
+  assert.deepEqual(listKey('ArrowUp', { index: 0, count: 4 }), { index: 0 });
+  assert.deepEqual(listKey('ArrowUp', { index: 2, count: 4 }), { index: 1 });
+  assert.deepEqual(listKey('Home', { index: 3, count: 4 }), { index: 0 });
+  assert.deepEqual(listKey('End', { index: 0, count: 4 }), { index: 3 });
+  assert.deepEqual(listKey('Enter', { index: 2, count: 4 }), { index: 2, action: 'open' });
+  assert.deepEqual(listKey('Escape', { index: 2, count: 4 }), { index: 2, action: 'close' });
+  assert.equal(listKey('a', { index: 2, count: 4 }), null);
+  assert.equal(listKey('ArrowDown', { index: 0, count: 0 }), null);
+});
+
+test('[R7.1] property: the index always stays inside the list', () => {
+  const keys = fc.constantFrom('ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 'Escape');
+  fc.assert(fc.property(fc.integer({ min: 1, max: 50 }), fc.array(keys, { maxLength: 30 }), (count, seq) => {
+    let index = 0;
+    for (const k of seq) {
+      index = listKey(k, { index, count }).index;
+      assert.ok(index >= 0 && index < count);
+    }
+  }));
 });

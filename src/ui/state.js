@@ -56,3 +56,18 @@ export function createStore() {
     },
   };
 }
+
+// one key press in the list -> the new row index and an optional action
+export function listKey(key, { index, count }) {
+  if (!count) return null;
+  const last = count - 1;
+  const moves = {
+    ArrowDown: () => ({ index: Math.min(last, index + 1) }),
+    ArrowUp: () => ({ index: Math.max(0, index - 1) }),
+    Home: () => ({ index: 0 }),
+    End: () => ({ index: last }),
+    Enter: () => ({ index, action: 'open' }),
+    Escape: () => ({ index, action: 'close' }),
+  };
+  return moves[key] ? moves[key]() : null;
+}
