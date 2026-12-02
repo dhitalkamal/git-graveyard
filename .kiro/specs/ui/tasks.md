@@ -95,7 +95,7 @@ All guards come before any POST route.
   - Then one test per case: %2e%2e, %2E, backslash, null byte, double slash,
     unknown name, a directory name; and "the static list equals the files in
     src/ui"
-- [ ] 3.4 vendor files come from node_modules, OrbitControls import is rewritten
+- [x] 3.4 vendor files come from node_modules, OrbitControls import is rewritten
   - Covers: R2.5, R2.7. Design: Server security
   - First failing test: test/ui-static.test.js "OrbitControls.js has no bare
     import of three after the rewrite"

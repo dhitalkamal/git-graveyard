@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 
 const UI = new URL('./ui/', import.meta.url);
 const SRC = new URL('./', import.meta.url);
@@ -15,13 +17,25 @@ export const UI_FILES = {
 // shared pure files that the page imports from src
 const SHARED = { 'duration.js': new URL('duration.js', SRC) };
 
+// three's exports map hides package.json; its main file sits in build/
+const THREE = new URL('../', pathToFileURL(createRequire(import.meta.url).resolve('three')));
+const VENDOR = {
+  'vendor/three/three.module.js': new URL('build/three.module.js', THREE),
+  'vendor/three/three.core.js': new URL('build/three.core.js', THREE),
+  'vendor/three/OrbitControls.js': new URL('examples/jsm/controls/OrbitControls.js', THREE),
+};
+
+// the page has no import map (csp blocks inline scripts), so the one bare import is pointed at the served file
+const rewrite = (text) => text.replace(/from 'three';/g, "from '/vendor/three/three.module.js';");
+
 // url path -> file. an exact match is the only way in; nothing is joined from the request
-const FILES = new Map(Object.entries({ ...UI_FILES, ...SHARED }).map(([name, url]) => [`/${name}`, url]));
+const FILES = new Map(Object.entries({ ...UI_FILES, ...SHARED, ...VENDOR }).map(([name, url]) => [`/${name}`, url]));
 
 export const staticFor = (path) => FILES.get(path) ?? null;
 
 export async function sendStatic(path, res) {
   const type = TYPES[path.split('.').pop()];
   res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
-  res.end(await readFile(FILES.get(path)));
+  const body = await readFile(FILES.get(path));
+  res.end(path.endsWith('/OrbitControls.js') ? rewrite(body.toString('utf8')) : body);
 }

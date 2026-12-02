@@ -54,3 +54,25 @@ test('the static list equals the files in src/ui', () => {
   const onDisk = readdirSync(new URL('../src/ui/', import.meta.url)).filter((f) => f !== 'index.html').sort();
   assert.deepEqual(served, onDisk);
 });
+
+// statement-level imports only; a doc comment that shows an import is not code
+const bareImports = (text) => [...text.matchAll(/^(?:import|export|\}).*?from\s*['"]([^'"]+)['"];?\s*$/gm)].map((m) => m[1])
+  .filter((s) => !s.startsWith('/') && !s.startsWith('./') && !s.startsWith('../'));
+
+test('[R2.7] three.module.js, three.core.js and OrbitControls.js come from node_modules as javascript', async () => {
+  for (const name of ['three.module.js', 'three.core.js', 'OrbitControls.js']) {
+    const r = await get(ui.port, `/vendor/three/${name}`);
+    assert.equal(r.status, 200, name);
+    assert.match(r.headers['content-type'], /^text\/javascript/, name);
+    assert.ok(r.text.length > 1000, name);
+  }
+});
+
+test('[R2.7] OrbitControls.js has no bare import of three after the rewrite', async () => {
+  const r = await get(ui.port, '/vendor/three/OrbitControls.js');
+  assert.deepEqual(bareImports(r.text), []);
+  assert.match(r.text, /from '\/vendor\/three\/three\.module\.js'/);
+  for (const name of ['three.module.js', 'three.core.js']) {
+    assert.deepEqual(bareImports((await get(ui.port, `/vendor/three/${name}`)).text), [], name);
+  }
+});
