@@ -2,6 +2,7 @@ import { scan as scanRepo } from './scan.js';
 import { revive as reviveRepo } from './revive.js';
 import { toJson as reviveJson } from './revive-format.js';
 import { readId, findOne, graveDetail, pageGraves } from './ui-detail.js';
+import { ReviveError } from './revive-errors.js';
 
 export function sendJson(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -22,10 +23,22 @@ async function oneGrave(res, raw, { dir, now, scan = scanRepo }) {
   return sendJson(res, 200, await graveDetail(dir, found.grave));
 }
 
-async function raise(res, raw, { dir, now, revive = reviveRepo }) {
+async function raise(res, raw, ctx) {
+  const { dir, now, scan = scanRepo, revive = reviveRepo } = ctx;
   const id = readId(raw);
   if (!id) return sendJson(res, 404, { error: 'not a grave id. Reload the page to see the graves.' });
-  return sendJson(res, 200, reviveJson(await revive(dir, id, { now: now(), warn() {} })));
+  if (ctx.reviving) return sendJson(res, 409, { error: 'a revive is already running. Wait and try again.' });
+  ctx.reviving = true;
+  try {
+    const found = findOne(await scan(dir, { now: now(), warn() {} }), id);
+    if (!found.grave) return sendJson(res, found.status, found.body);
+    return sendJson(res, 200, reviveJson(await revive(dir, found.grave.id, { now: now(), warn() {} })));
+  } catch (e) {
+    if (e instanceof ReviveError) return sendJson(res, 409, { error: e.message });
+    return sendJson(res, 500, { error: `revive failed. Run graveyard revive ${id} in a terminal.` });
+  } finally {
+    ctx.reviving = false;
+  }
 }
 
 const ONE = /^\/api\/graves\/([^/]+)$/;

@@ -132,7 +132,7 @@ All guards come before any POST route.
     id, kind, target and next equal to nextCommands"
   - Then: "[R4.8] HEAD, index bytes and git status are the same after the POST";
     the grave JSON carries branchBase
-- [ ] 4.5 revive errors map to status codes, one revive at a time
+- [x] 4.5 revive errors map to status codes, one revive at a time
   - Covers: R4.6, R3.7. Design: Routes
   - First failing test: test/ui-revive.test.js "a pruned grave answers 409 with the
     revive message and creates nothing"

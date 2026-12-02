@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { startServer } from '../src/ui-server.js';
 import { scan } from '../src/scan.js';
 import { nextCommands } from '../src/revive-format.js';
+import { Pruned } from '../src/revive-errors.js';
 import { buildDisasters } from './fixtures/disasters.js';
 import { removeDir, git } from './fixtures/repo.js';
 import { get } from './fixtures/ui-http.js';
@@ -59,4 +60,64 @@ test('next equals nextCommands for the same result', async () => {
   const r = await post(id);
   assert.equal(r.status, 200, r.text);
   assert.deepEqual(r.json.next, nextCommands({ ...r.json, unborn: false, commitCount: 1, base: null }));
+});
+
+async function withServer(revive, fn, scan = async () => [{ id: 'c:abc1234', key: 'abc1234'.padEnd(40, '0'), kind: 'lost-commits' }]) {
+  const srv = await startServer({ dir: fx.dir, port: 0, revive, scan });
+  try {
+    await fn(srv);
+  } finally {
+    await srv.close();
+  }
+}
+
+test('[R4.6] a pruned grave answers 409 with the revive message and creates nothing', async () => {
+  const refs = git(fx.dir, 'for-each-ref');
+  await withServer(async (dir, id) => { throw new Pruned(id, 'abc1234'.padEnd(40, '0')); }, async (srv) => {
+    const r = await post('c:abc1234', srv);
+    assert.equal(r.status, 409);
+    assert.deepEqual(r.json, { error: 'cannot revive c:abc1234: object abc1234 was pruned by git. Nothing was created.' });
+  });
+  assert.equal(git(fx.dir, 'for-each-ref'), refs);
+});
+
+test('[R4.6] no match is 404 and an ambiguous id is 409, before revive runs', async () => {
+  let calls = 0;
+  const two = async () => [{ id: 'c:abcd111', key: 'abcd111'.padEnd(40, '1'), kind: 'lost-commits' },
+    { id: 'c:abcd222', key: 'abcd222'.padEnd(40, '2'), kind: 'lost-commits' }];
+  await withServer(async () => { calls += 1; }, async (srv) => {
+    assert.equal((await post('c:0000000', srv)).status, 404);
+    const amb = await post('abcd', srv);
+    assert.equal(amb.status, 409);
+    assert.match(amb.json.error, /^abcd matches: c:abcd111, c:abcd222\. Pick one\.$/);
+  }, two);
+  assert.equal(calls, 0);
+});
+
+test('[R4.7] a second POST during a slow revive gets 409 already running', async () => {
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  let calls = 0;
+  const slow = async (dir, id) => { calls += 1; await gate; return { branch: 'graveyard/x', id, kind: 'lost-commits', target: 'abc1234'.padEnd(40, '0'), unborn: true }; };
+  await withServer(slow, async (srv) => {
+    const first = post('c:abc1234', srv);
+    await new Promise((r) => setTimeout(r, 50));
+    const second = await post('c:abc1234', srv);
+    assert.equal(second.status, 409);
+    assert.deepEqual(second.json, { error: 'a revive is already running. Wait and try again.' });
+    release();
+    assert.equal((await first).status, 200);
+    assert.equal(calls, 1);
+    assert.equal((await post('c:abc1234', srv)).status, 200, 'the lock is let go after the first one ends');
+  });
+});
+
+test('[R3.7] an unknown revive error gives the short message and no stack; the lock is let go', async () => {
+  await withServer(async () => { throw new Error('boom at /secret/path.js:9'); }, async (srv) => {
+    for (let i = 0; i < 2; i += 1) {
+      const r = await post('c:abc1234', srv);
+      assert.equal(r.status, 500);
+      assert.deepEqual(r.json, { error: 'revive failed. Run graveyard revive c:abc1234 in a terminal.' });
+    }
+  });
 });
