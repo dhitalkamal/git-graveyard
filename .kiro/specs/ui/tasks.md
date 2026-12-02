@@ -88,7 +88,7 @@ All guards come before any POST route.
   - First failing test: test/ui-guard.test.js "[R2.3] POST with no token is 403"
   - Then: wrong token, wrong length token, wrong Origin, DELETE and PUT (405),
     right token and Origin pass; a spy shows timingSafeEqual is used
-- [ ] 3.3 ui-static.js serves the fixed list and refuses anything else
+- [x] 3.3 ui-static.js serves the fixed list and refuses anything else
   - Covers: R2.5. Design: Server security
   - First failing test: test/ui-static.test.js "[R2.5] /vendor/three/../../package.json
     is 404 and no file was read"

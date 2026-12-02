@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { route, sendJson } from './ui-routes.js';
-import { hasStatic, sendStatic } from './ui-static.js';
+import { staticFor, sendStatic } from './ui-static.js';
 import { randomBytes } from 'node:crypto';
 import { checkRequest } from './ui-guard.js';
 
@@ -18,7 +18,7 @@ async function handle(req, res, ctx) {
     return;
   }
   if (await route(req, res, ctx)) return;
-  if (req.method === 'GET' && hasStatic(path)) return sendStatic(path, res);
+  if (req.method === 'GET' && staticFor(path)) return sendStatic(path, res);
   if (req.method === 'GET' && req.url === '/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(await readFile(INDEX));
