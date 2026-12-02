@@ -1,6 +1,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import fc from 'fast-check';
 import { startServer } from '../src/ui-server.js';
+import { capFiles, CAP } from '../src/ui-detail.js';
 import { scan } from '../src/scan.js';
 import { buildDisasters } from './fixtures/disasters.js';
 import { removeDir } from './fixtures/repo.js';
@@ -82,4 +84,40 @@ test('a bad id text is 404 and never reaches the scan', async () => {
   } finally {
     await other.close();
   }
+});
+
+const fileOf = (path, lines, { binary = false } = {}) => ({
+  path, binary, added: lines, removed: 0,
+  diff: binary ? `diff --git a/${path} b/${path}\nBinary files differ\n` : `diff --git a/${path} b/${path}\n@@ -0,0 +1,${lines} @@\n${'+x'.repeat(1).concat('\n').repeat(lines)}`,
+});
+
+test('[R3.4] a 300 KiB diff is cut near 200 KiB with truncated and omittedLines', () => {
+  const big = fileOf('big.txt', 100000);
+  const out = capFiles([fileOf('a.txt', 3), big, fileOf('c.txt', 5)], CAP);
+  const size = out.files.reduce((n, f) => n + Buffer.byteLength(f.diff ?? ''), 0);
+  assert.ok(size <= CAP && size > CAP - 1000, String(size));
+  assert.equal(out.truncated, true);
+  assert.equal(out.files[0].diff, fileOf('a.txt', 3).diff);
+  assert.ok(out.files[1].diff.endsWith('\n'), 'cut at a line break');
+  assert.equal(out.files[1].cut, true);
+  assert.deepEqual([out.files[2].diff, out.files[2].omitted], [null, true]);
+  const kept = out.files[1].diff.split('\n').length - 1;
+  assert.equal(out.omittedLines, 100000 + 2 - kept + 7);
+});
+
+test('[R3.5] a binary file gives binary true and diff null', () => {
+  const out = capFiles([fileOf('x.png', 0, { binary: true })], CAP);
+  assert.deepEqual([out.files[0].binary, out.files[0].diff, out.truncated], [true, null, false]);
+});
+
+test('[R3.4] property: the diff text in the answer never exceeds the cap', () => {
+  const f = fc.tuple(fc.stringMatching(/^[a-z]{1,5}$/), fc.nat(400), fc.boolean())
+    .map(([p, n, b]) => fileOf(p, n, { binary: b }));
+  fc.assert(fc.property(fc.array(f, { maxLength: 8 }), fc.integer({ min: 10, max: 3000 }), (files, cap) => {
+    const out = capFiles(files, cap);
+    const size = out.files.reduce((n, x) => n + Buffer.byteLength(x.diff ?? ''), 0);
+    assert.ok(size <= cap);
+    assert.equal(out.files.length, files.length);
+    assert.equal(out.truncated, out.omittedLines > 0);
+  }));
 });

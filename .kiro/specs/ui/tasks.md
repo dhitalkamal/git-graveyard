@@ -116,7 +116,7 @@ All guards come before any POST route.
     for a lost commits grave"
   - Then: 404 for no match, 409 naming the ids for an ambiguous id, 500 with a short
     message and no stack when scan throws, and a bad id text is 404
-- [ ] 4.2 detail cuts big diffs and marks binary files
+- [x] 4.2 detail cuts big diffs and marks binary files
   - Covers: R3.4, R3.5. Design: Routes
   - First failing test: test/ui-detail.test.js "a 300 KiB diff is cut near 200 KiB
     with truncated and omittedLines"
