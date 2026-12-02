@@ -70,3 +70,6 @@ h1 { font-size: 18px; margin: 12px 16px; }
 @media (min-width: 721px) {
   body.panel-open { padding-right: min(560px, 100%); }
 }
+/* above the sticky scene */
+#hover { z-index: 6; }
+.panel { z-index: 3; }
