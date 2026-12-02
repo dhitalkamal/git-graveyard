@@ -4,7 +4,8 @@ import { sceneLabel } from './scene-boot.js';
 import { visualFor } from './visual.js';
 import { layoutFor, gliding, glideAt } from './layout.js';
 import { instanceData, makeStones, placeStones, RISE } from './stones.js';
-import { buildNight, fogOffset } from './night.js';
+import { buildNight, fogOffset, placeMoon } from './night.js';
+import { beamTexture } from './glow.js';
 import { createLoop, pulseValue, raisePlan } from './effects.js';
 import { SCENE } from './palette.js';
 import { attachPicking } from './pick.js';
@@ -114,6 +115,8 @@ export function createScene(holder, store) {
     orbit.target.set(...cam.target);
     camera.position.set(...cam.position);
     orbit.update();
+    camera.updateMatrixWorld();
+    placeMoon(THREE, night.moon, camera);
   };
 
   const rebuild = () => {
@@ -181,10 +184,16 @@ export function createScene(holder, store) {
     },
   });
   // the beam of light over a stone that is being raised
-  const beamPart = (r0, r1) => new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, 14, 32, 1, true),
-    new THREE.MeshBasicMaterial({ color: SCENE.beam, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  // two planes that turn to the camera; the alpha map softens the sides and fades the top
+  const beamMap = beamTexture(THREE);
+  const beamPart = (w) => {
+    const g = new THREE.PlaneGeometry(w, 12);
+    g.translate(0, 6, 0);
+    return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: SCENE.beam, transparent: true, opacity: 0,
+      alphaMap: beamMap, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  };
   const beam = new THREE.Group();
-  const beamParts = [[beamPart(1.1, 0.75), 0.14], [beamPart(0.5, 0.35), 0.3]];
+  const beamParts = [[beamPart(3.2), 0.5], [beamPart(1.2), 0.8]];
   for (const [m] of beamParts) beam.add(m);
   beam.visible = false;
   scene.add(beam);
@@ -208,7 +217,8 @@ export function createScene(holder, store) {
           placeStones(THREE, stones, data);
           beam.visible = now.beam > 0;
           for (const [m, peak] of beamParts) m.material.opacity = peak * now.beam;
-          beam.position.set(st.x, 7, st.z);
+          beam.position.set(st.x, 0, st.z);
+          beam.rotation.y = Math.atan2(camera.position.x - st.x, camera.position.z - st.z);
         }
         if (now.done) {
           r.done = true;

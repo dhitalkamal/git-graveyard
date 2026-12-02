@@ -17,6 +17,7 @@ export const UI_FILES = {
   'diff-view.js': new URL('diff-view.js', UI),
   'effects.js': new URL('effects.js', UI),
   'framing.js': new URL('framing.js', UI),
+  'glow.js': new URL('glow.js', UI),
   'layout.js': new URL('layout.js', UI),
   'list-rows.js': new URL('list-rows.js', UI),
   'list.js': new URL('list.js', UI),

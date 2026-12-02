@@ -1,4 +1,5 @@
 import { COLORS, SCENE } from './palette.js';
+import { haloTexture } from './glow.js';
 
 export function nightSettings() {
   return {
@@ -40,14 +41,20 @@ export function buildNight(THREE, scene, s = nightSettings()) {
   scene.background = new THREE.Color(s.background);
   scene.fog = new THREE.FogExp2(s.fog.color, s.fog.density);
 
-  const moon = new THREE.DirectionalLight(s.moon.color, s.moon.intensity);
-  moon.position.set(...s.moon.position);
-  scene.add(moon, new THREE.HemisphereLight(s.hemi.sky, s.hemi.ground, s.hemi.intensity));
+  const moonLight = new THREE.DirectionalLight(s.moon.color, s.moon.intensity);
+  moonLight.position.set(...s.moon.position);
+  scene.add(moonLight, new THREE.HemisphereLight(s.hemi.sky, s.hemi.ground, s.hemi.intensity));
 
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.MeshBasicMaterial({ color: s.moon.color, fog: false }));
-  disc.position.set(-18, 8, -55);
-  disc.lookAt(0, 4, 11);
-  scene.add(disc);
+  // sprites always face the camera, so the moon stays round from any angle
+  const halo = haloTexture(THREE);
+  const sprite = (size, opacity, alphaMap) => {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ color: s.moon.color, opacity, transparent: true, fog: false, depthWrite: false, alphaMap }));
+    m.scale.set(size, size, 1);
+    return m;
+  };
+  const moon = new THREE.Group();
+  moon.add(sprite(11, 0.3, halo), sprite(4.4, 1, haloTexture(THREE, 64, 0.92)));
+  scene.add(moon);
 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(s.ground.size, s.ground.size),
     new THREE.MeshStandardMaterial({ color: s.ground.color, roughness: 1 }));
@@ -59,5 +66,17 @@ export function buildNight(THREE, scene, s = nightSettings()) {
   fog.rotation.x = -Math.PI / 2;
   fog.position.y = 0.25;
   scene.add(fog);
-  return { fogLayer: fog };
+  return { fogLayer: fog, moon };
+}
+
+// the moon sits high on the left of the framed view, far behind the stones
+export function placeMoon(THREE, moon, camera) {
+  const fw = new THREE.Vector3();
+  camera.getWorldDirection(fw);
+  const right = new THREE.Vector3().crossVectors(fw, camera.up).normalize();
+  const up = new THREE.Vector3().crossVectors(right, fw).normalize();
+  const far = 70;
+  const half = far * Math.tan((camera.fov * Math.PI) / 360);
+  moon.position.copy(camera.position).addScaledVector(fw, far)
+    .addScaledVector(up, half * 0.72).addScaledVector(right, -half * camera.aspect * 0.6);
 }

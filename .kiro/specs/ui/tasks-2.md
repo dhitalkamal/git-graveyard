@@ -14,12 +14,12 @@ Requirements are in requirements.md, R11 to R13.
   - First failing test: test/ui-framing.test.js "one row of 7 stones fills most of
     the width; the target is the middle of the stones"
   - Then property: every stone is inside the view for any row count and aspect
-- [ ] P2 a round moon with a soft halo
+- [x] P2 a round moon with a soft halo
   - Covers: R11.2. Pure: src/ui/glow.js radialAlpha(n) for the halo texture
   - First failing test: test/ui-glow.test.js "radialAlpha is 1 at the centre, 0 at
     the edge, and never rises outward"
   - Then: the moon is a camera-facing sprite, round from any orbit angle (screenshot)
-- [ ] P3 a soft beam that fades out before the top of the view
+- [x] P3 a soft beam that fades out before the top of the view
   - Covers: R11.3. Pure: beamAlpha(u, v) in src/ui/glow.js
   - First failing test: test/ui-glow.test.js "beamAlpha is 0 at the side edges and
     at the top, and highest near the middle and the bottom"
