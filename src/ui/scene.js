@@ -4,6 +4,7 @@ import { visualFor } from './visual.js';
 import { layoutFor } from './layout.js';
 import { instanceData, makeStones } from './stones.js';
 import { buildNight } from './night.js';
+import { attachPicking } from './pick.js';
 
 // thin three code: draws what the pure modules return
 export function createScene(holder, store) {
@@ -19,6 +20,21 @@ export function createScene(holder, store) {
   const uniforms = { uPulse: { value: 0 } };
 
   let stones = {};
+  let places = new Map();
+  const ring = (color, opacity) => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity }));
+    m.rotation.x = -Math.PI / 2;
+    m.visible = false;
+    scene.add(m);
+    return m;
+  };
+  const pickRing = ring('#ffd166', 0.95);
+  const hoverRing = ring('#e6ebf5', 0.45);
+  const placeRing = (m, id) => {
+    const p = id && places.get(id);
+    m.visible = Boolean(p);
+    if (p) m.position.set(p.x, 0.3, p.z);
+  };
   const rebuild = () => {
     for (const mesh of Object.values(stones)) {
       scene.remove(mesh);
@@ -26,7 +42,7 @@ export function createScene(holder, store) {
       mesh.material.dispose();
     }
     const shown = store.view();
-    const places = layoutFor(shown);
+    places = layoutFor(shown);
     const now = store.get().generatedAt;
     stones = makeStones(THREE, instanceData(shown.map((g) => ({ id: g.id, look: visualFor(g, now), place: places.get(g.id) }))), uniforms);
     for (const mesh of Object.values(stones)) scene.add(mesh);
@@ -45,8 +61,20 @@ export function createScene(holder, store) {
   const update = () => {
     holder.setAttribute('aria-label', sceneLabel(store.view().length));
     rebuild();
+    placeRing(pickRing, store.get().picked);
     draw();
   };
+  attachPicking(THREE, {
+    canvas: renderer.domElement,
+    camera,
+    meshes: () => stones,
+    store,
+    card: document.getElementById('hover'),
+    onHover: (id) => {
+      placeRing(hoverRing, id === store.get().picked ? null : id);
+      draw();
+    },
+  });
   store.subscribe(update);
   update();
   resize();

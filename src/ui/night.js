@@ -45,7 +45,7 @@ export function buildNight(THREE, scene, s = nightSettings()) {
   scene.add(moon, new THREE.HemisphereLight(s.hemi.sky, s.hemi.ground, s.hemi.intensity));
 
   const disc = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.MeshBasicMaterial({ color: s.moon.color, fog: false }));
-  disc.position.set(-18, 11, -55);
+  disc.position.set(-18, 8, -55);
   disc.lookAt(0, 0, 0);
   scene.add(disc);
 

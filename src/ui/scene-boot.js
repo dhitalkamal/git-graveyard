@@ -3,7 +3,7 @@ import { sceneOff } from './messages.js';
 // the reason the 3D view cannot run, or null when it can
 export function sceneFailure({ webgl, error }) {
   if (!webgl) return sceneOff('WebGL is not available in this browser');
-  if (error) return sceneOff('three.js did not load');
+  if (error) return sceneOff('the 3D code did not load');
   return null;
 }
 

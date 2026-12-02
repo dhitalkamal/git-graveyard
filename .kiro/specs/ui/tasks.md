@@ -218,7 +218,7 @@ Thin three code. Logic stays in the files above.
   - Covers: R10.1, R10.3. Design: scene
   - First failing test: test/ui-night.test.js "nightSettings has fog, a moon light and
     a text-safe background from the palette" (pure settings object)
-- [ ] 7.4 pick.js hover card and click
+- [x] 7.4 pick.js hover card and click
   - Covers: R5.2, R5.3, R5.6, R7.3. Design: scene
   - First failing test: test/ui-pick.test.js "cardText(grave, now) has headline,
     kind tag, files and lines, and the estimate label; dying graves say dying"
