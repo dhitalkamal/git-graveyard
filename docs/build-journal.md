@@ -486,3 +486,38 @@ tall) where the top of a tall stone sat at the edge of the view. The fit ignored
 lean, which moves a stone's top sideways by up to height * sin(MAX_LEAN). The test
 now checks the leaning top and pins that seed (red first), and framing.js fits it.
 Fixed on fix/framing-lean; ui-01, ui-02 and ui-06 retaken.
+
+## 2026-12-02 - readme (branch chore/readme)
+
+Wrote README.md in the 11 sections asked for and filled in package.json (version 0.1.0,
+description, keywords, repository, homepage, bugs). Docs only; no src change.
+
+Every command in the README was run in ../graveyard-sandbox (rebuilt with npm run
+sandbox) before it was written down: scan and its flags, show, revive (text, --json, bad
+id), ward snapshot, ward run, ward hook, ward install --kiro and --claude, ui --no-open
+(GET / gave 200, a wrong Host header gave 403), and the manual ward delete with
+git update-ref -d. The outputs in the README are those outputs.
+
+What the run found:
+- graveyard ward list and graveyard ward shim print nothing and exit 0. The args parser
+  accepts them and no code handles them. graveyard ward delete prints a usage line.
+  They are not built; the README says so. Not fixed here.
+- graveyard ward snapshot prints "Kept until you run graveyard ward delete <id>", but
+  ward delete is not built. Not fixed here.
+- The GitHub main branch is the old build (11 files in src, different scan output).
+  npx github:dhitalkamal/git-graveyard and a plain git clone get that build, not
+  develop. Both lines in the README only match this README after develop reaches main
+  and is pushed.
+- The task asked for screenshots in docs/screenshots/after/. That folder does not
+  exist; the after set is docs/screenshots/ui-*.png, so the README uses ui-01-scene.png.
+- The demo link in the README is a placeholder until prompt 16.
+
+Hooks: counts not re-read in this step. The README quotes the last counts in this
+journal (guard-git 1790, style-check 1416, tests-on-stop 37).
+
+test/readme.test.js pinned the old README layout (a "Planned, not built yet" paragraph
+and a "## Cemetery" heading), so two tests went red when the README was rewritten. They
+now check the new layout: the Wards section, the "Git shim" and "Limits" subsections,
+the "graveyard ui" subsection, and a new test for the section order and the screenshot
+before the story. npm test: 630 of 630, three runs in a row in the agent's own shell
+and once under env -i HOME=... PATH=... TMPDIR=/tmp. Run it once in your plain shell.
