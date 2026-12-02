@@ -231,7 +231,7 @@ Thin three code. Logic stays in the files above.
 
 ## 8. Panel and raise
 
-- [ ] 8.1 panel.js Overview
+- [x] 8.1 panel.js Overview
   - Covers: R5.4, R5.6. Design: Panel
   - First failing test: test/ui-panel.test.js "overviewFields(grave) has origin,
     killer, died, files, lines, estimate and the commit lines as graveyard show

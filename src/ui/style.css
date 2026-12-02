@@ -49,3 +49,9 @@ h1 { font-size: 18px; margin: 12px 16px; }
 #hover .strong { font-weight: bold; }
 #hover .dying { color: #ff8a8a; }
 #controls [role="tablist"] { display: flex; flex-wrap: wrap; gap: 6px; }
+.panel .close { float: right; }
+.panel dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0; }
+.panel dt { color: #aab4c8; }
+.panel dd { margin: 0; }
+.panel h3 { font-size: 14px; margin: 12px 0 4px; color: #aab4c8; }
+.panel .tabs button[aria-selected="true"] { border-color: #ffd166; color: #ffd166; }
