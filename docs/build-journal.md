@@ -420,7 +420,7 @@ What the tests and screenshots found:
   was added that fails on it.
 - Tests that passed first time got a mutation check, and each one failed after that.
 
-Screenshots: docs/screenshots/ui-00 to ui-13, taken with a headless Chromium driven
+Screenshots: docs/screenshots/before/ui-00 to ui-13 (moved there on 2026-12-02), taken with a headless Chromium driven
 over the DevTools protocol from a scratch script, against npm run sandbox, an empty
 repo and a repo whose .git was removed under a running server. The Kiro browser tool
 could not start (its Chromium is not installed), and the system Chrome crashed in
