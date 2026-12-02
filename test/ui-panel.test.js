@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { overviewFields } from '../src/ui/panel.js';
+import { overviewFields, changesView, chunk } from '../src/ui/panel.js';
+import { parseUnified } from '../src/ui/diff-view.js';
 
 const DAY = 86400000;
 const grave = (over = {}) => ({
@@ -49,4 +50,40 @@ test('a ghost shows the guess line and no commits', () => {
   assert.deepEqual(g.commits, []);
   const none = overviewFields(grave({ kind: 'ghost-file', commits: [], guess: null }));
   assert.deepEqual(none.rows[0], ['guess', 'none, owner unknown']);
+});
+
+const D = 'diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n@@ -1,2 +1,2 @@\n-old\n+new\n same\n';
+
+test('[R5.5] changesView lists files with +A -R, rows from parseUnified, and the cut notice when truncated', () => {
+  const v = changesView({
+    grave: { id: 'c:abc1234' }, truncated: true, omittedLines: 1234,
+    files: [
+      { path: 'a.txt', added: 1, removed: 1, binary: false, diff: D },
+      { path: 'big.txt', added: 9000, removed: 0, binary: false, diff: D, cut: true },
+      { path: 'late.txt', added: 3, removed: 0, binary: false, diff: null, omitted: true },
+      { path: 'x.png', added: 0, removed: 0, binary: true, diff: null },
+    ],
+  });
+  assert.equal(v.notice, 'diff cut: 1234 lines left out. Run graveyard show c:abc1234 for the full diff.');
+  assert.deepEqual(v.files.map((f) => f.title), ['a.txt +1 -1', 'big.txt +9000 -0', 'late.txt +3 -0', 'x.png']);
+  assert.deepEqual(v.files[0].rows, parseUnified(D));
+  assert.equal(v.files[1].note, 'cut here');
+  assert.equal(v.files[2].note, 'left out');
+  assert.deepEqual(v.files[2].rows, []);
+  assert.equal(v.files[3].note, 'binary file');
+});
+
+test('changesView with nothing to show, and with no cut', () => {
+  assert.deepEqual(changesView({ grave: { id: 'c:1' }, truncated: false, omittedLines: 0, files: [] }), { notice: 'no file changes.', files: [] });
+  assert.equal(changesView({ grave: { id: 'c:1' }, truncated: false, omittedLines: 0, files: [{ path: 'a', added: 1, removed: 1, diff: D }] }).notice, null);
+});
+
+test('[R5.5] long files come in chunks of 300 rows', () => {
+  const body = Array.from({ length: 700 }, (_, i) => `+line ${i}`).join('\n');
+  const big = `diff --git a/b b/b\n--- /dev/null\n+++ b/b\n@@ -0,0 +1,700 @@\n${body}\n`;
+  const v = changesView({ grave: { id: 'c:1' }, truncated: false, omittedLines: 0, files: [{ path: 'b', added: 700, removed: 0, diff: big }] });
+  assert.equal(v.files[0].rows.length, 704);
+  assert.deepEqual(chunk(v.files[0].rows, 0).length, 300);
+  assert.deepEqual(chunk(v.files[0].rows, 2).length, 104);
+  assert.deepEqual(chunk(v.files[0].rows, 3), []);
 });

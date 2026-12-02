@@ -237,7 +237,7 @@ Thin three code. Logic stays in the files above.
     killer, died, files, lines, estimate and the commit lines as graveyard show
     prints them"
   - Then: killer unknown reads "unknown"; a ghost shows the guess line
-- [ ] 8.2 panel.js Changes tab
+- [x] 8.2 panel.js Changes tab
   - Covers: R5.5, R3.4, R3.5, R8.4. Design: Panel
   - First failing test: test/ui-panel.test.js "changesView(detail) lists files with
     +A -R, rows from parseUnified, and the cut notice when truncated"

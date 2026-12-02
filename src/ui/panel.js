@@ -2,6 +2,7 @@ import { formatDuration } from '../duration.js';
 import { isDying } from '../sort.js';
 import { rowsFor } from './list-rows.js';
 import { kindName } from './messages.js';
+import { parseUnified } from './diff-view.js';
 
 const stamp = (iso) => `${iso.slice(0, 16).replace('T', ' ')} UTC`;
 
@@ -34,3 +35,29 @@ export function overviewFields(g) {
     commits: (g.commits ?? []).map((c) => `${c.sha.slice(0, 7)} ${c.subject} (${c.author}, ${stamp(c.date)})`),
   };
 }
+
+export const CHUNK = 300;
+
+function fileNote(f) {
+  if (f.binary) return 'binary file';
+  if (f.omitted) return 'left out';
+  return f.cut ? 'cut here' : null;
+}
+
+// what the Changes tab shows for one detail answer
+export function changesView(detail) {
+  const notice = detail.truncated
+    ? `diff cut: ${detail.omittedLines} lines left out. Run graveyard show ${detail.grave.id} for the full diff.`
+    : detail.files.length ? null : 'no file changes.';
+  return {
+    notice,
+    files: detail.files.map((f) => ({
+      title: f.binary ? f.path : `${f.path} +${f.added} -${f.removed}`,
+      note: fileNote(f),
+      rows: parseUnified(f.diff),
+    })),
+  };
+}
+
+// one page of rows; the view adds a show more button for the next page
+export const chunk = (rows, page) => rows.slice(page * CHUNK, (page + 1) * CHUNK);

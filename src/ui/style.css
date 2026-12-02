@@ -55,3 +55,5 @@ h1 { font-size: 18px; margin: 12px 16px; }
 .panel dd { margin: 0; }
 .panel h3 { font-size: 14px; margin: 12px 0 4px; color: #aab4c8; }
 .panel .tabs button[aria-selected="true"] { border-color: #ffd166; color: #ffd166; }
+.panel .file { margin: 12px 0; }
+.panel .file h3 { color: #e6ebf5; }
