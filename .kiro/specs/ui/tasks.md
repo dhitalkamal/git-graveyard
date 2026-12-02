@@ -60,7 +60,7 @@ At the end of this section graveyard ui lists graves as plain HTML. No three.js 
   - Covers: R3.1, R3.6. Design: Routes
   - First failing test: test/ui-routes.test.js "GET /api/graves equals scan --json
     --all in a throwaway repo, with generatedAt"
-- [ ] 2.5 index.html and app.js write one list row per grave
+- [x] 2.5 index.html and app.js write one list row per grave
   - Covers: R1.3, R5.6. Design: list view and state
   - First failing test: test/ui-static.test.js "GET /app.js answers javascript"
     and test/ui-list.test.js "rowsFor(graves) gives tag, headline, lines and an

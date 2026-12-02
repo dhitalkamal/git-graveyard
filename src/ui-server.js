@@ -1,11 +1,14 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { route, sendJson } from './ui-routes.js';
+import { hasStatic, sendStatic } from './ui-static.js';
 
 const INDEX = new URL('./ui/index.html', import.meta.url);
 
 async function handle(req, res, ctx) {
   if (await route(req, res, ctx)) return;
+  const path = req.url.split('?')[0];
+  if (req.method === 'GET' && hasStatic(path)) return sendStatic(path, res);
   if (req.method === 'GET' && req.url === '/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(await readFile(INDEX));
