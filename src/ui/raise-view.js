@@ -48,7 +48,8 @@ export function raiseControls(store, { dialog, onRaised = async () => {}, render
     if (!actions || !grave) return;
     const b = el('button', grave.raisedOn ? 'Raised' : 'Revive', 'revive');
     b.type = 'button';
-    b.disabled = st.disabled || Boolean(grave.raisedOn);
+    const rising = st.phase === 'done' && st.grave?.id === grave.id;
+    b.disabled = st.disabled || rising || Boolean(grave.raisedOn);
     b.addEventListener('click', () => {
       opener = true;
       raise.ask(grave);

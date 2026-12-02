@@ -15,6 +15,7 @@ export const UI_FILES = {
   'confirm.js': new URL('confirm.js', UI),
   'controls.js': new URL('controls.js', UI),
   'diff-view.js': new URL('diff-view.js', UI),
+  'effects.js': new URL('effects.js', UI),
   'layout.js': new URL('layout.js', UI),
   'list-rows.js': new URL('list-rows.js', UI),
   'list.js': new URL('list.js', UI),

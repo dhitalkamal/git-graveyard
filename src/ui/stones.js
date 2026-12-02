@@ -4,7 +4,7 @@ import { SCENE } from './palette.js';
 export const RISE = 0.4;
 
 const COLOR = { none: SCENE.stone, warn: SCENE.warn, danger: SCENE.danger, ward: SCENE.ward, raised: SCENE.raised };
-const GLOW = { raised: 0.6, ward: 0.35 };
+const GLOW = { raised: 0.9, ward: 0.35 };
 
 // a fixed side for the lean, so a stone never flips between draws
 export function sideOf(id) {

@@ -34,7 +34,7 @@ test('instanceData(looks) groups by shape and gives one matrix and one color per
 test('a raised stone stands higher, straight and lit', () => {
   const data = instanceData([entry(grave('c:1', 'dropped-stash', { raisedOn: 'graveyard/x', timeLeft: { ms: 0 } }))]);
   const s = data.urn[0];
-  assert.deepEqual([s.y, s.tilt, s.crack, s.pulse, s.glow, s.color], [RISE, 0, 0, 0, 0.6, SCENE.raised]);
+  assert.deepEqual([s.y, s.tilt, s.crack, s.pulse, s.glow, s.color], [RISE, 0, 0, 0, 0.9, SCENE.raised]);
 });
 
 test('property: one instance per entry; tilt is the lean on a side picked by the id', () => {

@@ -22,12 +22,16 @@ async function boot() {
   $('status').textContent = r.body.graves.length ? `${r.body.graves.length} graves` : emptyAll();
   renderControls($('controls'), store);
   const list = renderList($('graves'), store);
+  let scene = null;
   const raise = raiseControls(store, {
     dialog: $('confirm'),
-    onRaised: async (g, answer) => store.markRaised(g.id, answer.branch),
+    onRaised: async (g, answer) => {
+      if (scene) await scene.raise(g.id);
+      store.markRaised(g.id, answer.branch);
+    },
   });
   renderPanel($('panel'), store, { onClose: () => list.focusPicked(), tabs: { changes: changesTab(), actions: raise.actions } });
-  await bootScene($('scene'), $('scene-note'), store);
+  scene = await bootScene($('scene'), $('scene-note'), store);
 }
 
 boot();

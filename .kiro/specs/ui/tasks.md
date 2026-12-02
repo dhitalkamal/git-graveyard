@@ -250,7 +250,7 @@ Thin three code. Logic stays in the files above.
     branch base; Cancel and Escape send nothing; Raise sends once" (pure state
     machine: idle, asking, sending, done, failed)
   - Then: the Revive button is disabled while sending
-- [ ] 8.4 effects.js beam, rise, pulse, fog, idle and reduced motion
+- [x] 8.4 effects.js beam, rise, pulse, fog, idle and reduced motion
   - Covers: R4.4, R7.5, R10.3. Design: effects
   - First failing test: test/ui-effects.test.js "[R10.3] with reduced motion the
     plan for raise has no beam and no rise steps, only the final look"

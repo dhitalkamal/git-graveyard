@@ -3,10 +3,12 @@ import { OrbitControls } from '/vendor/three/OrbitControls.js';
 import { sceneLabel } from './scene-boot.js';
 import { visualFor } from './visual.js';
 import { layoutFor, gliding, glideAt } from './layout.js';
-import { instanceData, makeStones, placeStones } from './stones.js';
-import { buildNight } from './night.js';
+import { instanceData, makeStones, placeStones, RISE } from './stones.js';
+import { buildNight, fogOffset } from './night.js';
+import { createLoop, pulseValue, raisePlan } from './effects.js';
+import { SCENE } from './palette.js';
 import { attachPicking } from './pick.js';
-import { motionOn } from './motion.js';
+import { motionOn, onMotionChange } from './motion.js';
 
 const GLIDE_MS = 400;
 
@@ -162,7 +164,50 @@ export function createScene(holder, store) {
       draw();
     },
   });
+  // the beam of light over a stone that is being raised
+  const beamPart = (r0, r1) => new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, 14, 32, 1, true),
+    new THREE.MeshBasicMaterial({ color: SCENE.beam, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  const beam = new THREE.Group();
+  const beamParts = [[beamPart(1.1, 0.75), 0.14], [beamPart(0.5, 0.35), 0.3]];
+  for (const [m] of beamParts) beam.add(m);
+  beam.visible = false;
+  scene.add(beam);
+
+  const stoneOf = (id) => Object.values(data ?? {}).flat().find((x) => x.id === id);
+  const loop = createLoop({
+    frame: (fn) => requestAnimationFrame(fn),
+    motionOn,
+    onTick: (t, raises) => {
+      const motion = motionOn();
+      uniforms.uPulse.value = pulseValue(t, motion);
+      night.fogLayer.material.map.offset.set(...fogOffset(t / 1000, motion));
+      for (const [id, r] of raises) {
+        r.start ??= t;
+        const now = r.plan.at(t - r.start);
+        const st = stoneOf(id);
+        if (st) {
+          st.base ??= { y: st.y, tilt: st.tilt };
+          st.y = st.base.y + RISE * now.rise;
+          st.tilt = st.base.tilt * (1 - now.rise);
+          placeStones(THREE, stones, data);
+          beam.visible = now.beam > 0;
+          for (const [m, peak] of beamParts) m.material.opacity = peak * now.beam;
+          beam.position.set(st.x, 7, st.z);
+        }
+        if (now.done) {
+          r.done = true;
+          beam.visible = false;
+          r.onDone();
+        }
+      }
+      draw();
+    },
+  });
+  onMotionChange(() => loop.start());
+
   update(store.get());
   resize();
-  return { scene, camera, renderer, draw, uniforms, night, stones: () => stones, data: () => data, places: () => places };
+  loop.start();
+  return {
+    raise: (id) => new Promise((done) => loop.run(id, raisePlan(motionOn()), done)), scene, camera, renderer, draw, uniforms, night, stones: () => stones, data: () => data, places: () => places };
 }
