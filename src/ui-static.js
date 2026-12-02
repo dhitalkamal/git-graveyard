@@ -9,10 +9,12 @@ const TYPES = { js: 'text/javascript; charset=utf-8', css: 'text/css; charset=ut
 
 // name in src/ui -> served at /<name>. index.html is served at / by the server
 export const UI_FILES = {
+  'api.js': new URL('api.js', UI),
   'app.js': new URL('app.js', UI),
   'list-rows.js': new URL('list-rows.js', UI),
   'diff-view.js': new URL('diff-view.js', UI),
   'layout.js': new URL('layout.js', UI),
+  'messages.js': new URL('messages.js', UI),
   'palette.js': new URL('palette.js', UI),
   'state.js': new URL('state.js', UI),
   'style.css': new URL('style.css', UI),

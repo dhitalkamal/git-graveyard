@@ -191,7 +191,7 @@ Pure files under src/ui/, no three, no DOM.
     old and new line numbers and kinds"
   - Then property: line numbers never decrease; added rows have no old number;
     removed rows have no new number; the headers are marked dim
-- [ ] 6.4 messages.js empty and error texts, style.css, api.js
+- [x] 6.4 messages.js empty and error texts, style.css, api.js
   - Covers: R8.1 to R8.6. Design: Empty and error states
   - First failing test: test/ui-messages.test.js "zero graves says no graves found
     and git holds nothing it can raise"
