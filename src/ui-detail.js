@@ -4,10 +4,15 @@ import { emptyTreeId } from './changes.js';
 import { graveDiffs } from './diffs.js';
 import { resolveGrave } from './ids.js';
 import { toJson } from './format.js';
+import { baseName } from './branch-name.js';
 
 export const CAP = 200 * 1024;
 
-const ID = /^(?:[csgw]:)?[0-9a-f]{4,64}$/i;
+// scan --json records plus the branch name revive starts from
+export const pageGraves = (graves) => toJson(graves).map((g) => ({ ...g, branchBase: baseName(g.kind, g.key) }));
+
+// a sha id (c:, s:, g: or bare hex) or a ward id, w:<name> as ward-name.js makes it
+const ID = /^(?:(?:[csg]:)?[0-9a-f]{4,64}|w:[A-Za-z0-9][A-Za-z0-9_-]{0,63})$/i;
 
 // the id text from the url, or null when it cannot be a grave id
 export function readId(raw) {
@@ -65,7 +70,7 @@ export async function graveDetail(dir, grave) {
   const cat = openBatch(repo.dir);
   try {
     const files = await graveDiffs(repo, cat, grave, await emptyTreeId(repo));
-    return { grave: toJson([grave])[0], ...capFiles(files) };
+    return { grave: pageGraves([grave])[0], ...capFiles(files) };
   } finally {
     await cat.close();
   }

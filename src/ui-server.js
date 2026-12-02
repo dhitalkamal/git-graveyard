@@ -35,8 +35,8 @@ async function handle(req, res, ctx) {
   sendJson(res, 404, { error: 'not found. Open the page at /.' });
 }
 
-export function startServer({ dir = process.cwd(), port = 0, now = Date.now, scan } = {}) {
-  const ctx = { dir, now, scan, port: 0, token: randomBytes(32).toString('hex') };
+export function startServer({ dir = process.cwd(), port = 0, now = Date.now, scan, revive } = {}) {
+  const ctx = { dir, now, scan, revive, port: 0, token: randomBytes(32).toString('hex') };
   const server = createServer((req, res) => {
     handle(req, res, ctx).catch(() => {
       sendJson(res, 500, { error: 'server error. Run graveyard ui again.' });

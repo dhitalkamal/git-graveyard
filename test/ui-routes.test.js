@@ -20,13 +20,15 @@ after(async () => {
   removeDir(fx.dir);
 });
 
-test('GET /api/graves equals scan --json --all, with generatedAt', async () => {
+test('GET /api/graves equals scan --json --all plus branchBase, with generatedAt', async () => {
   const r = await get(ui.port, '/api/graves');
   assert.equal(r.status, 200);
   assert.match(r.headers['content-type'], /^application\/json/);
   const want = toJson(await scan(fx.dir, { now: NOW, warn() {} }));
   assert.equal(r.json.generatedAt, NOW);
-  assert.deepEqual(r.json.graves, JSON.parse(JSON.stringify(want)));
+  const plain = r.json.graves.map(({ branchBase, ...g }) => g);
+  assert.deepEqual(plain, JSON.parse(JSON.stringify(want)));
+  for (const g of r.json.graves) assert.equal(g.branchBase, `graveyard/${g.kind}-${g.key.slice(0, 7)}`);
   assert.ok(r.json.graves.length >= 5);
 });
 

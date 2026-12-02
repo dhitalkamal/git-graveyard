@@ -126,11 +126,11 @@ All guards come before any POST route.
   - Covers: R3.6. Design: Routes
   - First failing test: test/ui-routes.test.js "[R3.6] refs, HEAD, config, index
     and status are the same after every GET route"
-- [ ] 4.4 POST /api/graves/<id>/revive raises a branch
+- [x] 4.4 POST /api/graves/<id>/revive raises a branch
   - Covers: R4.1, R4.7. Design: Routes
   - First failing test: test/ui-revive.test.js "POST with the token answers branch,
     id, kind, target and next equal to nextCommands"
-  - Then: "[R4.7] HEAD, index bytes and git status are the same after the POST";
+  - Then: "[R4.8] HEAD, index bytes and git status are the same after the POST";
     the grave JSON carries branchBase
 - [ ] 4.5 revive errors map to status codes, one revive at a time
   - Covers: R4.6, R3.7. Design: Routes
