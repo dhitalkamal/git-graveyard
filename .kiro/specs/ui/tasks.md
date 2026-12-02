@@ -122,7 +122,7 @@ All guards come before any POST route.
     with truncated and omittedLines"
   - Then: a binary file gives binary true and diff null; property: the diff text
     in the answer never exceeds the cap
-- [ ] 4.3 GET routes write nothing
+- [x] 4.3 GET routes write nothing
   - Covers: R3.6. Design: Routes
   - First failing test: test/ui-routes.test.js "[R3.6] refs, HEAD, config, index
     and status are the same after every GET route"

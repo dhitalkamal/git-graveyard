@@ -6,6 +6,7 @@ import { toJson } from '../src/format.js';
 import { buildDisasters } from './fixtures/disasters.js';
 import { removeDir } from './fixtures/repo.js';
 import { get } from './fixtures/ui-http.js';
+import { snapshot } from './fixtures/read-only-state.js';
 
 const NOW = Date.UTC(2026, 10, 16, 12);
 let fx;
@@ -27,4 +28,16 @@ test('GET /api/graves equals scan --json --all, with generatedAt', async () => {
   assert.equal(r.json.generatedAt, NOW);
   assert.deepEqual(r.json.graves, JSON.parse(JSON.stringify(want)));
   assert.ok(r.json.graves.length >= 5);
+});
+
+test('[R3.6] refs, HEAD, reflogs, config, index, status and every .git file are the same after every GET route', async () => {
+  const graves = (await get(ui.port, '/api/graves')).json.graves;
+  const before = snapshot(fx.dir);
+  const paths = ['/', '/app.js', '/api/graves', ...graves.map((g) => `/api/graves/${encodeURIComponent(g.id)}`),
+    '/api/graves/c:0000000', '/vendor/three/three.core.js'];
+  for (const p of paths) {
+    const r = await get(ui.port, p);
+    assert.ok(r.status === 200 || r.status === 404, `${p} ${r.status}`);
+  }
+  assert.deepEqual(snapshot(fx.dir), before);
 });
