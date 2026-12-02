@@ -1,3 +1,5 @@
+import { MAX_LEAN } from './visual.js';
+
 // where the camera stands so the shown stones fill the view. pure
 export const FOV = 45;
 const PITCH = (17 * Math.PI) / 180;
@@ -27,11 +29,17 @@ export function cameraFor(places, heights, aspect) {
   const zs = places.map((p) => p.z);
   const top = Math.max(...heights, 1);
   const target = [(Math.min(...xs) + Math.max(...xs)) / 2, top * 0.45, (Math.min(...zs) + Math.max(...zs)) / 2];
-  const points = places.flatMap((p, i) => [
-    ...[-HALF_W, HALF_W].flatMap((dx) => [[p.x + dx, 0, p.z], [p.x + dx, heights[i] ?? top, p.z]]),
-    ...[-PLAQUE.halfW, PLAQUE.halfW].flatMap((dx) => [
-      [p.x + dx, 0, p.z + PLAQUE.front - PLAQUE.depth], [p.x + dx, PLAQUE.top, p.z + PLAQUE.front + PLAQUE.depth]]),
-  ]);
+  const points = places.flatMap((p, i) => {
+    const h = heights[i] ?? top;
+    // a stone may lean by up to MAX_LEAN to either side, which moves its top sideways
+    const reach = HALF_W + h * Math.sin(MAX_LEAN);
+    return [
+      ...[-HALF_W, HALF_W].flatMap((dx) => [[p.x + dx, 0, p.z], [p.x + dx, h, p.z]]),
+      ...[-reach, reach].map((dx) => [p.x + dx, h * Math.cos(MAX_LEAN), p.z]),
+      ...[-PLAQUE.halfW, PLAQUE.halfW].flatMap((dx) => [
+        [p.x + dx, 0, p.z + PLAQUE.front - PLAQUE.depth], [p.x + dx, PLAQUE.top, p.z + PLAQUE.front + PLAQUE.depth]]),
+    ];
+  });
   let lo = 2;
   let hi = 4;
   while (!fits(target, hi, points, aspect)) hi *= 2;

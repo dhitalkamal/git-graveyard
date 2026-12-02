@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import { cameraFor, FOV, PLAQUE } from '../src/ui/framing.js';
 import { layoutFor } from '../src/ui/layout.js';
+import { MAX_LEAN } from '../src/ui/visual.js';
 
 const ids = (n) => Array.from({ length: n }, (_, i) => ({ id: `c:${i}` }));
 const rad = (d) => (d * Math.PI) / 180;
@@ -74,8 +75,23 @@ test('[R11.1] property: every stone and every plaque corner is inside the view w
           for (const [y, dz] of [[0, PLAQUE.front - PLAQUE.depth], [PLAQUE.top, PLAQUE.front + PLAQUE.depth]]) {
             assert.ok(inMargin(cam, [p.x + dx, y, p.z + dz], aspect), `plaque ${i} corner`);
           }
-          assert.ok(inMargin(cam, [p.x + dx, heights[i], p.z], aspect), `top of stone ${i}`);
+        }
+        // a stone may lean by up to MAX_LEAN, which moves its top sideways
+        const reach = 0.6 + heights[i] * Math.sin(MAX_LEAN);
+        for (const dx of [-reach, reach]) {
+          assert.ok(inMargin(cam, [p.x + dx, heights[i] * Math.cos(MAX_LEAN), p.z], aspect), `top of stone ${i}`);
+          assert.ok(inMargin(cam, [p.x + dx * 0.6 / reach, heights[i], p.z], aspect), `top of stone ${i} upright`);
         }
       });
-    }));
+    }), { seed: 464956680, path: '75:5:2:1:1:6:1:1:1:1:3:2:1:1:3:2:3:1:2:2:1:3:3:2:1:3:56:4:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3:3', endOnFailure: true });
+  fc.assert(fc.property(fc.integer({ min: 1, max: 40 }), fc.double({ min: 0.6, max: 4, noNaN: true }),
+    fc.array(fc.double({ min: 0.8, max: 3.6, noNaN: true }), { minLength: 40, maxLength: 40 }), (n, aspect, hs) => {
+      const places = [...layoutFor(ids(n)).values()];
+      const heights = hs.slice(0, n);
+      const cam = cameraFor(places, heights, aspect);
+      places.forEach((p, i) => {
+        const reach = 0.6 + heights[i] * Math.sin(MAX_LEAN);
+        for (const dx of [-reach, reach]) assert.ok(inMargin(cam, [p.x + dx, heights[i] * Math.cos(MAX_LEAN), p.z], aspect), `lean ${i}`);
+      });
+    }), { numRuns: 500 });
 });
