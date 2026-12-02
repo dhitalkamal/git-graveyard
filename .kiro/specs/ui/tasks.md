@@ -65,7 +65,7 @@ At the end of this section graveyard ui lists graves as plain HTML. No three.js 
   - First failing test: test/ui-static.test.js "GET /app.js answers javascript"
     and test/ui-list.test.js "rowsFor(graves) gives tag, headline, lines and an
     estimate label per grave" (pure row builder in src/ui/list-rows.js)
-- [ ] 2.6 ui-cli.js starts, prints the URL, stops on Ctrl-C
+- [x] 2.6 ui-cli.js starts, prints the URL, stops on Ctrl-C
   - Covers: R1.1, R1.2, R1.4, R1.5, R1.6. Design: Command line
   - First failing test: test/ui-cli.test.js "outside a repo prints not a git
     repository and returns 1"
