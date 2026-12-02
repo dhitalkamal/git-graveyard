@@ -233,6 +233,8 @@ Continues tasks.md. The rules and the build order there hold here.
     design.md name 'ward snapshot:' and 'detached at'"
   - Then edit scanner/requirements.md R5.3 and scanner/design.md "Ward snapshots".
 - [ ] 15.3 a real run
+  - Status: not done. It needs the shim from section 11, which is not built. The hook
+    and the revive were run by hand in a temp repo instead. See docs/journal/03-ward.md.
   - Covers: R7.2, R10.9
   - First failing test: test/sandbox.test.js "the sandbox script runs ward run --
     git reset --hard in a temp copy, and the work lost by the reset is in the new
@@ -242,6 +244,11 @@ Continues tasks.md. The rules and the build order there hold here.
 
 
 ## 12. List and delete
+
+Status: not built. The build order put section 12 after the guarded paths, and time
+ran out before it. ward list and ward delete print "not built yet. See README, Wards."
+and exit 1. To delete a ward, README, Wards gives git update-ref -d. The tasks stay
+unticked on purpose.
 
 - [ ] 12.1 ward list prints one line per ward
   - Covers: R11.1
@@ -281,6 +288,10 @@ Continues tasks.md. The rules and the build order there hold here.
 
 
 ## 11. The shim
+
+Status: not built. Section 11 is the cut line set in tasks.md: the build order put it
+last, and it stopped before it. README, Wards says the git shim is planned. Its tasks
+stay unticked on purpose.
 
 - [ ] 11.1 ward-shim.js writes the script
   - Covers: R10.1, R10.2
