@@ -54,7 +54,7 @@ export function buildNight(THREE, scene, s = nightSettings()) {
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
 
-  const fog = new THREE.Mesh(new THREE.PlaneGeometry(80, 80),
+  const fog = new THREE.Mesh(new THREE.PlaneGeometry(s.ground.size, s.ground.size),
     new THREE.MeshBasicMaterial({ map: fogTexture(THREE), transparent: true, depthWrite: false }));
   fog.rotation.x = -Math.PI / 2;
   fog.position.y = 0.25;

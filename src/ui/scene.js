@@ -34,6 +34,7 @@ export function createScene(holder, store) {
   let places = new Map();
   let key = '';
   let glide = null;
+  let lastPicked = null;
   const ring = (color, opacity) => {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity }));
     m.rotation.x = -Math.PI / 2;
@@ -50,6 +51,40 @@ export function createScene(holder, store) {
   };
 
   const draw = () => renderer.render(scene, camera);
+
+  // the panel covers the right side on wide screens, so the view centre moves left
+  const panelShift = () => {
+    const panel = document.getElementById('panel');
+    const { clientWidth: w, clientHeight: h } = holder;
+    const cover = panel && !panel.hidden && window.innerWidth > 720 ? panel.offsetWidth : 0;
+    if (cover) camera.setViewOffset(w, h, cover / 2, 0, w, h);
+    else camera.clearViewOffset();
+  };
+  // slide the orbit target to the picked stone; the camera keeps its angle
+  let focus = null;
+  const focusOn = (id) => {
+    const p = id && places.get(id);
+    if (!p) return;
+    const to = new THREE.Vector3(p.x, 1, p.z);
+    if (!motionOn()) {
+      camera.position.add(to.clone().sub(orbit.target));
+      orbit.target.copy(to);
+      orbit.update();
+      return;
+    }
+    focus = { from: orbit.target.clone(), to, start: performance.now() };
+    requestAnimationFrame(function step(now) {
+      if (!focus) return;
+      const t = Math.min(1, (now - focus.start) / GLIDE_MS);
+      const k = 1 - (1 - t) ** 3;
+      const next = focus.from.clone().lerp(focus.to, k);
+      camera.position.add(next.clone().sub(orbit.target));
+      orbit.target.copy(next);
+      orbit.update();
+      if (t < 1) requestAnimationFrame(step);
+      else focus = null;
+    });
+  };
 
   // stones at the places of this moment of the glide
   const placeAt = (t) => {
@@ -91,6 +126,7 @@ export function createScene(holder, store) {
     const { clientWidth: w, clientHeight: h } = holder;
     renderer.setSize(w, h, false);
     camera.aspect = w / Math.max(1, h);
+    panelShift();
     camera.updateProjectionMatrix();
     draw();
   };
@@ -106,7 +142,12 @@ export function createScene(holder, store) {
       holder.setAttribute('aria-label', sceneLabel(view.length));
       rebuild();
     }
+    if (st.picked !== lastPicked) {
+      lastPicked = st.picked;
+      focusOn(st.picked);
+    }
     placeRing(pickRing, st.picked);
+    panelShift();
     draw();
   };
   store.subscribe(update);
