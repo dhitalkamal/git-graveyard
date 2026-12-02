@@ -108,3 +108,16 @@ test('no docs file holds an absolute home path', () => {
   const { index, texts } = journalParts();
   for (const t of [index, ...texts]) assert.doesNotMatch(t, /\/Users\/|\/home\/[a-z]/);
 });
+
+test('ward tasks-2.md says why sections 11 and 12 and task 15.3 are unticked', () => {
+  const text = readFileSync(new URL('../.kiro/specs/ward/tasks-2.md', import.meta.url), 'utf8');
+  const note = (title) => {
+    const at = text.indexOf(title);
+    assert.ok(at !== -1, `no ${title}`);
+    return text.slice(at, at + 700).split('\n').slice(0, 8).join('\n');
+  };
+  assert.match(note('## 11. The shim'), /Status: not built\. .*cut line/s);
+  assert.match(note('## 12. List and delete'), /Status: not built\. .*(time|cut)/s);
+  assert.match(note('- [ ] 15.3 a real run'), /Status: not done\. .*(shim|by hand)/s);
+  assert.match(text, /README, Wards/);
+});
