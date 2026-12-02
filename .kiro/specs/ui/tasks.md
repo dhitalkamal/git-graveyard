@@ -185,7 +185,7 @@ Pure files under src/ui/, no three, no DOM.
   - Covers: R7.1. Design: list view and state
   - First failing test: test/ui-state.test.js "Down from the last row stays on it;
     Home goes to row 0; Escape closes the panel"
-- [ ] 6.3 diff-view.js parseUnified
+- [x] 6.3 diff-view.js parseUnified
   - Covers: R5.5. Design: Panel
   - First failing test: test/ui-diff-view.test.js "a one-hunk diff gives rows with
     old and new line numbers and kinds"
