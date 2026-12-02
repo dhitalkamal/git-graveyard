@@ -60,3 +60,12 @@ test('ward run passes the command exit code back and ward hook exits 0 and makes
     w.assertHomeEmpty();
   } finally { removeDir(dir); w.cleanup(); }
 });
+
+test('ward list, delete, shim and unshim say they are not built on stderr and return 1', async () => {
+  for (const action of ['list', 'delete', 'shim', 'unshim']) {
+    const o = sink(); const e = sink();
+    assert.equal(await runWard({ command: 'ward', action }, { cwd: '/nonexistent', out: o, err: e, env: {} }), 1, action);
+    assert.equal(e.t.text, `graveyard ward ${action} is not built yet. See README, Wards.\n`, action);
+    assert.equal(o.t.text, '', action);
+  }
+});

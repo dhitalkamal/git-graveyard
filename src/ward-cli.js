@@ -3,6 +3,7 @@ import { formatInstall, formatSnapshot, formatUnreadable } from './ward-format.j
 import { GitMissing, NotARepo } from './git.js';
 import { UsageError } from './usage-error.js';
 import { WardError } from './ward-errors.js';
+import { NOT_BUILT } from './ward-args.js';
 
 const isUserError = (e) => e instanceof UsageError || e instanceof WardError || e instanceof GitMissing || e instanceof NotARepo;
 
@@ -20,6 +21,10 @@ async function runHookAction({ stdin, cwd, env, err }) {
 
 // args: from ward-args.js. Returns the exit code: 0 ok, 1 user error, 2 internal error
 export async function runWard(args, { cwd = process.cwd(), out = process.stdout, err = process.stderr, env = process.env, snapshot = takeSnapshot, stdin = process.stdin } = {}) {
+  if (NOT_BUILT.includes(args.action)) {
+    err.write(`graveyard ward ${args.action} is not built yet. See README, Wards.\n`);
+    return 1;
+  }
   if (args.action === 'hook') return runHookAction({ stdin, cwd, env, err });
   try {
     if (args.action === 'snapshot') {

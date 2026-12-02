@@ -447,8 +447,8 @@ Rules for every task:
 - [x] 7.2 ward-format.js prints the result
   - Covers: R6.2, R6.9
   - First failing test: test/ward-format.test.js "the saved text names the id, the
-    file count, the ref, the revive command and 'kept until you run graveyard ward
-    delete', and prints no time left"
+    file count, the ref, the revive command and 'Remove it with: git update-ref -d
+    refs/graveyard/ward/<id>', and prints no time left"
   - Then the nothing-to-save and already-saved texts of R6.3 and R6.4.
 - [x] 7.3 ward-cli.js maps errors for snapshot
   - Covers: R6.5, R6.6, R6.7
