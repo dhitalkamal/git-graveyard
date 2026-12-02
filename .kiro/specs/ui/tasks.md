@@ -83,7 +83,7 @@ All guards come before any POST route.
   - First failing test: test/ui-guard.test.js "[R2.2] Host evil.com:4747 is refused"
   - Then: 127.0.0.1:port and localhost:port pass; the wrong port, no Host and a
     trailing dot fail; a server test shows no git ran for a refused request
-- [ ] 3.2 ui-guard.js checks method, Origin and token
+- [x] 3.2 ui-guard.js checks method, Origin and token
   - Covers: R2.3, R2.4, R2.6. Design: Server security
   - First failing test: test/ui-guard.test.js "[R2.3] POST with no token is 403"
   - Then: wrong token, wrong length token, wrong Origin, DELETE and PUT (405),
