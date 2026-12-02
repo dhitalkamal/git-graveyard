@@ -2,7 +2,7 @@
 
 Shows the git work you lost but can still get back, and raises it on a new branch.
 
-Status: setup only. No features yet.
+Status: scan, show, revive, ward (snapshot, run, hook, install) and ui are built.
 
 ## Wards
 
@@ -62,3 +62,39 @@ such as "git $CMD", and the abort commands (merge --abort, rebase --abort,
 cherry-pick --abort, am --abort) are not guarded. A sparse checkout saves the paths
 outside it as deleted. Clean and smudge filters of your config run while files are
 read, as they do for git add.
+
+## Cemetery
+
+    graveyard ui [--port N] [--no-open]
+
+starts a local web page with every grave as a stone in a 3D cemetery at night, and
+opens it in your browser. The default port is 4747; --port picks another and
+--no-open skips the browser. The server listens on 127.0.0.1 only, refuses any
+request whose Host is not this server, and needs a token made for each run before
+it raises anything. three.js is served from node_modules; the page loads nothing
+from the network. Ctrl-C stops it.
+
+Each look on a stone stands for one fact:
+
+- shape is the kind: slab for lost commits, cross for a deleted branch, urn for a
+  dropped stash, obelisk for a ghost file, shield for a ward (it also glows blue).
+- a taller stone holds more changed lines (log scale, with a floor and a cap).
+- crack and lean grow as the time until gc may prune it runs out. A grave that
+  never expires stands straight and whole.
+- a red pulse means 3 days or less are left (the same rule as scan --dying).
+- a raised grave stands higher, straight and lit.
+- the sort (newest, dying, biggest) decides which stones stand in the front row.
+
+Hover a stone for its headline, size and time left; click it, or use the list
+below the cemetery with the arrow keys and Enter, to open the side panel. Overview
+shows the branch, killer, files and commits as graveyard show prints them. Changes
+shows a unified diff per file; a side-by-side view is not built. Revive asks in the
+page first, then a beam of light raises the stone and the panel shows the new
+branch and the next git commands, each one copies on click.
+
+Every time left is labeled as an estimate, because gc settings and reflog expiry
+vary. With reduced motion set in your system, the beam, the rise, the pulse, the
+fog drift and the stone glide are off and the result shows at once. Without WebGL
+the page says the 3D view is off and the list still has every grave.
+
+Screenshots of each state are in docs/screenshots/.

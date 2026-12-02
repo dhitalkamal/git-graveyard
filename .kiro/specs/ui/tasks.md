@@ -273,7 +273,7 @@ Thin three code. Logic stays in the files above.
     Changes, confirm, the beam, result commands, empty repo, a failed load. Run once
     with reduced motion on. Save to docs/ and list them in the journal. This task
     changes no code unless it finds a bug; a bug gets its own failing test first.
-- [ ] 9.2 size, ASCII, README and journal
+- [x] 9.2 size, ASCII, README and journal
   - Covers: all. Design: Size and the 500 line cap
   - Run scripts/check-size.mjs (no file over 300 lines without a reason, none over
     500), the ASCII grep on every changed file, then add the ui section to README

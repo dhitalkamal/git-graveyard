@@ -141,3 +141,21 @@ format, show and diffs must pass unchanged before the next task starts.
 | one revive at a time | branch-name search is not safe in parallel | a second click waits |
 | unified diff only | deadline scope | no side-by-side |
 | no ward delete route | not built | the panel has no delete button |
+
+## Changes from the first design
+
+Found while building feat/ui. The code is the source of truth for these.
+
+| Design said | Built | Why |
+|---|---|---|
+| ids are letter, colon, hex | ward ids w:<name> are allowed too | ward ids are names like w:20261116T103000; the detail and revive routes refused them |
+| branchBase from branch-name in the server | built in src/ui-detail.js pageGraves, from baseName | one place adds it for list and detail |
+| src/ui/scene-text.js for the 3D off line | src/ui/scene-boot.js (sceneFailure, sceneLabel) and messages.js | one file boots the scene and owns its text |
+| effects.js reads matchMedia | src/ui/motion.js is the one reader; effects.js and scene.js call motionOn | the glide needed it before effects.js existed |
+| idle bob and sway of stones | not built | deadline; R10.3 is kept since nothing idles |
+| hover rim highlight on the instance | a faint ring at the base of the hovered stone | a per-instance rim needs another shader path |
+| fog layer drawn with fog off | the fog layer takes the scene fog | its far edge showed as a hard line |
+| pick sync only moves the ring | the orbit target also glides to the picked stone, and the view shifts left while the panel covers the right side | the picked stone was hidden under the panel |
+| app.js holds the list | src/ui/list.js (keyboard list), controls.js (tabs, sort), panel-view.js, changes-view.js, raise-view.js, result-view.js | one job per file, all under 220 lines |
+| raised graves stay as risen stones | after a reload, raised lost commits and deleted branches are gone from the page | scan drops them by design (scanner R11.7, R11.8); stashes and wards stay and say raised on <branch> |
+| scripts/check-size.mjs runs in 9.2 | no such script in this repo; sizes were read with wc -l | the largest file is src/ui/scene.js at 213 lines |
