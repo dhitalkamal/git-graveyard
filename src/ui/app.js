@@ -5,6 +5,7 @@ import { renderControls } from './controls.js';
 import { renderList } from './list.js';
 import { renderPanel } from './panel-view.js';
 import { changesTab } from './changes-view.js';
+import { raiseControls } from './raise-view.js';
 import { bootScene } from './scene-boot.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,7 +22,11 @@ async function boot() {
   $('status').textContent = r.body.graves.length ? `${r.body.graves.length} graves` : emptyAll();
   renderControls($('controls'), store);
   const list = renderList($('graves'), store);
-  renderPanel($('panel'), store, { onClose: () => list.focusPicked(), tabs: { changes: changesTab() } });
+  const raise = raiseControls(store, {
+    dialog: $('confirm'),
+    onRaised: async (g, answer) => store.markRaised(g.id, answer.branch),
+  });
+  renderPanel($('panel'), store, { onClose: () => list.focusPicked(), tabs: { changes: changesTab(), actions: raise.actions } });
   await bootScene($('scene'), $('scene-note'), store);
 }
 

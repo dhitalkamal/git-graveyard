@@ -244,7 +244,7 @@ Thin three code. Logic stays in the files above.
   - Then: binary file says binary file; a failed fetch shows the error and leaves
     the Overview text unchanged; all text goes in with textContent (source check:
     no innerHTML in src/ui)
-- [ ] 8.3 revive confirm dialog
+- [x] 8.3 revive confirm dialog
   - Covers: R4.2, R4.3, R4.7. Design: Panel
   - First failing test: test/ui-confirm.test.js "confirmText names the grave and the
     branch base; Cancel and Escape send nothing; Raise sends once" (pure state
