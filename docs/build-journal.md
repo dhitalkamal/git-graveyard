@@ -521,3 +521,15 @@ now check the new layout: the Wards section, the "Git shim" and "Limits" subsect
 the "graveyard ui" subsection, and a new test for the section order and the screenshot
 before the story. npm test: 630 of 630, three runs in a row in the agent's own shell
 and once under env -i HOME=... PATH=... TMPDIR=/tmp. Run it once in your plain shell.
+
+Two fixes before the merge, test first:
+- ward list, ward delete, ward shim and ward unshim now print "graveyard ward <action>
+  is not built yet. See README, Wards." on stderr and exit 1 (they used to print nothing
+  and exit 0, or a usage line). ward-args.js returns the bare action for them and no
+  longer parses their arguments; ward-cli.js prints the line. The old parsers for
+  --dir and delete <id> are removed and come back with sections 11 and 12.
+- ward snapshot's last line is now "Remove it with: git update-ref -d
+  refs/graveyard/ward/<id>", plain git that works today. It replaces the "Kept until
+  you run graveyard ward delete" line, which pointed at a command that is not built.
+  README, requirements-2.md R6.9, design-2.md and tasks.md quote the new line.
+The two "not fixed here" items above are fixed by these.

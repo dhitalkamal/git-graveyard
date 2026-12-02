@@ -167,6 +167,7 @@ Wards save your work before a destructive command. See the next section.
     $ graveyard ward snapshot "before refactor"
     saved w:20261202T083705 (3 files) as refs/graveyard/ward/20261202T083705
     Raise it with: graveyard revive w:20261202T083705
+    Remove it with: git update-ref -d refs/graveyard/ward/20261202T083705
 
 ## Why reviving is safe
 
@@ -193,6 +194,7 @@ equals HEAD it makes no ward.
     $ graveyard ward snapshot "before refactor"
     saved w:20261202T083705 (3 files) as refs/graveyard/ward/20261202T083705
     Raise it with: graveyard revive w:20261202T083705
+    Remove it with: git update-ref -d refs/graveyard/ward/20261202T083705
 
     $ graveyard ward snapshot "before refactor"
     already saved as w:20261202T083705. No new ward made.
@@ -238,8 +240,9 @@ Not built. A git wrapper on PATH is planned. Until then, a git command you type
 yourself, or that a script runs, is not guarded. Only the commands above and an agent
 hook save your work first.
 
-`ward list` and `ward delete` are not built either. `graveyard scan` lists wards. To
-delete one yourself:
+`ward list`, `ward delete`, `ward shim` and `ward unshim` are not built. Each prints
+"graveyard ward <action> is not built yet. See README, Wards." on stderr and exits 1.
+`graveyard scan` lists wards. To delete one yourself:
 
     git update-ref -d refs/graveyard/ward/<name>
 
