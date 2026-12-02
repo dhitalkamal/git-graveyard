@@ -54,7 +54,7 @@ export function raiseControls(store, { dialog, onRaised = async () => {}, render
       opener = true;
       raise.ask(grave);
     });
-    const shown = st.grave && st.grave.id === grave.id ? renderResult(st) : [];
+    const shown = st.grave && st.grave.id === grave.id ? renderResult(st, grave) : [];
     actions.replaceChildren(b, ...shown);
     // the dialog closed: focus goes back to the button that opened it
     if (opener && dialog.hidden) {

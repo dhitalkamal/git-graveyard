@@ -63,3 +63,5 @@ h1 { font-size: 18px; margin: 12px 16px; }
 .panel .revive { border-color: #ffd166; color: #ffd166; }
 .panel .revive[disabled] { border-color: #aab4c8; color: #aab4c8; }
 .panel .actions { margin: 8px 0; }
+.panel .raised { color: #ffe9a8; }
+.panel .error { color: #ff8a8a; }

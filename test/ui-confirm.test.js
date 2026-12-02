@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { confirmText, createRaise } from '../src/ui/confirm.js';
+import { confirmText, createRaise, resultView } from '../src/ui/confirm.js';
 
 const grave = { id: 'c:abc1234', headline: 'add payment retries', branchBase: 'graveyard/lost-commits-abc1234' };
 
@@ -61,4 +61,31 @@ test('confirm without asking first sends nothing', async () => {
   await h.raise.confirm();
   assert.deepEqual(h.sent, []);
   assert.equal(h.raise.get().phase, 'idle');
+});
+
+test('[R4.5] after done the panel result has the branch and the commands from the server, in order', () => {
+  const next = ['git switch graveyard/lost-commits-abc1234', 'git diff HEAD...graveyard/lost-commits-abc1234', 'git cherry-pick abc1234'];
+  assert.deepEqual(resultView({ phase: 'done', answer: { ok: true, status: 200, body: { branch: 'graveyard/lost-commits-abc1234', next } } }), {
+    line: 'raised on graveyard/lost-commits-abc1234', commands: next, error: null,
+  });
+});
+
+test('[R4.6] [R8.5] a 403 gives the old run text; other failures give the server message; nothing else shows a result', () => {
+  assert.deepEqual(resultView({ phase: 'failed', answer: { ok: false, status: 403, body: { error: 'bad token. Reload the page.' } } }),
+    { line: null, commands: [], error: 'this page is from an old run. Reload it.' });
+  assert.deepEqual(resultView({ phase: 'failed', answer: { ok: false, status: 409, body: { error: 'cannot revive c:abc: pruned.' } } }).error,
+    'cannot revive c:abc: pruned.');
+  assert.equal(resultView({ phase: 'failed', answer: { ok: false, status: 0, body: {} } }).error,
+    'the server did not answer. Nothing was raised. Run graveyard ui again.');
+  for (const phase of ['idle', 'asking', 'sending']) assert.equal(resultView({ phase, answer: null }), null);
+});
+
+test('[R4.6] a failed revive never calls the raised step', async () => {
+  const raised = [];
+  const raise = createRaise({ send: async () => ({ ok: false, status: 409, body: { error: 'x' } }) });
+  raise.ask(grave);
+  const answer = await raise.confirm();
+  if (answer.ok) raised.push(1);
+  assert.equal(raise.get().phase, 'failed');
+  assert.deepEqual(raised, []);
 });

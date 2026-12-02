@@ -27,6 +27,7 @@ export const UI_FILES = {
   'panel.js': new URL('panel.js', UI),
   'pick.js': new URL('pick.js', UI),
   'raise-view.js': new URL('raise-view.js', UI),
+  'result-view.js': new URL('result-view.js', UI),
   'scene-boot.js': new URL('scene-boot.js', UI),
   'scene.js': new URL('scene.js', UI),
   'state.js': new URL('state.js', UI),

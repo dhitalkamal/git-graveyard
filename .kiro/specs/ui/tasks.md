@@ -256,7 +256,7 @@ Thin three code. Logic stays in the files above.
     plan for raise has no beam and no rise steps, only the final look"
   - Then: motion on gives beam, rise and the 1.2 s pulse; with motion off no effect
     asks for a frame (fake matchMedia and fake frame function)
-- [ ] 8.5 raise sequence and the result block
+- [x] 8.5 raise sequence and the result block
   - Covers: R4.4, R4.5, R4.6, R8.5. Design: effects, Panel
   - First failing test: test/ui-confirm.test.js "after done the panel result has
     the branch and the commands from the server, in order" and "a 403 gives the

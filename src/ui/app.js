@@ -6,6 +6,7 @@ import { renderList } from './list.js';
 import { renderPanel } from './panel-view.js';
 import { changesTab } from './changes-view.js';
 import { raiseControls } from './raise-view.js';
+import { renderResult } from './result-view.js';
 import { bootScene } from './scene-boot.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,6 +26,7 @@ async function boot() {
   let scene = null;
   const raise = raiseControls(store, {
     dialog: $('confirm'),
+    renderResult,
     onRaised: async (g, answer) => {
       if (scene) await scene.raise(g.id);
       store.markRaised(g.id, answer.branch);

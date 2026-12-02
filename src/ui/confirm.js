@@ -1,3 +1,5 @@
+import { reviveFailed } from './messages.js';
+
 // the raise flow as a small state machine: idle, asking, sending, done, failed. pure
 export function confirmText(g) {
   return {
@@ -38,4 +40,11 @@ export function createRaise({ send, onChange = () => {} }) {
       if (st.phase !== 'sending') set({ phase: 'idle', grave: null, answer: null });
     },
   };
+}
+
+// what the panel shows after the answer, or null before it
+export function resultView({ phase, answer }) {
+  if (phase === 'done') return { line: `raised on ${answer.body.branch}`, commands: answer.body.next ?? [], error: null };
+  if (phase === 'failed') return { line: null, commands: [], error: reviveFailed(answer.status, answer.body?.error) };
+  return null;
 }

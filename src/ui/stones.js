@@ -82,7 +82,8 @@ function patch(shader, uniforms) {
       'float seam = abs(fract((vPos.x + wob) * 3.0) - 0.5);',
       'float crackLine = (1.0 - smoothstep(0.0, 0.035, seam)) * step(1.0 - vCrack, fract(vPos.y * 1.7 + vPos.x * 0.37));',
       'diffuseColor.rgb *= 1.0 - 0.8 * crackLine * step(0.01, vCrack);',
-      '#ifdef USE_INSTANCING_COLOR',
+      // the fragment stage defines USE_COLOR, not USE_INSTANCING_COLOR, for instance colors
+      '#ifdef USE_COLOR',
       'totalEmissiveRadiance += vColor.rgb * vGlow;',
       '#endif',
     ].join('\n'));
