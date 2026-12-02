@@ -369,7 +369,7 @@ Continues tasks.md. The rules and the build order there hold here.
     that a time estimate is an estimate"
 - [x] 15.4 build journal and design drift
   - Covers: R15.4
-  - First failing test: test/spec-sync.test.js "docs/build-journal.md has a ward
+  - First failing test: test/spec-sync.test.js "docs/journal/03-ward.md has a ward
     entry that names the hooks of this repo and the run counts read from
     ~/.kiro/crew/hooks.json"
   - Then add the entry, fix design.md and design-2.md where the build changed them

@@ -13,7 +13,7 @@ description: Folder layout and file size limits for git-graveyard.
 - test/<module>.test.js: one test file per src module.
 - test/fixtures/: shared by tests and by scripts. Do not duplicate fixtures.
 - scripts/: dev tools, not shipped (package.json files lists only bin and src).
-- docs/: build-journal.md and screenshots.
+- docs/: build-journal.md (index), journal/ (one file per part) and screenshots.
 - .kiro/: steering, hooks and specs. Always committed.
 
 ## Size limits
