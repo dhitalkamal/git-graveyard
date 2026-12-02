@@ -21,13 +21,13 @@ function hasWebgl() {
 }
 
 // starts the scene, or writes one line saying why not; the list works either way
-export async function bootScene(holder, note, store) {
+export async function bootScene(holder, note, store, focus) {
   const webgl = hasWebgl();
   let scene = null;
   let error = null;
   if (webgl) {
     try {
-      scene = (await import('./scene.js')).createScene(holder, store);
+      scene = (await import('./scene.js')).createScene(holder, store, focus);
     } catch (e) {
       error = e;
     }

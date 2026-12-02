@@ -19,6 +19,7 @@ export const UI_FILES = {
   'epitaph.js': new URL('epitaph.js', UI),
   'framing.js': new URL('framing.js', UI),
   'glow.js': new URL('glow.js', UI),
+  'lantern.js': new URL('lantern.js', UI),
   'layout.js': new URL('layout.js', UI),
   'list-rows.js': new URL('list-rows.js', UI),
   'list.js': new URL('list.js', UI),

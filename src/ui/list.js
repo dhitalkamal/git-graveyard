@@ -4,7 +4,7 @@ import { emptyTab } from './messages.js';
 import { isDying } from '../sort.js';
 
 // the keyboard list: one button per grave, arrow keys move, Enter opens, Escape closes
-export function renderList(list, store) {
+export function renderList(list, store, focus) {
   let focusIndex = 0;
   const buttons = () => [...list.querySelectorAll('button[data-id]')];
 
@@ -68,6 +68,12 @@ export function renderList(list, store) {
     focusIndex = r.index;
     all.forEach((b, n) => { b.tabIndex = n === r.index ? 0 : -1; });
     all[r.index].focus();
+  });
+
+  // the lantern in the scene follows the focused row
+  list.addEventListener('focusin', (ev) => focus?.set(ev.target.dataset?.id ?? null));
+  list.addEventListener('focusout', (ev) => {
+    if (!list.contains(ev.relatedTarget)) focus?.set(null);
   });
 
   store.subscribe(draw);

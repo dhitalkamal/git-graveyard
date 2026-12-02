@@ -32,7 +32,7 @@ Requirements are in requirements.md, R11 to R13.
     commit subject, wrapped to at most 3 lines of 18 characters"
   - Then property: always ASCII, at most 3 lines, each at most 18 characters, never
     empty; one InstancedMesh draws every epitaph from one texture atlas
-- [ ] P6 a warm lantern that follows focus
+- [x] P6 a warm lantern that follows focus
   - Covers: R13. Pure: lanternAt(place, height) in src/ui/lantern.js, and focus in
     state.js
   - First failing test: test/ui-lantern.test.js "the lantern stands beside the

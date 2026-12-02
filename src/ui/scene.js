@@ -12,11 +12,12 @@ import { attachPicking } from './pick.js';
 import { motionOn, onMotionChange } from './motion.js';
 import { cameraFor } from './framing.js';
 import { epitaphFor, makeEpitaphs } from './epitaph.js';
+import { lanternAt, lanternFor, makeLantern } from './lantern.js';
 
 const GLIDE_MS = 400;
 
 // thin three code: draws what the pure modules return
-export function createScene(holder, store) {
+export function createScene(holder, store, focus) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   holder.append(renderer.domElement);
@@ -59,7 +60,7 @@ export function createScene(holder, store) {
   const draw = () => renderer.render(scene, camera);
 
   // slide the orbit target to the picked stone; the camera keeps its angle
-  let focus = null;
+  let pan = null;
   const focusOn = (id) => {
     const p = id && places.get(id);
     if (!p) return;
@@ -70,17 +71,17 @@ export function createScene(holder, store) {
       orbit.update();
       return;
     }
-    focus = { from: orbit.target.clone(), to, start: performance.now() };
+    pan = { from: orbit.target.clone(), to, start: performance.now() };
     requestAnimationFrame(function step(now) {
-      if (!focus) return;
-      const t = Math.min(1, (now - focus.start) / GLIDE_MS);
+      if (!pan) return;
+      const t = Math.min(1, (now - pan.start) / GLIDE_MS);
       const k = 1 - (1 - t) ** 3;
-      const next = focus.from.clone().lerp(focus.to, k);
+      const next = pan.from.clone().lerp(pan.to, k);
       camera.position.add(next.clone().sub(orbit.target));
       orbit.target.copy(next);
       orbit.update();
       if (t < 1) requestAnimationFrame(step);
-      else focus = null;
+      else pan = null;
     });
   };
 
@@ -170,6 +171,7 @@ export function createScene(holder, store) {
       focusOn(st.picked);
     }
     placeRing(pickRing, st.picked);
+    moveLantern();
     draw();
   };
   store.subscribe(update);
@@ -181,6 +183,7 @@ export function createScene(holder, store) {
     card: document.getElementById('hover'),
     onHover: (id) => {
       placeRing(hoverRing, id === store.get().picked ? null : id);
+      focus?.set(id);
       draw();
     },
   });
@@ -232,6 +235,41 @@ export function createScene(holder, store) {
     },
   });
   onMotionChange(() => loop.start());
+
+  // the lantern walks to the focused or picked stone; it jumps with reduced motion
+  const lantern = makeLantern(THREE);
+  scene.add(lantern);
+  let walk = null;
+  const moveLantern = () => {
+    const id = lanternFor(focus?.get() ?? null, store.get().picked);
+    const s = id && Object.values(data ?? {}).flat().find((x) => x.id === id);
+    if (!s) {
+      lantern.visible = false;
+      walk = null;
+      draw();
+      return;
+    }
+    const to = new THREE.Vector3(...lanternAt({ x: s.x, z: s.z }, s.scaleY + s.y));
+    if (!lantern.visible || !motionOn()) {
+      lantern.visible = true;
+      lantern.position.copy(to);
+      walk = null;
+      draw();
+      return;
+    }
+    const first = !walk;
+    walk = { from: lantern.position.clone(), to, start: performance.now() };
+    if (!first) return;
+    requestAnimationFrame(function step(now) {
+      if (!walk) return;
+      const t = Math.min(1, (now - walk.start) / 300);
+      lantern.position.lerpVectors(walk.from, walk.to, 1 - (1 - t) ** 3);
+      draw();
+      if (t < 1) requestAnimationFrame(step);
+      else walk = null;
+    });
+  };
+  focus?.subscribe(moveLantern);
 
   update(store.get());
   resize();
