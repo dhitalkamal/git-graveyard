@@ -261,3 +261,13 @@ test('ward snapshot in a temp repo returns 0 and prints the saved text; an unkno
     w.assertHomeEmpty();
   } finally { removeDir(dir); w.cleanup(); }
 });
+
+test('run ui calls the injected ui starter with the options', async () => {
+  const { run } = await import('../src/cli.js');
+  const calls = [];
+  const ui = async (opts) => { calls.push(opts); return 0; };
+  const code = await run(['ui', '--no-open'], { cwd: '/x', ui, out: { write() {} }, err: { write() {} } });
+  assert.equal(code, 0);
+  assert.equal(calls.length, 1);
+  assert.deepEqual([calls[0].cwd, calls[0].port, calls[0].open], ['/x', 4747, false]);
+});

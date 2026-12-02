@@ -395,3 +395,44 @@ Hooks: guard-git, style-check and tests-on-stop ran during this build. Run count
 ~/.kiro/crew/hooks.json when read: guard-git 898 -> 1025, style-check 794 -> 921,
 tests-on-stop 28 -> 29, last status ok for all three. I read these from the file,
 not from the chat.
+
+## 2026-12-02 - cemetery ui (branch feat/ui)
+
+Built tasks 1.1 to 9.2 of .kiro/specs/ui/tasks.md, one commit per task, test first.
+graveyard ui serves the page on 127.0.0.1:4747 with a Host check, a per-run token,
+CSP headers and a fixed file list; three.js comes from node_modules. The page is a
+plain list first (the walking skeleton), then a three.js scene drawn only from
+visualFor, a pure function with property tests. Revive goes through an in-page
+confirm, a beam and a rise, then shows the next commands from the server.
+
+What the tests and screenshots found:
+- Two ward promise tests broke once src/ui/ existed: one read the folder as a file,
+  one banned node:http everywhere in src. Both are scoped now; only ui-server.js may
+  import a network module, and a test checks that.
+- The detail and revive routes refused ward ids. The id check now takes w:<name>.
+- Stones never glowed. In the fragment shader three defines USE_COLOR for instance
+  colors, not USE_INSTANCING_COLOR, so the glow and the red pulse were skipped. Seen
+  only in a screenshot; the fix is in stones.js.
+- The load failure line said "Run graveyard ui again" twice. Test first, then fixed.
+- The picked stone sat under the side panel. The view now shifts and the camera
+  target glides to the stone.
+- A 4.2 mutation check (no stop after a cut file) passed at first; a property test
+  was added that fails on it.
+- Tests that passed first time got a mutation check, and each one failed after that.
+
+Screenshots: docs/screenshots/ui-00 to ui-13, taken with a headless Chromium driven
+over the DevTools protocol from a scratch script, against npm run sandbox, an empty
+repo and a repo whose .git was removed under a running server. The Kiro browser tool
+could not start (its Chromium is not installed), and the system Chrome crashed in
+the agent sandbox, so the shots use the Playwright headless shell with --no-sandbox.
+Not checked by a human eye in a real browser yet.
+
+Design drift is listed in design-2.md under "Changes from the first design".
+
+Test runs: npm test gave 613 of 613 in the agent's own shell, and 613 of 613 under
+env -i HOME=... PATH=... TMPDIR=/tmp. Run it once in your plain shell.
+
+Hooks: run counts in ~/.kiro/crew/hooks.json when read at the end of this build:
+guard-git 1638, style-check 1316, tests-on-stop 36, last status ok for all three.
+The counts at the start of this build were not read, so the part of these runs that
+belongs to feat/ui is not known. I read these from the file, not from the chat.

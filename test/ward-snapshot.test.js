@@ -325,7 +325,8 @@ test('commit.gpgsign=true in the config still gives an unsigned ward, and no src
   writeFileSync(join(dir, 'a.txt'), 'edited\n');
   const r = await snap();
   assert.doesNotMatch(g('cat-file', '-p', r.sha), /gpgsig/);
-  for (const f of readdirSync(new URL('../src', import.meta.url))) {
+  // ui-server.js is the one local listener; it binds 127.0.0.1 and opens no outbound socket
+  for (const f of readdirSync(new URL('../src', import.meta.url)).filter((n) => n.endsWith('.js') && n !== 'ui-server.js')) {
     assert.doesNotMatch(readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'), /from 'node:(http|https|net|dns|tls|dgram)'/, f);
   }
 }));

@@ -26,7 +26,7 @@ async function runRevive(args, { cwd, out, err, revive }) {
 }
 
 export async function run(argv, {
-  cwd = process.cwd(), out = process.stdout, err = process.stderr, scan = scanRepo, revive = reviveGrave, env = process.env,
+  cwd = process.cwd(), out = process.stdout, err = process.stderr, scan = scanRepo, revive = reviveGrave, env = process.env, ui = null,
 } = {}) {
   if (argv.includes('--version')) {
     out.write(`${version()}\n`);
@@ -35,6 +35,10 @@ export async function run(argv, {
   try {
     const args = parseArgs(argv);
     if (args.command === 'ward') return await (await import('./ward-cli.js')).runWard(args, { cwd, out, err, env });
+    if (args.command === 'ui') {
+      const start = ui ?? (await import('./ui-cli.js')).startUi;
+      return await start({ cwd, out, err, ...args.options });
+    }
     if (args.command === 'show') out.write(await showGrave(cwd, args.id, { warn: (w) => err.write(`${w}\n`) }));
     else if (args.command === 'revive') await runRevive(args, { cwd, out, err, revive });
     else await runScan(args.options, { cwd, out, err, scan });

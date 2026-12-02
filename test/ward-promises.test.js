@@ -38,7 +38,7 @@ test('the import graph from scan.js, show.js, ward-list.js, destructive.js and s
 test('every git write in src/ward-*.js goes through ward-write.js: only the two runners import the git starter and only ward-exec.js and ward-run.js start processes', () => {
   const importing = (name) => wardFiles().filter((f) => importsOf(src(f)).local.includes(src(name)));
   assert.deepEqual(importing('ward-exec.js').sort(), ['ward-read.js', 'ward-write.js']);
-  const starters = [...readdirSync(SRC)].filter((f) => importsOf(src(f)).builtin.includes('node:child_process'));
+  const starters = [...readdirSync(SRC)].filter((f) => f.endsWith('.js')).filter((f) => importsOf(src(f)).builtin.includes('node:child_process'));
   assert.deepEqual(starters.filter((f) => f.startsWith('ward-')).sort(), ['ward-exec.js', 'ward-run.js']);
 });
 

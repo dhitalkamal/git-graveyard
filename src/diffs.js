@@ -44,3 +44,32 @@ export async function fullDiff(repo, cat, grave, emptyTree) {
   }
   return parts.join('');
 }
+
+const HEAD = /^diff --git (?:"?a\/(.*?)"? "?b\/(.*?)"?)$/;
+
+function describe(diff) {
+  const lines = diff.split('\n');
+  const m = lines[0].match(HEAD);
+  const path = m ? m[2] : lines[0].replace(/^diff --git /, '');
+  const at = lines.findIndex((l) => l.startsWith('@@'));
+  const body = at === -1 ? [] : lines.slice(at + 1);
+  const binary = at === -1 && lines.some((l) => /^Binary files .* differ$|^GIT binary patch/.test(l));
+  return {
+    path,
+    binary,
+    added: body.filter((l) => l.startsWith('+')).length,
+    removed: body.filter((l) => l.startsWith('-')).length,
+    diff,
+  };
+}
+
+// one record per file; the diff fields joined give the original text
+export function splitDiff(text) {
+  if (!text) return [];
+  const starts = [...text.matchAll(/^diff --git /gm)].map((m) => m.index);
+  return starts.map((s, i) => describe(text.slice(s, starts[i + 1] ?? text.length)));
+}
+
+export async function graveDiffs(repo, cat, grave, emptyTree) {
+  return splitDiff(await fullDiff(repo, cat, grave, emptyTree));
+}

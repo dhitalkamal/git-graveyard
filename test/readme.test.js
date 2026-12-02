@@ -23,3 +23,15 @@ test('README.md has a Wards section that names what is built, what is planned, G
   assert.match(wards, /estimate/i);
   assert.doesNotMatch(readme, /[^\x20-\x7e\n]/);
 });
+
+test('README.md has a Cemetery section that names the command, the flags, what each look means and the estimate label', () => {
+  const at = readme.indexOf('## Cemetery');
+  assert.ok(at !== -1, 'no Cemetery section');
+  const end = readme.indexOf('\n## ', at + 1);
+  const ui = readme.slice(at, end === -1 ? undefined : end);
+  for (const word of ['graveyard ui', '4747', '--port', '--no-open', '127.0.0.1', 'token', 'estimate', 'reduced motion',
+    'shield', 'cross', 'urn', 'obelisk', 'taller', 'crack', 'lean', 'red', 'beam', 'docs/screenshots/', 'list']) {
+    assert.ok(ui.includes(word), `Cemetery names ${word}`);
+  }
+  assert.match(ui, /side-by-side/, 'says the diff is unified only');
+});
