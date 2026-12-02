@@ -11,6 +11,7 @@ import { SCENE } from './palette.js';
 import { attachPicking } from './pick.js';
 import { motionOn, onMotionChange } from './motion.js';
 import { cameraFor } from './framing.js';
+import { epitaphFor, makeEpitaphs } from './epitaph.js';
 
 const GLIDE_MS = 400;
 
@@ -34,6 +35,7 @@ export function createScene(holder, store) {
   const uniforms = { uPulse: { value: 0 } };
 
   let stones = {};
+  let epitaphs = null;
   let data = null;
   let places = new Map();
   let key = '';
@@ -87,6 +89,7 @@ export function createScene(holder, store) {
     const at = new Map(glide.moves.map((m) => [m.id, glideAt(m, t)]));
     for (const list of Object.values(data)) for (const s of list) Object.assign(s, at.get(s.id) ?? {});
     placeStones(THREE, stones, data);
+    epitaphs?.place(data);
   };
   const tick = (now) => {
     if (!glide) return;
@@ -124,6 +127,13 @@ export function createScene(holder, store) {
     data = instanceData(shown.map((g) => ({ id: g.id, look: visualFor(g, now), place: places.get(g.id) })));
     stones = makeStones(THREE, data, uniforms);
     for (const mesh of Object.values(stones)) scene.add(mesh);
+    if (epitaphs) {
+      scene.remove(...epitaphs.meshes);
+      epitaphs.dispose();
+    }
+    epitaphs = makeEpitaphs(THREE, shown.map((g) => ({ id: g.id, lines: epitaphFor(g) })));
+    epitaphs.place(data);
+    scene.add(...epitaphs.meshes);
     frame(shown.map((g) => g.id).join(' '));
     const moves = gliding(before, places);
     glide = moves.length && motionOn() ? { moves, start: performance.now() } : null;
@@ -206,6 +216,7 @@ export function createScene(holder, store) {
           st.y = st.base.y + RISE * now.rise;
           st.tilt = st.base.tilt * (1 - now.rise);
           placeStones(THREE, stones, data);
+          epitaphs?.place(data);
           beam.visible = now.beam > 0;
           for (const [m, peak] of beamParts) m.material.opacity = peak * now.beam;
           beam.position.set(st.x, 0, st.z);

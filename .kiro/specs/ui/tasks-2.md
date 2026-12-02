@@ -26,7 +26,7 @@ Requirements are in requirements.md, R11 to R13.
 - [x] P4 the panel leaves the list and the scene in view; keyboard moves keep the
       scene on screen
   - Covers: R11.4, R11.5. CSS and DOM only; checked by screenshot
-- [ ] P5 epitaphs from the commit subject
+- [x] P5 epitaphs from the commit subject
   - Covers: R12. Pure: src/ui/epitaph.js epitaphFor(grave)
   - First failing test: test/ui-epitaph.test.js "a lost commit shows its newest
     commit subject, wrapped to at most 3 lines of 18 characters"
