@@ -266,7 +266,7 @@ Thin three code. Logic stays in the files above.
 
 ## 9. Finish
 
-- [ ] 9.1 browser check with screenshots
+- [x] 9.1 browser check with screenshots
   - Covers: R5, R7, R8, R10. Design: Testing plan
   - Run graveyard ui --no-open on a sandbox repo (npm run sandbox) and take one
     screenshot of: list only (scene off), scene, hover card, panel Overview, panel
