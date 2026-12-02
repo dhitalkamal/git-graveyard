@@ -11,6 +11,7 @@ const TYPES = { js: 'text/javascript; charset=utf-8', css: 'text/css; charset=ut
 export const UI_FILES = {
   'app.js': new URL('app.js', UI),
   'list-rows.js': new URL('list-rows.js', UI),
+  'layout.js': new URL('layout.js', UI),
   'style.css': new URL('style.css', UI),
   'visual.js': new URL('visual.js', UI),
 };

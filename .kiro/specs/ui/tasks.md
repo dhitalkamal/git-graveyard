@@ -161,7 +161,7 @@ Pure files under src/ui/, no three, no DOM.
     crack 0, lean 0 and no pulse"
   - Then: same input gives the same output; every number is finite and inside its
     clamp; the look has exactly the fields of the design (no extra effect field)
-- [ ] 5.4 layout.js puts the sort in the front row
+- [x] 5.4 layout.js puts the sort in the front row
   - Covers: R6.4. Design: layout
   - First failing test: test/ui-layout.test.js "the first 8 graves are in row 0"
   - Then property: positions are distinct, and rows never decrease with the index
