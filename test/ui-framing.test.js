@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
-import { cameraFor, FOV } from '../src/ui/framing.js';
+import { cameraFor, FOV, PLAQUE } from '../src/ui/framing.js';
 import { layoutFor } from '../src/ui/layout.js';
 
 const ids = (n) => Array.from({ length: n }, (_, i) => ({ id: `c:${i}` }));
@@ -51,6 +51,30 @@ test('[R11.1] property: every stone is inside the view for any count and aspect'
         for (const dx of [-0.5, 0.5]) {
           assert.ok(inView(cam, [p.x + dx, 0, p.z], aspect), `base of stone ${i}`);
           assert.ok(inView(cam, [p.x + dx, heights[i], p.z], aspect), `top of stone ${i}`);
+        }
+      });
+    }));
+});
+
+// inside the view with room to spare: at most 95 percent of the half width and half height
+function inMargin(cam, p, aspect) {
+  const c = toCamera(cam, p);
+  const v = Math.tan(rad(FOV) / 2) * 0.95;
+  return c.z > 0 && Math.abs(c.x / c.z) <= v * aspect + 1e-9 && Math.abs(c.y / c.z) <= v + 1e-9;
+}
+
+test('[R11.1] property: every stone and every plaque corner is inside the view with a margin', () => {
+  fc.assert(fc.property(fc.integer({ min: 1, max: 40 }), fc.double({ min: 0.6, max: 4, noNaN: true }),
+    fc.array(fc.double({ min: 0.8, max: 3.6, noNaN: true }), { minLength: 40, maxLength: 40 }), (n, aspect, hs) => {
+      const places = [...layoutFor(ids(n)).values()];
+      const heights = hs.slice(0, n);
+      const cam = cameraFor(places, heights, aspect);
+      places.forEach((p, i) => {
+        for (const dx of [-PLAQUE.halfW, PLAQUE.halfW]) {
+          for (const [y, dz] of [[0, PLAQUE.front - PLAQUE.depth], [PLAQUE.top, PLAQUE.front + PLAQUE.depth]]) {
+            assert.ok(inMargin(cam, [p.x + dx, y, p.z + dz], aspect), `plaque ${i} corner`);
+          }
+          assert.ok(inMargin(cam, [p.x + dx, heights[i], p.z], aspect), `top of stone ${i}`);
         }
       });
     }));

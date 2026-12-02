@@ -41,7 +41,6 @@ export function createScene(holder, store, focus) {
   let places = new Map();
   let key = '';
   let glide = null;
-  let lastPicked = null;
   const ring = (color, opacity) => {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity }));
     m.rotation.x = -Math.PI / 2;
@@ -59,32 +58,6 @@ export function createScene(holder, store, focus) {
 
   const draw = () => renderer.render(scene, camera);
 
-  // slide the orbit target to the picked stone; the camera keeps its angle
-  let pan = null;
-  const focusOn = (id) => {
-    const p = id && places.get(id);
-    if (!p) return;
-    const to = new THREE.Vector3(p.x, 1, p.z);
-    if (!motionOn()) {
-      camera.position.add(to.clone().sub(orbit.target));
-      orbit.target.copy(to);
-      orbit.update();
-      return;
-    }
-    pan = { from: orbit.target.clone(), to, start: performance.now() };
-    requestAnimationFrame(function step(now) {
-      if (!pan) return;
-      const t = Math.min(1, (now - pan.start) / GLIDE_MS);
-      const k = 1 - (1 - t) ** 3;
-      const next = pan.from.clone().lerp(pan.to, k);
-      camera.position.add(next.clone().sub(orbit.target));
-      orbit.target.copy(next);
-      orbit.update();
-      if (t < 1) requestAnimationFrame(step);
-      else pan = null;
-    });
-  };
-
   // stones at the places of this moment of the glide
   const placeAt = (t) => {
     const at = new Map(glide.moves.map((m) => [m.id, glideAt(m, t)]));
@@ -101,7 +74,8 @@ export function createScene(holder, store, focus) {
     if (glide) requestAnimationFrame(tick);
   };
 
-  // the camera fits the shown stones whenever the set of stones or the size changes
+  // the camera fits every shown stone and plaque whenever the set of stones or the
+  // visible width changes (the panel opening or closing resizes the scene)
   let framedFor = null;
   const frame = (which) => {
     if (which === framedFor) return;
@@ -150,7 +124,6 @@ export function createScene(holder, store, focus) {
     camera.aspect = w / Math.max(1, h);
     framedFor = null;
     if (data) frame(store.view().map((g) => g.id).join(' '));
-    if (store.get().picked) focusOn(store.get().picked);
     camera.updateProjectionMatrix();
     draw();
   };
@@ -165,10 +138,6 @@ export function createScene(holder, store, focus) {
       key = next;
       holder.setAttribute('aria-label', sceneLabel(view.length));
       rebuild();
-    }
-    if (st.picked !== lastPicked) {
-      lastPicked = st.picked;
-      focusOn(st.picked);
     }
     placeRing(pickRing, st.picked);
     moveLantern();

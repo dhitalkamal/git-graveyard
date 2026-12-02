@@ -1,3 +1,5 @@
+import { PLAQUE } from './framing.js';
+
 // words on the plaque at the foot of each stone. the text parts are pure
 export const LINES = 3;
 export const WIDTH = 18;
@@ -63,9 +65,9 @@ function atlas(THREE, texts) {
 export function makeEpitaphs(THREE, entries) {
   const n = Math.max(1, entries.length);
   const { tex, cols, rows } = atlas(THREE, entries.map((e) => e.lines));
-  const plaque = new THREE.InstancedMesh(new THREE.BoxGeometry(1.34, 0.48, 0.05),
+  const plaque = new THREE.InstancedMesh(new THREE.BoxGeometry(PLAQUE.halfW * 2, 0.48, 0.05),
     new THREE.MeshStandardMaterial({ color: '#2a2f3a', roughness: 1 }), n);
-  const geo = new THREE.PlaneGeometry(1.3, 0.455);
+  const geo = new THREE.PlaneGeometry(PLAQUE.halfW * 2 - 0.04, 0.455);
   const cells = new Float32Array(n * 2);
   entries.forEach((e, i) => {
     const c = atlasCell(i, entries.length);
@@ -91,9 +93,9 @@ export function makeEpitaphs(THREE, entries) {
     ids.forEach((id, i) => {
       const s = at.get(id);
       if (!s) return;
-      m.compose(new THREE.Vector3(s.x, 0.22, s.z + 0.62), q, new THREE.Vector3(1, 1, 1));
+      m.compose(new THREE.Vector3(s.x, 0.22, s.z + PLAQUE.front), q, new THREE.Vector3(1, 1, 1));
       plaque.setMatrixAt(i, m);
-      m.compose(new THREE.Vector3(s.x, 0.22, s.z + 0.62), q, new THREE.Vector3(1, 1, 1))
+      m.compose(new THREE.Vector3(s.x, 0.22, s.z + PLAQUE.front), q, new THREE.Vector3(1, 1, 1))
         .multiply(new THREE.Matrix4().makeTranslation(0, 0, 0.03));
       text.setMatrixAt(i, m);
     });

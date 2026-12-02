@@ -39,3 +39,10 @@ Requirements are in requirements.md, R11 to R13.
     stone, at its front, below its top"
   - Then: state.js keeps focused (list focus or hover) apart from picked; the
     lantern glides with motion on and jumps with reduced motion (screenshot)
+- [x] P7 refit to the visible width; tabs stay on one line
+  - Covers: R11.1, R11.4. Pure: PLAQUE in src/ui/framing.js, shared with epitaph.js
+  - First failing test: test/ui-framing.test.js "every stone and every plaque corner
+    is inside the view with a margin"
+  - Then: the camera refits when the panel opens or closes or the window resizes,
+    and no longer pans to the picked stone (the pan pushed edge stones out); the
+    tab row scrolls sideways instead of wrapping (screenshots ui-01, ui-02, ui-06)

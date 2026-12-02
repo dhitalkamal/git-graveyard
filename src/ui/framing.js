@@ -4,6 +4,9 @@ const PITCH = (17 * Math.PI) / 180;
 const HALF_W = 0.6;
 const MARGIN = 0.92;
 
+// the epitaph plaque at the foot of each stone, in scene units from the stone centre
+export const PLAQUE = { halfW: 0.67, front: 0.62, depth: 0.12, top: 0.45 };
+
 function fits(target, d, points, aspect) {
   const pos = [target[0], target[1] + d * Math.sin(PITCH), target[2] + d * Math.cos(PITCH)];
   const v = Math.tan((FOV * Math.PI) / 360) * MARGIN;
@@ -24,7 +27,11 @@ export function cameraFor(places, heights, aspect) {
   const zs = places.map((p) => p.z);
   const top = Math.max(...heights, 1);
   const target = [(Math.min(...xs) + Math.max(...xs)) / 2, top * 0.45, (Math.min(...zs) + Math.max(...zs)) / 2];
-  const points = places.flatMap((p, i) => [-HALF_W, HALF_W].flatMap((dx) => [[p.x + dx, 0, p.z], [p.x + dx, heights[i] ?? top, p.z]]));
+  const points = places.flatMap((p, i) => [
+    ...[-HALF_W, HALF_W].flatMap((dx) => [[p.x + dx, 0, p.z], [p.x + dx, heights[i] ?? top, p.z]]),
+    ...[-PLAQUE.halfW, PLAQUE.halfW].flatMap((dx) => [
+      [p.x + dx, 0, p.z + PLAQUE.front - PLAQUE.depth], [p.x + dx, PLAQUE.top, p.z + PLAQUE.front + PLAQUE.depth]]),
+  ]);
   let lo = 2;
   let hi = 4;
   while (!fits(target, hi, points, aspect)) hi *= 2;

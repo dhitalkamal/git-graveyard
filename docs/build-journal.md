@@ -472,3 +472,10 @@ Hooks: run counts in ~/.kiro/crew/hooks.json at the end: guard-git 1790,
 style-check 1416, tests-on-stop 37, all ok (at the end of feat/ui: 1638, 1316, 36).
 guard-git refused one commit on develop during this work, before feat/scene-polish
 existed. I read these from the file, not from the chat.
+
+P7, added before the merge: the fit now includes the plaques, with a 5 percent margin
+(property test, red first: plaque corners fell outside). The scene refits whenever
+its width changes, so opening or closing the panel keeps every stone and plaque in
+view. The pan to the picked stone is gone, because it pushed edge stones out; the
+ring and the lantern mark the picked stone instead. The tabs stay on one line and
+scroll sideways. Retook ui-01, ui-02 and ui-06.
