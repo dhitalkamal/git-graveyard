@@ -18,8 +18,8 @@ test('scanner requirements.md and design.md name raisedOn, --all and the trailer
   assert.match(req, /raised/);
 });
 
-test('docs/build-journal.md has a ward entry that names the hooks of this repo and their run counts from hooks.json', () => {
-  const journal = readFileSync(new URL('../docs/build-journal.md', import.meta.url), 'utf8');
+test('docs/journal/03-ward.md has a ward entry that names the hooks of this repo and their run counts from hooks.json', () => {
+  const journal = readFileSync(new URL('../docs/journal/03-ward.md', import.meta.url), 'utf8');
   const at = journal.indexOf(' - ward (branch feat/ward)');
   assert.ok(at !== -1, 'no ward entry');
   const entry = journal.slice(at);
@@ -29,8 +29,8 @@ test('docs/build-journal.md has a ward entry that names the hooks of this repo a
   assert.match(entry, /Kiro features used/);
 });
 
-test('docs/build-journal.md has a second ward entry that names run, hook and install, the hook run counts from hooks.json, the env -i run and what is not built', () => {
-  const journal = readFileSync(new URL('../docs/build-journal.md', import.meta.url), 'utf8');
+test('docs/journal/03-ward.md has a second ward entry that names run, hook and install, the hook run counts from hooks.json, the env -i run and what is not built', () => {
+  const journal = readFileSync(new URL('../docs/journal/03-ward.md', import.meta.url), 'utf8');
   const at = journal.indexOf('## 2026-12-01 - ward, part 2');
   assert.ok(at !== -1, 'no part 2 entry');
   const entry = journal.slice(at);
@@ -64,4 +64,47 @@ test('design-2.md has a Changes from the first design section that names the unr
   assert.match(section, /ward-exec\.js/);
   const guard = readFileSync(new URL('../.kiro/specs/ward/design.md', import.meta.url), 'utf8');
   assert.match(guard, /unreadable/);
+});
+
+const JOURNAL_HEADINGS = [
+  '## 2026-11-16 - foundation',
+  '## 2026-11-16 - agent hooks',
+  '## 2026-11-16 - scope hooks to this repo',
+  '## 2026-11-16 - hook PATH and symlinked temp dirs',
+  '## 2026-11-16 - live hook check in the Kiro Crew chat',
+  '## 2026-11-21 - scanner (branch feat/scanner)',
+  '## 2026-11-21 - revive',
+  '## 2026-11-25 - ward (branch feat/ward)',
+  '## 2026-12-01 - ward, part 2: run, hook and install (branch feat/ward)',
+  '## 2026-12-02 - cemetery ui (branch feat/ui)',
+  '## 2026-12-02 - scene polish (branch feat/scene-polish)',
+  '## 2026-12-02 - readme (branch chore/readme)',
+];
+
+function journalParts() {
+  const index = readFileSync(new URL('../docs/build-journal.md', import.meta.url), 'utf8');
+  const names = [...index.matchAll(/\]\((journal\/[^)]+\.md)\)/g)].map((m) => m[1]);
+  return { index, names, texts: names.map((n) => readFileSync(new URL(`../docs/${n}`, import.meta.url), 'utf8')) };
+}
+
+test('docs/build-journal.md is a short index that links the journal parts, each under 500 lines', () => {
+  const { index, names, texts } = journalParts();
+  assert.ok(index.split('\n').length < 60, 'index is short');
+  assert.ok(names.length >= 4, 'at least four parts are linked');
+  texts.forEach((t, i) => assert.ok(t.split('\n').length < 500, `${names[i]} is under 500 lines`));
+});
+
+test('the journal parts keep every entry, in order', () => {
+  const all = journalParts().texts.join('\n');
+  let from = 0;
+  for (const h of JOURNAL_HEADINGS) {
+    const at = all.indexOf(`\n${h}\n`, from);
+    assert.ok(at !== -1, `missing or out of order: ${h}`);
+    from = at;
+  }
+});
+
+test('no docs file holds an absolute home path', () => {
+  const { index, texts } = journalParts();
+  for (const t of [index, ...texts]) assert.doesNotMatch(t, /\/Users\/|\/home\/[a-z]/);
 });
