@@ -119,5 +119,7 @@ test('[R3.4] property: the diff text in the answer never exceeds the cap', () =>
     assert.ok(size <= cap);
     assert.equal(out.files.length, files.length);
     assert.equal(out.truncated, out.omittedLines > 0);
+    const cutAt = out.files.findIndex((x) => x.cut);
+    if (cutAt !== -1) for (const x of out.files.slice(cutAt + 1)) assert.equal(x.diff, null);
   }));
 });
