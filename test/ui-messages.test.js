@@ -38,3 +38,9 @@ test('[R10.2] style.css holds the same hex values as palette.js', () => {
   for (const [name, hex] of Object.entries(COLORS)) assert.ok(used.has(hex), `${name} ${hex} is in style.css`);
   for (const hex of used) assert.ok(Object.values(COLORS).includes(hex), `${hex} in style.css is in palette.js`);
 });
+
+test('[R8.3] a server message that already says what to do is not doubled', () => {
+  assert.equal(msg.loadFailed('server error. Run graveyard ui again.'), 'could not load graves: server error. Run graveyard ui again.');
+  assert.equal(msg.loadFailed('bad host. Open http://127.0.0.1:<port>/ in your own browser.'),
+    'could not load graves: bad host. Open http://127.0.0.1:<port>/ in your own browser.');
+});

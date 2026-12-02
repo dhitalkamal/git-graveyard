@@ -17,6 +17,7 @@ async function boot() {
   if (!r.ok) {
     $('status').textContent = loadFailed(r.body.error ?? `the server answered ${r.status}`);
     $('scene').hidden = true;
+    $('controls').hidden = true;
     return;
   }
   store.load(r.body);

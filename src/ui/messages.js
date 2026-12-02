@@ -13,7 +13,10 @@ export const emptyAll = () => 'no graves found. git holds nothing it can raise.'
 
 export const emptyTab = (kind) => ({ text: `no ${kindName(kind)} graves.`, action: 'Show all' });
 
-export const loadFailed = (why = 'the server did not answer') => `could not load graves: ${why}. Run graveyard ui again.`;
+// a server message ends with its own next step; a short reason gets ours
+export const loadFailed = (why = 'the server did not answer') => (why.endsWith('.')
+  ? `could not load graves: ${why}`
+  : `could not load graves: ${why}. Run graveyard ui again.`);
 
 export const detailFailed = (why) => `could not load the changes: ${why}. The Overview tab still works.`;
 
