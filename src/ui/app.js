@@ -1,7 +1,8 @@
 import { rowsFor } from './list-rows.js';
 import { createStore } from './state.js';
 import { loadGraves } from './api.js';
-import { emptyAll, loadFailed } from './messages.js';
+import { emptyAll, emptyTab, loadFailed } from './messages.js';
+import { renderControls } from './controls.js';
 import { bootScene } from './scene-boot.js';
 
 const $ = (id) => document.getElementById(id);
@@ -22,7 +23,19 @@ function addRow(list, r) {
 function renderList() {
   const list = $('graves');
   list.replaceChildren();
-  rowsFor(store.view()).forEach((r) => addRow(list, r));
+  const view = store.view();
+  const st = store.get();
+  if (!view.length && st.graves.length) {
+    const e = emptyTab(st.tab);
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = e.action;
+    b.addEventListener('click', () => store.setTab('all'));
+    li.append(e.text, ' ', b);
+    list.append(li);
+  }
+  rowsFor(view).forEach((r) => addRow(list, r));
 }
 
 async function boot() {
@@ -32,6 +45,7 @@ async function boot() {
     return;
   }
   store.subscribe(renderList);
+  renderControls($('controls'), store);
   store.load(r.body);
   $('status').textContent = r.body.graves.length ? `${r.body.graves.length} graves` : emptyAll();
   await bootScene($('scene'), $('scene-note'), store);

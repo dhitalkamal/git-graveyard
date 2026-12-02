@@ -11,10 +11,12 @@ const TYPES = { js: 'text/javascript; charset=utf-8', css: 'text/css; charset=ut
 export const UI_FILES = {
   'api.js': new URL('api.js', UI),
   'app.js': new URL('app.js', UI),
+  'controls.js': new URL('controls.js', UI),
   'diff-view.js': new URL('diff-view.js', UI),
   'layout.js': new URL('layout.js', UI),
   'list-rows.js': new URL('list-rows.js', UI),
   'messages.js': new URL('messages.js', UI),
+  'motion.js': new URL('motion.js', UI),
   'night.js': new URL('night.js', UI),
   'palette.js': new URL('palette.js', UI),
   'pick.js': new URL('pick.js', UI),

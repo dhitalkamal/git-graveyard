@@ -1,10 +1,14 @@
 import * as THREE from '/vendor/three/three.module.js';
+import { OrbitControls } from '/vendor/three/OrbitControls.js';
 import { sceneLabel } from './scene-boot.js';
 import { visualFor } from './visual.js';
-import { layoutFor } from './layout.js';
-import { instanceData, makeStones } from './stones.js';
+import { layoutFor, gliding, glideAt } from './layout.js';
+import { instanceData, makeStones, placeStones } from './stones.js';
 import { buildNight } from './night.js';
 import { attachPicking } from './pick.js';
+import { motionOn } from './motion.js';
+
+const GLIDE_MS = 400;
 
 // thin three code: draws what the pure modules return
 export function createScene(holder, store) {
@@ -16,11 +20,20 @@ export function createScene(holder, store) {
   const night = buildNight(THREE, scene);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
   camera.position.set(0, 4.2, 11);
-  camera.lookAt(0, 1, 0);
+  const orbit = new OrbitControls(camera, renderer.domElement);
+  orbit.target.set(0, 1, 0);
+  orbit.maxPolarAngle = Math.PI * 0.47;
+  orbit.minDistance = 4;
+  orbit.maxDistance = 40;
+  orbit.enableDamping = false;
+  orbit.update();
   const uniforms = { uPulse: { value: 0 } };
 
   let stones = {};
+  let data = null;
   let places = new Map();
+  let key = '';
+  let glide = null;
   const ring = (color, opacity) => {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity }));
     m.rotation.x = -Math.PI / 2;
@@ -35,6 +48,24 @@ export function createScene(holder, store) {
     m.visible = Boolean(p);
     if (p) m.position.set(p.x, 0.3, p.z);
   };
+
+  const draw = () => renderer.render(scene, camera);
+
+  // stones at the places of this moment of the glide
+  const placeAt = (t) => {
+    const at = new Map(glide.moves.map((m) => [m.id, glideAt(m, t)]));
+    for (const list of Object.values(data)) for (const s of list) Object.assign(s, at.get(s.id) ?? {});
+    placeStones(THREE, stones, data);
+  };
+  const tick = (now) => {
+    if (!glide) return;
+    const t = (now - glide.start) / GLIDE_MS;
+    placeAt(t);
+    if (t >= 1) glide = null;
+    draw();
+    if (glide) requestAnimationFrame(tick);
+  };
+
   const rebuild = () => {
     for (const mesh of Object.values(stones)) {
       scene.remove(mesh);
@@ -42,13 +73,20 @@ export function createScene(holder, store) {
       mesh.material.dispose();
     }
     const shown = store.view();
+    const before = places;
     places = layoutFor(shown);
     const now = store.get().generatedAt;
-    stones = makeStones(THREE, instanceData(shown.map((g) => ({ id: g.id, look: visualFor(g, now), place: places.get(g.id) }))), uniforms);
+    data = instanceData(shown.map((g) => ({ id: g.id, look: visualFor(g, now), place: places.get(g.id) })));
+    stones = makeStones(THREE, data, uniforms);
     for (const mesh of Object.values(stones)) scene.add(mesh);
+    const moves = gliding(before, places);
+    glide = moves.length && motionOn() ? { moves, start: performance.now() } : null;
+    if (glide) {
+      placeAt(0);
+      requestAnimationFrame(tick);
+    }
   };
 
-  const draw = () => renderer.render(scene, camera);
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = holder;
     renderer.setSize(w, h, false);
@@ -57,13 +95,21 @@ export function createScene(holder, store) {
     draw();
   };
   new ResizeObserver(resize).observe(holder);
+  orbit.addEventListener('change', draw);
 
-  const update = () => {
-    holder.setAttribute('aria-label', sceneLabel(store.view().length));
-    rebuild();
-    placeRing(pickRing, store.get().picked);
+  // rebuild only when what is drawn changes, not on every pick
+  const update = (st) => {
+    const view = store.view();
+    const next = JSON.stringify([st.generatedAt, view.map((g) => [g.id, visualFor(g, st.generatedAt)])]);
+    if (next !== key) {
+      key = next;
+      holder.setAttribute('aria-label', sceneLabel(view.length));
+      rebuild();
+    }
+    placeRing(pickRing, st.picked);
     draw();
   };
+  store.subscribe(update);
   attachPicking(THREE, {
     canvas: renderer.domElement,
     camera,
@@ -75,8 +121,7 @@ export function createScene(holder, store) {
       draw();
     },
   });
-  store.subscribe(update);
-  update();
+  update(store.get());
   resize();
-  return { scene, camera, renderer, draw, uniforms, night, stones: () => stones };
+  return { scene, camera, renderer, draw, uniforms, night, stones: () => stones, data: () => data, places: () => places };
 }

@@ -46,7 +46,7 @@ export function buildNight(THREE, scene, s = nightSettings()) {
 
   const disc = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.MeshBasicMaterial({ color: s.moon.color, fog: false }));
   disc.position.set(-18, 8, -55);
-  disc.lookAt(0, 0, 0);
+  disc.lookAt(0, 4, 11);
   scene.add(disc);
 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(s.ground.size, s.ground.size),

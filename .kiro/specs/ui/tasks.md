@@ -223,7 +223,7 @@ Thin three code. Logic stays in the files above.
   - First failing test: test/ui-pick.test.js "cardText(grave, now) has headline,
     kind tag, files and lines, and the estimate label; dying graves say dying"
   - Then: "instanceId and shape give back the grave id"
-- [ ] 7.5 scene reacts to tab and sort, orbit controls work
+- [x] 7.5 scene reacts to tab and sort, orbit controls work
   - Covers: R5.7, R6.2, R6.4. Design: layout, scene
   - First failing test: test/ui-layout.test.js "a tab change gives only the shown
     graves new places, and a sort change moves every grave"; then wire

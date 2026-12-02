@@ -91,9 +91,6 @@ function patch(shader, uniforms) {
 // one InstancedMesh per shape; rebuilt when the graves change
 export function makeStones(THREE, data, uniforms) {
   const geo = geometries(THREE);
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const e = new THREE.Euler();
   const meshes = {};
   for (const shape of SHAPES) {
     const list = data[shape];
@@ -107,15 +104,26 @@ export function makeStones(THREE, data, uniforms) {
     mat.onBeforeCompile = (shader) => patch(shader, uniforms);
     const mesh = new THREE.InstancedMesh(g, mat, count);
     mesh.count = list.length;
-    list.forEach((s, i) => {
+    mesh.userData.ids = list.map((s) => s.id);
+    meshes[shape] = mesh;
+  }
+  placeStones(THREE, meshes, data);
+  return meshes;
+}
+
+// matrix and color per stone; called again while stones glide or rise
+export function placeStones(THREE, meshes, data) {
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const e = new THREE.Euler();
+  for (const [shape, mesh] of Object.entries(meshes)) {
+    data[shape].forEach((s, i) => {
       q.setFromEuler(e.set(0, 0, s.tilt));
       m.compose(new THREE.Vector3(s.x, s.y, s.z), q, new THREE.Vector3(1, s.scaleY, 1));
       mesh.setMatrixAt(i, m);
       mesh.setColorAt(i, new THREE.Color(s.color));
     });
+    mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.userData.ids = list.map((s) => s.id);
-    meshes[shape] = mesh;
   }
-  return meshes;
 }
