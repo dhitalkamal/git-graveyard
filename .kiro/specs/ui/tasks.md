@@ -214,7 +214,7 @@ Thin three code. Logic stays in the files above.
     and gives one matrix and one color per grave" (pure data builder)
   - Then: a source check that scene.js and stones.js read only the look and the id
     from a grave
-- [ ] 7.3 night.js moon, fog, ground, still under reduced motion
+- [x] 7.3 night.js moon, fog, ground, still under reduced motion
   - Covers: R10.1, R10.3. Design: scene
   - First failing test: test/ui-night.test.js "nightSettings has fog, a moon light and
     a text-safe background from the palette" (pure settings object)

@@ -3,6 +3,7 @@ import { sceneLabel } from './scene-boot.js';
 import { visualFor } from './visual.js';
 import { layoutFor } from './layout.js';
 import { instanceData, makeStones } from './stones.js';
+import { buildNight } from './night.js';
 
 // thin three code: draws what the pure modules return
 export function createScene(holder, store) {
@@ -11,9 +12,9 @@ export function createScene(holder, store) {
   holder.append(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#0b1020');
+  const night = buildNight(THREE, scene);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
-  camera.position.set(0, 7, 18);
+  camera.position.set(0, 4.2, 11);
   camera.lookAt(0, 1, 0);
   const uniforms = { uPulse: { value: 0 } };
 
@@ -49,5 +50,5 @@ export function createScene(holder, store) {
   store.subscribe(update);
   update();
   resize();
-  return { scene, camera, renderer, draw, uniforms, stones: () => stones };
+  return { scene, camera, renderer, draw, uniforms, night, stones: () => stones };
 }

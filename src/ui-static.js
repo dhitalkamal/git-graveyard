@@ -15,6 +15,7 @@ export const UI_FILES = {
   'layout.js': new URL('layout.js', UI),
   'list-rows.js': new URL('list-rows.js', UI),
   'messages.js': new URL('messages.js', UI),
+  'night.js': new URL('night.js', UI),
   'palette.js': new URL('palette.js', UI),
   'scene-boot.js': new URL('scene-boot.js', UI),
   'scene.js': new URL('scene.js', UI),
