@@ -1,9 +1,13 @@
 import { rowsFor } from './list-rows.js';
+import { createStore } from './state.js';
+import { loadGraves } from './api.js';
+import { emptyAll, loadFailed } from './messages.js';
+import { bootScene } from './scene-boot.js';
 
-const status = document.getElementById('status');
-const list = document.getElementById('graves');
+const $ = (id) => document.getElementById(id);
+const store = createStore();
 
-function addRow(r) {
+function addRow(list, r) {
   const li = document.createElement('li');
   const lines = [`${r.tag} ${r.headline}`, r.size, `killer: ${r.killer}`, r.died, r.left];
   lines.forEach((text, i) => {
@@ -15,14 +19,22 @@ function addRow(r) {
   list.append(li);
 }
 
-async function boot() {
-  const res = await fetch('/api/graves');
-  if (!res.ok) throw new Error(`the server answered ${res.status}`);
-  const { graves } = await res.json();
-  status.textContent = graves.length ? `${graves.length} graves` : 'no graves found';
-  rowsFor(graves).forEach(addRow);
+function renderList() {
+  const list = $('graves');
+  list.replaceChildren();
+  rowsFor(store.view()).forEach((r) => addRow(list, r));
 }
 
-boot().catch((e) => {
-  status.textContent = `could not load graves: ${e.message}. Run graveyard ui again.`;
-});
+async function boot() {
+  const r = await loadGraves();
+  if (!r.ok) {
+    $('status').textContent = loadFailed(r.body.error ?? `the server answered ${r.status}`);
+    return;
+  }
+  store.subscribe(renderList);
+  store.load(r.body);
+  $('status').textContent = r.body.graves.length ? `${r.body.graves.length} graves` : emptyAll();
+  await bootScene($('scene'), $('scene-note'), store);
+}
+
+boot();

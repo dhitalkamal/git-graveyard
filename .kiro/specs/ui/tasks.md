@@ -203,7 +203,7 @@ Pure files under src/ui/, no three, no DOM.
 
 Thin three code. Logic stays in the files above.
 
-- [ ] 7.1 scene.js starts, or says why it did not
+- [x] 7.1 scene.js starts, or says why it did not
   - Covers: R5.8, R7.4. Design: scene
   - First failing test: test/ui-scene-boot.test.js "sceneFailureText(reason) says the
     3D view is off and that the list has every grave" (pure helper in
