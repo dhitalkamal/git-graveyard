@@ -13,6 +13,7 @@ export const UI_FILES = {
   'list-rows.js': new URL('list-rows.js', UI),
   'layout.js': new URL('layout.js', UI),
   'palette.js': new URL('palette.js', UI),
+  'state.js': new URL('state.js', UI),
   'style.css': new URL('style.css', UI),
   'visual.js': new URL('visual.js', UI),
 };

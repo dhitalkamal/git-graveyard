@@ -174,7 +174,7 @@ Pure files under src/ui/, no three, no DOM.
 
 ## 6. Page logic
 
-- [ ] 6.1 state.js tabs, sort and picked
+- [x] 6.1 state.js tabs, sort and picked
   - Covers: R6.1, R6.2, R6.4, R6.5, R6.6. Design: list view and state
   - First failing test: test/ui-state.test.js "tab ward shows only ward graves and
     counts per tab"
