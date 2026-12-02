@@ -29,7 +29,7 @@ http://127.0.0.1:4747/. Add `--no-open` to skip the browser.
 
 Without a clone, from inside any repo:
 
-    npx github:dhitalkamal/git-graveyard scan
+    npx -y github:dhitalkamal/git-graveyard scan
 
 Needs Node 18 or newer and git. The only runtime dependency is three.js.
 

@@ -94,3 +94,36 @@ Left as is, by the user's decision:
 - git config has commit and tag signing on. Signing of the v0.1.0 tag was not tried.
 
 Hooks: hook run counts were not read for this entry, so it makes no claim about them.
+
+## 2026-12-02 - publish (branch chore/publish)
+
+Published the build to GitHub. Each step was asked for and run one at a time.
+
+URLs:
+- Repo: https://github.com/dhitalkamal/git-graveyard
+- Release: https://github.com/dhitalkamal/git-graveyard/releases/tag/v0.1.0
+- Old build, renamed and archived, not deleted: https://github.com/dhitalkamal/git-graveyard-v0
+- Demo video: not given yet. README line 16 still says DEMO_LINK_PLACEHOLDER.
+
+| Step | Result |
+|------|--------|
+| 0 rename and archive old repo | git-graveyard-v0, isArchived true, public |
+| 1 gh repo create, no push | public, description is the README pitch, 26 .kiro files tracked |
+| 2 push | 16 chore/feat/fix branches and tag v0.1.0 pushed by the agent. main and develop were blocked by the agent's push policy and pushed by the user. No force. |
+| 3 topics and license | cli, git, git-recovery, kiro, kiroween, threejs. GitHub detects MIT. Default branch main. |
+| 4 GitHub Pages | skipped, the demo site was not built |
+| 5 npm publish | skipped by the user |
+| 6 README | npx line now uses -y so npm does not wait at its install prompt |
+| 7 release v0.1.0 | created from the signed tag, not a draft |
+| 8 judge run | see below |
+
+Judge run, README quick start word for word in a new temp dir (node 26.5.1, git 2.54.0):
+- git clone, npm install (3 packages, 0 vulnerabilities), npm run sandbox: all worked.
+- graveyard ui --no-open printed its URL and GET / gave 200.
+- graveyard scan listed 5 graves: ward, stash, branch, lost, ghost.
+- npx --yes github:dhitalkamal/git-graveyard scan hung in the agent shell and was killed
+  at 100 s. The npm log stops after config load. The user ran the line in a plain
+  terminal and it worked after answering y at the install prompt. The cause of the
+  hang in the agent shell was not found.
+
+Hooks: hook run counts were not read for this entry, so it makes no claim about them.
