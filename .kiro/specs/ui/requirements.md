@@ -238,3 +238,41 @@ look helps me and does not hide the text.
    moonlight SHALL stay, still. State (crack, lean, red tint, lit) SHALL still show.
 4. THE SYSTEM SHALL NOT use color alone for a state. A dying stone SHALL also have
    the dying label in the hover card and the list.
+
+## Requirement 11: scene framing and page layout
+
+User story: as a viewer, I want the stones to fill the view and the page parts not
+to cover each other, so that I can read the cemetery while I use the list and panel.
+
+1. WHEN the graves load or the tab changes THE SYSTEM SHALL place the camera so the
+   shown stones fill most of the width of the scene, with every stone in view.
+2. THE SYSTEM SHALL draw the moon round from any orbit angle, with a soft halo.
+3. THE SYSTEM SHALL draw the beam with soft side edges that fade to nothing before
+   the top of the view.
+4. WHILE the panel is open on a wide screen THE SYSTEM SHALL keep the list and the
+   scene beside the panel, not under it.
+5. WHEN the user moves through the list with the keyboard THE SYSTEM SHALL keep the
+   scene on screen.
+
+## Requirement 12: epitaphs
+
+User story: as a viewer, I want each stone to carry words from the work it holds, so
+that I can tell stones apart without hovering.
+
+1. THE SYSTEM SHALL write an epitaph on each stone: the newest commit subject for
+   lost commits and deleted branches, the headline for the other kinds.
+2. THE SYSTEM SHALL wrap the epitaph to at most 3 lines of 18 characters and end a
+   cut line with "...".
+3. THE SYSTEM SHALL use ASCII only in an epitaph, and SHALL draw every epitaph with
+   one texture and one InstancedMesh.
+
+## Requirement 13: lantern
+
+User story: as a keyboard or mouse user, I want a warm light at the stone I am on,
+so that I can see where I am in the cemetery.
+
+1. WHEN a list row has focus or the pointer is over a stone THE SYSTEM SHALL move a
+   lantern with a warm light beside that stone. WHEN neither holds THE SYSTEM SHALL
+   keep it at the picked stone, or hide it when nothing is picked.
+2. WHEN motion is on THE SYSTEM SHALL glide the lantern; WHEN reduced motion is on
+   THE SYSTEM SHALL move it at once.

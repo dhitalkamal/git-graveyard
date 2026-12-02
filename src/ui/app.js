@@ -8,9 +8,11 @@ import { changesTab } from './changes-view.js';
 import { raiseControls } from './raise-view.js';
 import { renderResult } from './result-view.js';
 import { bootScene } from './scene-boot.js';
+import { createFocus } from './lantern.js';
 
 const $ = (id) => document.getElementById(id);
 const store = createStore();
+const focus = createFocus();
 
 async function boot() {
   const r = await loadGraves();
@@ -23,7 +25,7 @@ async function boot() {
   store.load(r.body);
   $('status').textContent = r.body.graves.length ? `${r.body.graves.length} graves` : emptyAll();
   renderControls($('controls'), store);
-  const list = renderList($('graves'), store);
+  const list = renderList($('graves'), store, focus);
   let scene = null;
   const raise = raiseControls(store, {
     dialog: $('confirm'),
@@ -34,7 +36,7 @@ async function boot() {
     },
   });
   renderPanel($('panel'), store, { onClose: () => list.focusPicked(), tabs: { changes: changesTab(), actions: raise.actions } });
-  scene = await bootScene($('scene'), $('scene-note'), store);
+  scene = await bootScene($('scene'), $('scene-note'), store, focus);
 }
 
 boot();

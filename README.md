@@ -97,4 +97,4 @@ vary. With reduced motion set in your system, the beam, the rise, the pulse, the
 fog drift and the stone glide are off and the result shows at once. Without WebGL
 the page says the 3D view is off and the list still has every grave.
 
-Screenshots of each state are in docs/screenshots/.
+Screenshots of each state are in docs/screenshots/ (docs/screenshots/before/ has the first build).

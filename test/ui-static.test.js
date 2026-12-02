@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { startServer } from '../src/ui-server.js';
 import { staticFor, UI_FILES } from '../src/ui-static.js';
 import { makeRepo, removeDir } from './fixtures/repo.js';
@@ -74,5 +74,18 @@ test('[R2.7] OrbitControls.js has no bare import of three after the rewrite', as
   assert.match(r.text, /from '\/vendor\/three\/three\.module\.js'/);
   for (const name of ['three.module.js', 'three.core.js']) {
     assert.deepEqual(bareImports((await get(ui.port, `/vendor/three/${name}`)).text), [], name);
+  }
+});
+
+test('every page script parses as a module', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const dir = new URL('../src/ui/', import.meta.url);
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.js'))) {
+    const file = new URL(f, dir).pathname;
+    try {
+      execFileSync(process.execPath, ['--input-type=module', '--check'], { input: readFileSync(file, 'utf8'), stdio: 'pipe' });
+    } catch (e) {
+      assert.fail(`${f} does not parse: ${String(e.stderr).split('\n').find((l) => /Error/.test(l))}`);
+    }
   }
 });
