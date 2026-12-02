@@ -1,0 +1,225 @@
+# Build journal: foundation and scanner
+
+## 2026-11-16 - foundation
+
+What this step set up:
+- git repo with main, develop and chore/foundation. main holds only LICENSE
+  (MIT) and a README stub.
+- Five steering files in .kiro/steering/: product, tech, structure, style, git.
+- package.json (three, fast-check), .gitignore, npm test script.
+- First behavior by TDD: graveyard --version prints the package.json version.
+  The test failed first because bin/graveyard.js did not exist, then passed
+  once the minimal bin was added.
+
+Kiro features used:
+- Steering files with inclusion: always, so every session starts with the
+  product promises, test method and git rules.
+
+## 2026-11-16 - agent hooks
+
+What this step set up (branch chore/agent-hooks):
+- scripts/hooks/guard-git.js (PreToolUse). Exit 2 with a one-line reason for:
+  force push, push to main or develop, git commit on main or develop, and .kiro
+  added to .gitignore. Merges and everything else exit 0.
+- scripts/hooks/style-check.js (PostToolUse). Runs scripts/check-style.js on the
+  written file. Non-ASCII characters and files over 500 lines exit 1 with
+  file:line messages. Files over 300 lines print a warning and exit 0.
+- scripts/hooks/tests-on-stop.js (Stop). Runs npm test. On failure it prints
+  {"decision":"block","reason":"tests fail: <name>. fix it before ending the turn"}.
+  On success it prints nothing.
+- .kiro/hooks/<name>.json (schema v1) for each hook, and
+  .kiro/agents/graveyard-builder.json (kiro-cli schema, steering as resources,
+  the same three hooks in camelCase, allowedTools limited to read and search).
+- Every hook has a test written first. Each test file failed first with
+  ERR_MODULE_NOT_FOUND, then passed once the script existed. 37 tests pass.
+  Rules in git-rules.js and check-style.js also have fast-check properties.
+
+Where each hook fires:
+- Kiro IDE and Kiro CLI: from .kiro/hooks and .kiro/agents. Not run here.
+- Kiro Crew chat (backend kas): only hooks saved on the Hooks page fire in this
+  chat. The agent spec in .kiro/agents is read from the user level on kas, and
+  this chat runs the kirocrew agent, so graveyard-builder does not fire here.
+  Registering the three on the Hooks page is a manual step, see below.
+
+Proof:
+- node scripts/prove-hooks.js runs each hook once with a passing and once with a
+  blocking or flagging payload. Results: guard-git exits 0 for a push to a feature
+  branch and a merge on main, and exits 2 for --force, push to main, commit on
+  main and .kiro in .gitignore. style-check exits 0 for ASCII and 1 for a file with
+  U+00E9 and U+2014. tests-on-stop prints nothing for a green project and the
+  block JSON for a red one.
+- Hooks page Test button: pending, see the next entry.
+
+Kiro features used:
+- Agent hooks (PreToolUse, PostToolUse, Stop), hook files in .kiro/hooks, a
+  custom agent spec in .kiro/agents, steering loaded as agent resources.
+
+## 2026-11-16 - scope hooks to this repo
+
+Why: hooks saved on the Hooks page apply to every Kiro Crew chat in every project.
+Without a scope check, tests-on-stop would run these tests in other projects, and
+guard-git would block a first commit on main in any new repo.
+
+What changed:
+- scripts/hooks/scope.js. Each hook exits 0 with no output unless the event
+  happened inside this repo. Signals, in order:
+  1. payload cwd is inside the repo (Kiro IDE, Kiro CLI, agent spec hooks).
+  2. payload session_key or parent_session_key maps to a cwd inside the repo in
+     ~/.kiro/crew/session_map.json.
+  3. an absolute tool_input path is inside the repo.
+  No signal means out of scope, so the hook does nothing.
+- Found in the Kiro Crew source: for Hooks page hooks, payload cwd is the gateway's
+  own working directory, not the chat's project. Stop carries no cwd and no tool
+  input. It carries session_key when the gateway knows it. That is why signal 2
+  exists, and why a hook uses the mapped session cwd (not payload cwd) to look up
+  the git branch and to resolve relative file paths.
+- GRAVEYARD_ROOT overrides the repo root and GRAVEYARD_SESSION_MAP overrides the
+  session map path. Tests and scripts/prove-hooks.js use them.
+- The tool kind is now also guessed from the payload shape, because the Hooks page
+  can send a title in tool_name.
+- Risk: session_map.json is a Kiro Crew internal file. If its shape changes, hooks
+  go quiet (out of scope), they never fire in the wrong project.
+
+Proof: scripts/prove-hooks.js now has an OTHER row for each hook. 47 tests pass.
+
+## 2026-11-16 - hook PATH and symlinked temp dirs
+
+Two problems found after registering guard-git and style-check on the Hooks page.
+
+1. PATH. Hooks run with the gateway PATH, /usr/bin:/bin:/usr/sbin:/sbin. node and
+   npm live in /opt/homebrew/bin, so a bare "node ..." command exits 127. On a
+   PreToolUse hook any exit other than 0 or 2 denies the call, so that would block
+   every tool call in every chat. Registered commands on the Hooks page:
+   PATH=/opt/homebrew/bin:$PATH /opt/homebrew/bin/node <repo>/scripts/hooks/<name>.js
+   The PATH prefix is needed for tests-on-stop, which starts npm, and npm starts
+   node. Checked with env -i and the gateway PATH: bare node exits 127, the
+   registered form exits 0 (pass) and 2 (force push blocked).
+   The files in .kiro/hooks and .kiro/agents keep a bare node, because Kiro IDE
+   and CLI run them with the user's PATH.
+
+2. Symlinks. npm test failed in a normal shell, 45 pass and 2 fail, both in
+   test/scope.test.js. Cause: macOS os.tmpdir() is under /var, a symlink to
+   /private/var. scope.js resolved symlinks only for paths that exist, so a path
+   not yet created (a file a write tool is about to create) was compared in its
+   unresolved form and fell out of scope. Reproduced with
+   TMPDIR=$(getconf DARWIN_USER_TEMP_DIR) npm test.
+   Test first: a new test builds a symlink to the root and checks paths that do
+   not exist yet. It failed, then passed after the fix. canon() in scope.js now
+   resolves the deepest parent that exists and appends the rest.
+   npm test: 48 pass, 0 fail, both in the sandbox temp dir and in a plain
+   macOS temp dir.
+
+tests-on-stop is not registered yet.
+
+## 2026-11-16 - live hook check in the Kiro Crew chat
+
+All three hooks are registered on the Hooks page.
+- guard-git fired live: it blocked a git push --force from this chat with exit 2.
+- tests-on-stop: Test button run ok. A live Stop with green tests prints nothing,
+  so there is nothing to see.
+- style-check is not working live yet. A dashboard PostToolUse sends no
+  tool_input, only the tool title and tool_response.output. style-check now also
+  reads the path from write results ("Created the <path> file.", "Replaced text
+  in <path>", "Appended the text to the <path> file."), tested first. A live probe
+  still came back ok, so the real payload differs from that guess. Next step:
+  capture one real PostToolUse payload, then fix it test first.
+
+## 2026-11-21 - scanner (branch feat/scanner)
+
+What was built: the read-only scanner and the scan and show commands, 49 tasks, one
+commit each, test first. 204 tests pass. src has 28 files, the largest is
+src/lost.js at 123 lines. Nothing is merged yet.
+
+- Finding work: git.js runs git through execFile with a fixed env and a read-only
+  subcommand list. batch.js serves objects from one cat-file process. reflog.js,
+  fsck.js, objects.js, reach.js and lost.js find lost commits, split local from
+  remote-only ones, and name the killer from the newer reflog entry (never the
+  commit date). branches.js, stash.js, ghosts.js and seance.js find deleted
+  branches, dropped stashes and ghost files (Jaccard score against HEAD files).
+  wards.js reads refs/graveyard/ward/*.
+- Describing work: changes.js counts files and lines with diff-tree. gc-time.js,
+  pack-index.js, pack-mtimes.js, object-time.js and time-left.js estimate time left
+  from the reflog, a loose file, a cruft .mtimes file or a plain pack. ids.js gives
+  every grave a unique id and resolves sha prefixes.
+- Faces: args.js, filters.js, format.js, show.js, diffs.js and cli.js give
+  graveyard scan (--json, --big, --dying, --sort, --remotes, --no-ghosts) and
+  graveyard show <id>. Unknown flags exit 1 and name the valid ones. Every time left
+  says "estimate", and a rough one says "rough guess".
+- Fixture and sandbox: test/fixtures/disasters.js builds one repo with a reset that
+  drops 3 commits, a 12-file refactor, a deleted branch, a dropped stash with an
+  untracked file, a staged-then-discarded edit, a dangling commit, a linked
+  worktree that must not show, a force-pushed remote and a ward snapshot, with
+  packed modes cruft and plain. npm run sandbox builds it in ../graveyard-sandbox.
+
+Hooks. The Kiro Crew Hooks page records runs of this repo's own scripts
+(scripts/hooks/*.js) during the build, all with last status ok:
+- guard-git: 560 runs. style-check: 461 runs. tests-on-stop: 15 runs.
+- They ran on every tool call (guard-git, style-check) and on every turn end
+  (tests-on-stop), and they passed. A passing hook prints nothing.
+- The only block on record is the one from 2026-11-16, before this build:
+  guard-git stopped a real git push --force from the chat with exit 2. No hook
+  blocked anything during the scanner tasks.
+- I also ran LC_ALL=C grep -n '[^ -~]' on the changed files after each task. It
+  always printed nothing, so it is a second check, not a replacement for the hook.
+- I do not see the hook output in the chat when a hook passes, so I did not report
+  these runs myself. The counts above come from the Hooks page.
+- Two blocks came from the Kiro Crew host, not from a repo hook. A safety policy
+  refused a shell heredoc because the test text contained the words of a
+  destructive git command (test data, not a command that ran), and an earlier one
+  refused text that looked like a git push. Both were fixed by writing the file with
+  the file tool. A batch guard also declined one test run that raced a file write,
+  and it was run again.
+
+What the property tests found: no bug in src. They found one bug in the tests
+twice: fast-check builds records with a null prototype, so assert.deepEqual against
+plain objects failed (tasks 1 to 5, and again in task 10.1). Both were fixed in the
+test by copying the records. Properties cover the reflog, fsck, objects, pack index,
+pack mtimes, gc-time, lost, branches, stash, seance, ids, changes, filters, args
+and format modules.
+
+The stash bug task 6.3 caught: the older of two stashes that git stash list still
+shows came back as a lost commits grave, because its commit lives only in the
+refs/stash reflog. The fix: run rev-list once over every reflog commit and keep
+only what the non-stash reflog commits reach. The same result feeds the dangling
+path, so a stash's index and untracked parents never become "reflog already
+expired" graves.
+
+The 8.3 mutation check: task 8.3 had no red run, because task 8.2 had already built
+the 200, 512 KB and binary limits. I broke isBinary on purpose, the test went red,
+and I restored the file with git checkout. Later tasks used the same method when a
+test passed at once: 11.5 (cruft path forced to the pack file time: the ghost test
+showed 14.6 days left, not 2), 12.3 (dying state turned into fading: "no dying
+grave"), 14.1 (scan appends to .git/config: both read-only tests failed) and 14.2
+(a 6 second delay: "scan took 6117 ms"; the first try, one git process per
+object, did not fail, because only 100 distinct shas exist).
+
+First dogfood find: graveyard scan in this repo found the pre-amend "add typed git
+errors", 994a47f. I checked it with plain git before writing this. git cat-file -t
+994a47f is commit, no branch contains it, and the HEAD reflog shows "commit: add
+typed git errors" at 06:19:41 +0545 and "commit (amend): add typed git errors" at
+06:19:49 +0545, which made 056cfca. The scanner prints killer "commit (amend): add
+typed git errors" (the whole reflog subject, which starts with "commit (amend)"),
+died 2026-11-17 00:34 UTC, and about 26 days left on 2026-11-21.
+
+End-of-build check on the sandbox (npm run sandbox, then the CLI inside it): each
+fixture disaster has the right kind, killer, died-at, time left and state. I did
+not trust the scanner for this. A script read the expected values with plain git:
+reflog times from git log -g --date=unix, loose object times with stat, and the
+30 day and 2 week lengths from the defaults, then compared them with the --json
+output. All 8 disasters match, and the 2 worktree HEADs are not graves. The check
+also found a real bug: time left was rounded down, so a ghost with 2 days left
+read "about 1 day". Rounding up fixed it and keeps the label in step with the
+dying cut-off (commit c3dc724, test first).
+
+Spec drift fixed in design.md: src/reach.js, ^<sha> lines on stdin, refs/stash
+reflog entries reachable but never candidates, src/tree-walk.js (added in 6.2,
+removed in 10.2), readCounts() in batch.js, the ghost source pair with blobs at both
+ends, pickNewest and parseLsTree in ghosts.js, args.js, time-left.js, diffs.js,
+show.js, the output format, and the error table. requirements.md R6.2 now says the
+ward id is the last ref segment.
+
+Kiro features used:
+- Spec-driven work: requirements.md, design.md and tasks.md in .kiro/specs/scanner,
+  one box ticked per commit.
+- Steering files with inclusion: always for the style, tech, structure and git rules.
+- Hooks for git guarding, style and tests (see the record above).

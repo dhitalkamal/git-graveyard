@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "guard-git",
+      "description": "Block force pushes, pushes to main or develop, commits on main or develop, and .kiro in .gitignore. Exit 2 blocks.",
+      "trigger": "PreToolUse",
+      "matcher": "*",
+      "action": {
+        "type": "command",
+        "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/guard-git.js\""
+      },
+      "timeout": 10
+    }
+  ]
+}

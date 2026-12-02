@@ -1,0 +1,50 @@
+{
+  "name": "graveyard-builder",
+  "description": "Builds git-graveyard under the repo steering rules, with git, style and test hooks.",
+  "prompt": "You build git-graveyard. Follow the steering files in .kiro/steering. Work test first: write a failing test, run it, see it fail for the right reason, then write the code. Branch from develop, never commit on main or develop, and ask the user before merging. Keep files under 300 lines and ASCII only.",
+  "tools": ["fs_read", "fs_write", "execute_bash", "grep", "glob"],
+  "allowedTools": ["fs_read", "fs_write", "grep", "glob"],
+  "toolsSettings": {
+    "execute_bash": {
+      "allowedCommands": [
+        "npm test",
+        "node --test .*",
+        "git status.*",
+        "git diff.*",
+        "git log.*",
+        "git branch.*",
+        "git switch.*",
+        "git add .*",
+        "git commit .*"
+      ]
+    }
+  },
+  "resources": ["file://.kiro/steering/**/*.md"],
+  "hooks": {
+    "preToolUse": [
+      {
+        "matcher": "shell",
+        "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/guard-git.js\"",
+        "timeout_ms": 10000
+      },
+      {
+        "matcher": "write",
+        "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/guard-git.js\"",
+        "timeout_ms": 10000
+      }
+    ],
+    "postToolUse": [
+      {
+        "matcher": "write",
+        "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/style-check.js\"",
+        "timeout_ms": 10000
+      }
+    ],
+    "stop": [
+      {
+        "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/tests-on-stop.js\"",
+        "timeout_ms": 120000
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "git-graveyard",
+  "version": "0.1.0",
+  "description": "Finds git work you lost but git still holds, shows what it contains, and raises it on a new branch.",
+  "keywords": [
+    "git",
+    "recovery",
+    "reflog",
+    "reset-hard",
+    "stash",
+    "undo",
+    "safety-net",
+    "ai-agents",
+    "kiro"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dhitalkamal/git-graveyard.git"
+  },
+  "homepage": "https://github.com/dhitalkamal/git-graveyard#readme",
+  "bugs": {
+    "url": "https://github.com/dhitalkamal/git-graveyard/issues"
+  },
+  "type": "module",
+  "bin": {
+    "graveyard": "bin/graveyard.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "sandbox": "node scripts/sandbox.js"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "fast-check": "^4.10.2"
+  }
+}
