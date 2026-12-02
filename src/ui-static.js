@@ -12,6 +12,7 @@ export const UI_FILES = {
   'app.js': new URL('app.js', UI),
   'list-rows.js': new URL('list-rows.js', UI),
   'style.css': new URL('style.css', UI),
+  'visual.js': new URL('visual.js', UI),
 };
 
 // shared pure files that the page imports from src

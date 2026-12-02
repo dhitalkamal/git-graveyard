@@ -143,7 +143,7 @@ All guards come before any POST route.
 
 Pure files under src/ui/, no three, no DOM.
 
-- [ ] 5.1 visual.js height and shape
+- [x] 5.1 visual.js height and shape
   - Covers: R9.1, R9.2, R9.3. Design: visualFor
   - First failing test: test/ui-visual.test.js "height at 0, 1, 100, 2000 and 10^6
     lines is 0.8, then rising, then 3.2"
