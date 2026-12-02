@@ -208,7 +208,7 @@ Thin three code. Logic stays in the files above.
   - First failing test: test/ui-scene-boot.test.js "sceneFailureText(reason) says the
     3D view is off and that the list has every grave" (pure helper in
     src/ui/scene-text.js); then wire the dynamic import in app.js
-- [ ] 7.2 stones.js one InstancedMesh per shape from the look
+- [x] 7.2 stones.js one InstancedMesh per shape from the look
   - Covers: R5.1, R9.1, R9.7. Design: scene
   - First failing test: test/ui-stones.test.js "instanceData(looks) groups by shape
     and gives one matrix and one color per grave" (pure data builder)

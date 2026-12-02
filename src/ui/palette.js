@@ -28,3 +28,16 @@ export function contrast(a, b) {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
+
+// colors drawn by three only, not text; not in style.css
+export const SCENE = {
+  sky: '#0b1020',
+  ground: '#17241d',
+  moon: '#dfe7ff',
+  stone: '#8d95a8',
+  warn: '#9c8c74',
+  danger: '#c24a4a',
+  ward: '#7fa8d8',
+  raised: '#ffe9a8',
+  beam: '#fff4cc',
+};

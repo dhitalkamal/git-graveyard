@@ -19,6 +19,7 @@ export const UI_FILES = {
   'scene-boot.js': new URL('scene-boot.js', UI),
   'scene.js': new URL('scene.js', UI),
   'state.js': new URL('state.js', UI),
+  'stones.js': new URL('stones.js', UI),
   'style.css': new URL('style.css', UI),
   'visual.js': new URL('visual.js', UI),
 };
