@@ -9,7 +9,7 @@ docs/screenshots/.
 
 Requirements are in requirements.md, R11 to R13.
 
-- [ ] P1 frame the camera so the stones fill the view
+- [x] P1 frame the camera so the stones fill the view
   - Covers: R11.1. Pure: src/ui/framing.js cameraFor(places, heights, aspect)
   - First failing test: test/ui-framing.test.js "one row of 7 stones fills most of
     the width; the target is the middle of the stones"

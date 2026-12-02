@@ -9,6 +9,7 @@ import { createLoop, pulseValue, raisePlan } from './effects.js';
 import { SCENE } from './palette.js';
 import { attachPicking } from './pick.js';
 import { motionOn, onMotionChange } from './motion.js';
+import { cameraFor } from './framing.js';
 
 const GLIDE_MS = 400;
 
@@ -103,6 +104,18 @@ export function createScene(holder, store) {
     if (glide) requestAnimationFrame(tick);
   };
 
+  // the camera fits the shown stones whenever the set of stones or the size changes
+  let framedFor = null;
+  const frame = (which) => {
+    if (which === framedFor) return;
+    framedFor = which;
+    const list = Object.values(data).flat();
+    const cam = cameraFor(list.map((x) => ({ x: x.x, z: x.z })), list.map((x) => x.scaleY + x.y), camera.aspect);
+    orbit.target.set(...cam.target);
+    camera.position.set(...cam.position);
+    orbit.update();
+  };
+
   const rebuild = () => {
     for (const mesh of Object.values(stones)) {
       scene.remove(mesh);
@@ -116,6 +129,7 @@ export function createScene(holder, store) {
     data = instanceData(shown.map((g) => ({ id: g.id, look: visualFor(g, now), place: places.get(g.id) })));
     stones = makeStones(THREE, data, uniforms);
     for (const mesh of Object.values(stones)) scene.add(mesh);
+    frame(shown.map((g) => g.id).join(' '));
     const moves = gliding(before, places);
     glide = moves.length && motionOn() ? { moves, start: performance.now() } : null;
     if (glide) {
@@ -128,6 +142,8 @@ export function createScene(holder, store) {
     const { clientWidth: w, clientHeight: h } = holder;
     renderer.setSize(w, h, false);
     camera.aspect = w / Math.max(1, h);
+    framedFor = null;
+    if (data) frame(store.view().map((g) => g.id).join(' '));
     panelShift();
     camera.updateProjectionMatrix();
     draw();
