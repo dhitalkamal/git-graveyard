@@ -479,3 +479,10 @@ its width changes, so opening or closing the panel keeps every stone and plaque 
 view. The pan to the picked stone is gone, because it pushed edge stones out; the
 ring and the lantern mark the picked stone instead. The tabs stay on one line and
 scroll sideways. Retook ui-01, ui-02 and ui-06.
+
+After the merge of feat/scene-polish (18ac188), npm test on develop failed once: the
+new framing property found a case (seed 464956680: two stones, aspect 0.73, one 3.6
+tall) where the top of a tall stone sat at the edge of the view. The fit ignored the
+lean, which moves a stone's top sideways by up to height * sin(MAX_LEAN). The test
+now checks the leaning top and pins that seed (red first), and framing.js fits it.
+Fixed on fix/framing-lean; ui-01, ui-02 and ui-06 retaken.
