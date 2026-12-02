@@ -155,7 +155,7 @@ Pure files under src/ui/, no three, no DOM.
     lean 0; 0 left gives crack 1 and the max lean"
   - Then: pulse agrees with isDying; tint order danger, warn, ward, none
   - Property: less time left never gives less crack or less lean
-- [ ] 5.3 visual.js raised graves
+- [x] 5.3 visual.js raised graves
   - Covers: R9.6, R9.7, R9.8. Design: visualFor
   - First failing test: test/ui-visual.test.js "a raised grave is risen and lit, with
     crack 0, lean 0 and no pulse"

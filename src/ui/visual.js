@@ -37,17 +37,21 @@ function tintOf({ pulse, urgency, shield }) {
   return shield ? 'ward' : 'none';
 }
 
+// a raised grave keeps its shape and height, and stands straight, whole and lit
 export function visualFor(grave) {
-  const urgency = urgencyOf(grave);
+  const risen = Boolean(grave.raisedOn) || grave.state === 'raised';
+  const urgency = risen ? 0 : urgencyOf(grave);
   const shield = grave.kind === 'ward-snapshot';
-  const pulse = isDying(grave);
+  const pulse = !risen && isDying(grave);
   return {
     shape: SHAPE_OF[grave.kind] ?? 'slab',
     height: heightOf(grave),
     crack: Math.round(urgency * CRACK_STEPS) / CRACK_STEPS,
     lean: MAX_LEAN * urgency,
     pulse,
+    risen,
+    lit: risen,
     shield,
-    tint: tintOf({ pulse, urgency, shield }),
+    tint: risen ? 'raised' : tintOf({ pulse, urgency, shield }),
   };
 }

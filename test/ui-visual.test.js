@@ -98,3 +98,48 @@ test('[R9.5] property: pulse is isDying for graves not raised', () => {
     assert.equal(visualFor(h, NOW).pulse, isDying(h));
   }));
 });
+
+test('a raised grave is risen and lit, with crack 0, lean 0 and no pulse', () => {
+  for (const over of [{ raisedOn: 'graveyard/lost-commits-abc1234' }, { state: 'raised' }]) {
+    const v = visualFor(left(0, over), NOW);
+    assert.deepEqual([v.risen, v.lit, v.crack, v.lean, v.pulse, v.tint], [true, true, 0, 0, false, 'raised'], JSON.stringify(over));
+  }
+  const plain = visualFor(left(0), NOW);
+  assert.deepEqual([plain.risen, plain.lit], [false, false]);
+  const tall = visualFor(grave({ raisedOn: 'x', kind: 'dropped-stash', totals: { files: 1, added: 500, removed: 0 } }), NOW);
+  assert.equal(tall.shape, 'urn');
+  assert.equal(tall.height, visualFor(grave({ kind: 'dropped-stash', totals: { files: 1, added: 500, removed: 0 } }), NOW).height);
+});
+
+const FIELDS = ['crack', 'height', 'lean', 'lit', 'pulse', 'risen', 'shape', 'shield', 'tint'];
+
+test('[R9.7] the look has exactly the fields of the design', () => {
+  assert.deepEqual(Object.keys(visualFor(grave(), NOW)).sort(), FIELDS);
+});
+
+test('[R9.6] property: a raised grave always gives crack 0, lean 0, pulse false, risen and lit', () => {
+  fc.assert(fc.property(arbGrave, (g) => {
+    const v = visualFor({ ...g, raisedOn: 'graveyard/x' }, NOW);
+    assert.deepEqual([v.crack, v.lean, v.pulse, v.risen, v.lit, v.tint], [0, 0, false, true, true, 'raised']);
+  }));
+});
+
+test('[R9.8] property: same input, same output; every number is finite and inside its clamp', () => {
+  fc.assert(fc.property(arbGrave, (g) => {
+    const a = visualFor(g, NOW);
+    assert.deepEqual(visualFor(structuredClone(g), NOW), a);
+    assert.deepEqual(Object.keys(a).sort(), FIELDS);
+    for (const k of ['height', 'crack', 'lean']) assert.ok(Number.isFinite(a[k]), k);
+    assert.ok(a.height >= MIN_H && a.height <= MAX_H);
+    assert.ok(a.crack >= 0 && a.crack <= 1);
+    assert.ok(a.lean >= 0 && a.lean <= MAX_LEAN);
+    assert.ok(['none', 'warn', 'danger', 'raised', 'ward'].includes(a.tint));
+  }));
+});
+
+test('[R9.1] visual.js imports nothing but sort.js and reads no clock or random', async () => {
+  const { readFileSync } = await import('node:fs');
+  const text = readFileSync(new URL('../src/ui/visual.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  assert.deepEqual([...text.matchAll(/from '([^']+)'/g)].map((m) => m[1]), ['../sort.js']);
+  assert.doesNotMatch(text, /Date\.now|new Date|Math\.random|performance\.|document|window|three/);
+});
