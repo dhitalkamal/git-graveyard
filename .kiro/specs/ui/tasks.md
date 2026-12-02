@@ -165,7 +165,7 @@ Pure files under src/ui/, no three, no DOM.
   - Covers: R6.4. Design: layout
   - First failing test: test/ui-layout.test.js "the first 8 graves are in row 0"
   - Then property: positions are distinct, and rows never decrease with the index
-- [ ] 5.5 palette.js contrast pairs
+- [x] 5.5 palette.js contrast pairs
   - Covers: R10.2. Design: Text and style rules
   - First failing test: test/ui-palette.test.js "every declared text and background
     pair has contrast of at least 4.5"
