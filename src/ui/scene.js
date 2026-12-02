@@ -56,14 +56,6 @@ export function createScene(holder, store) {
 
   const draw = () => renderer.render(scene, camera);
 
-  // the panel covers the right side on wide screens, so the view centre moves left
-  const panelShift = () => {
-    const panel = document.getElementById('panel');
-    const { clientWidth: w, clientHeight: h } = holder;
-    const cover = panel && !panel.hidden && window.innerWidth > 720 ? panel.offsetWidth : 0;
-    if (cover) camera.setViewOffset(w, h, cover / 2, 0, w, h);
-    else camera.clearViewOffset();
-  };
   // slide the orbit target to the picked stone; the camera keeps its angle
   let focus = null;
   const focusOn = (id) => {
@@ -147,7 +139,7 @@ export function createScene(holder, store) {
     camera.aspect = w / Math.max(1, h);
     framedFor = null;
     if (data) frame(store.view().map((g) => g.id).join(' '));
-    panelShift();
+    if (store.get().picked) focusOn(store.get().picked);
     camera.updateProjectionMatrix();
     draw();
   };
@@ -168,7 +160,6 @@ export function createScene(holder, store) {
       focusOn(st.picked);
     }
     placeRing(pickRing, st.picked);
-    panelShift();
     draw();
   };
   store.subscribe(update);

@@ -46,6 +46,7 @@ export function renderPanel(panel, store, { onClose, tabs = {} } = {}) {
     if (!g) {
       if (!panel.hidden) {
         panel.hidden = true;
+        document.body.classList.remove('panel-open');
         onClose?.();
       }
       shown = null;
@@ -53,6 +54,7 @@ export function renderPanel(panel, store, { onClose, tabs = {} } = {}) {
     }
     const key = `${g.id}|${st.panelTab}|${g.raisedOn ?? ''}`;
     panel.hidden = false;
+    document.body.classList.add('panel-open');
     if (key === shown) return;
     shown = key;
     const f = overviewFields(g);

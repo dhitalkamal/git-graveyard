@@ -23,7 +23,7 @@ Requirements are in requirements.md, R11 to R13.
   - Covers: R11.3. Pure: beamAlpha(u, v) in src/ui/glow.js
   - First failing test: test/ui-glow.test.js "beamAlpha is 0 at the side edges and
     at the top, and highest near the middle and the bottom"
-- [ ] P4 the panel leaves the list and the scene in view; keyboard moves keep the
+- [x] P4 the panel leaves the list and the scene in view; keyboard moves keep the
       scene on screen
   - Covers: R11.4, R11.5. CSS and DOM only; checked by screenshot
 - [ ] P5 epitaphs from the commit subject
