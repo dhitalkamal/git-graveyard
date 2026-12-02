@@ -30,8 +30,8 @@ saves everything, so that I can go on without fear.
 8. WHEN a snapshot cannot finish for an internal reason THE SYSTEM SHALL say what
    happened and what to do next, and exit 2.
 9. WHEN a ward prints a time left THE SYSTEM SHALL label it an estimate. A ward
-   prints none: its ref keeps the commit from gc, so the output says only "kept
-   until you run graveyard ward delete".
+   prints none: its ref keeps the commit from gc, so the output ends with a plain
+   git line to remove it: "Remove it with: git update-ref -d refs/graveyard/ward/<id>".
 10. WHEN snapshot gets an option THE SYSTEM SHALL treat words that start with a dash
     after "--" as part of the reason, and SHALL name an unknown option before it
     and exit 1.

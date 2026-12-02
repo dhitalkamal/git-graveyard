@@ -158,7 +158,7 @@ All text lives in ward-format.js. Plain ASCII, tags like [ward], no time left.
 
 | Case | stdout or stderr | Text | Exit |
 |---|---|---|---|
-| snapshot made | stdout | "saved w:<id> (<n> files) as refs/graveyard/ward/<id>" then "Raise it with: graveyard revive w:<id>" then "Kept until you run graveyard ward delete <id>" | 0 |
+| snapshot made | stdout | "saved w:<id> (<n> files) as refs/graveyard/ward/<id>" then "Raise it with: graveyard revive w:<id>" then "Remove it with: git update-ref -d refs/graveyard/ward/<id>" | 0 |
 | nothing to save | stdout | nothing to save: the work tree matches HEAD. No ward made. | 0 |
 | already saved | stdout | already saved as w:<id>. No new ward made. | 0 |
 | unreadable files | stderr | graveyard: could not read <n> files, not saved: <first three paths>. | 0 |

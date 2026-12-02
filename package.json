@@ -1,7 +1,26 @@
 {
   "name": "git-graveyard",
-  "version": "0.0.0",
-  "description": "Shows git work you lost but can still recover, and raises it on a new branch.",
+  "version": "0.1.0",
+  "description": "Finds git work you lost but git still holds, shows what it contains, and raises it on a new branch.",
+  "keywords": [
+    "git",
+    "recovery",
+    "reflog",
+    "reset-hard",
+    "stash",
+    "undo",
+    "safety-net",
+    "ai-agents",
+    "kiro"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dhitalkamal/git-graveyard.git"
+  },
+  "homepage": "https://github.com/dhitalkamal/git-graveyard#readme",
+  "bugs": {
+    "url": "https://github.com/dhitalkamal/git-graveyard/issues"
+  },
   "type": "module",
   "bin": {
     "graveyard": "bin/graveyard.js"

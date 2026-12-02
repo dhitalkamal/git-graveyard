@@ -4,34 +4,46 @@ import { readFileSync } from 'node:fs';
 
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 
-test('README.md has a Wards section that names what is built, what is planned, GRAVEYARD_NOW and the limits', () => {
-  const at = readme.indexOf('## Wards');
-  assert.ok(at !== -1, 'no Wards section');
-  const wards = readme.slice(at);
+function section(heading, level) {
+  const at = readme.indexOf(heading);
+  assert.ok(at !== -1, `no ${heading} section`);
+  const next = readme.slice(at + heading.length).search(new RegExp(`^#{1,${level}} `, 'm'));
+  return readme.slice(at, next === -1 ? undefined : at + heading.length + next);
+}
+
+test('README.md has a Wards section that names what is built, what is not built, GRAVEYARD_NOW and the limits', () => {
+  const wards = section('## Wards', 2);
   assert.match(wards, /graveyard ward snapshot/);
   assert.match(wards, /GRAVEYARD_NOW/);
-  const split = wards.search(/^Planned, not built yet/m);
-  assert.ok(split !== -1, 'no Planned paragraph');
-  const built = wards.slice(0, split);
-  const planned = wards.slice(split, wards.indexOf('\n\n', split));
-  for (const name of ['ward run', 'ward hook', 'ward install --kiro']) assert.match(built, new RegExp(name), `${name} is built`);
-  for (const name of ['ward run', 'ward hook', 'ward install']) assert.doesNotMatch(planned, new RegExp(name), `${name} is not planned`);
-  for (const name of ['ward shim', 'ward list', 'ward delete']) assert.match(planned, new RegExp(name), `${name} is planned`);
-  assert.match(built, /GRAVEYARD_WARD_TIMEOUT_MS/);
-  assert.match(built, /graveyard ward hook \|\| true/);
-  for (const limit of ['aliases', 'scripts', 'variables', 'merge --abort', 'sparse']) assert.match(wards, new RegExp(limit), limit);
-  assert.match(wards, /estimate/i);
+  const shim = section('### Git shim', 3);
+  assert.match(shim, /Not built/);
+  for (const name of ['ward list', 'ward delete']) assert.match(shim, new RegExp(name), `${name} is not built`);
+  for (const name of ['ward run', 'ward hook', 'ward install --kiro', 'ward install --claude']) {
+    assert.match(wards, new RegExp(name), `${name} is built`);
+    assert.doesNotMatch(shim, new RegExp(name), `${name} is not in the not-built part`);
+  }
+  assert.match(wards, /GRAVEYARD_WARD_TIMEOUT_MS/);
+  assert.match(wards, /graveyard ward hook \|\| true/);
+  const limits = section('### Limits', 3);
+  for (const limit of ['aliases', 'scripts', 'variables', 'merge --abort', 'sparse']) assert.match(limits, new RegExp(limit), limit);
+  assert.match(readme, /estimate/i);
   assert.doesNotMatch(readme, /[^\x20-\x7e\n]/);
 });
 
-test('README.md has a Cemetery section that names the command, the flags, what each look means and the estimate label', () => {
-  const at = readme.indexOf('## Cemetery');
-  assert.ok(at !== -1, 'no Cemetery section');
-  const end = readme.indexOf('\n## ', at + 1);
-  const ui = readme.slice(at, end === -1 ? undefined : end);
+test('README.md documents graveyard ui: the command, the flags, what each look means and the estimate label', () => {
+  const ui = section('### graveyard ui', 3);
   for (const word of ['graveyard ui', '4747', '--port', '--no-open', '127.0.0.1', 'token', 'estimate', 'reduced motion',
     'shield', 'cross', 'urn', 'obelisk', 'taller', 'crack', 'lean', 'red', 'beam', 'docs/screenshots/', 'list']) {
-    assert.ok(ui.includes(word), `Cemetery names ${word}`);
+    assert.ok(ui.includes(word), `ui section names ${word}`);
   }
   assert.match(ui, /side-by-side/, 'says the diff is unified only');
+});
+
+test('README.md keeps the eleven sections in the asked order', () => {
+  const heads = ['# git-graveyard', '## The 2 AM story', '## Try it in 60 seconds', '## What it finds', '## Commands',
+    '## Why reviving is safe', '## Wards', '## How it works', '## Built with Kiro', '## License'];
+  const at = heads.map((h) => readme.indexOf(h));
+  assert.ok(at.every((i) => i !== -1), `missing heading: ${heads.filter((h, i) => at[i] === -1)}`);
+  assert.deepEqual(at, [...at].sort((a, b) => a - b));
+  assert.ok(readme.indexOf('![') > at[0] && readme.indexOf('![') < at[1], 'screenshot sits before the story');
 });
