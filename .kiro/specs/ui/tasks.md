@@ -78,7 +78,7 @@ At the end of this section graveyard ui lists graves as plain HTML. No three.js 
 
 All guards come before any POST route.
 
-- [ ] 3.1 ui-guard.js checks Host
+- [x] 3.1 ui-guard.js checks Host
   - Covers: R2.2. Design: Server security
   - First failing test: test/ui-guard.test.js "[R2.2] Host evil.com:4747 is refused"
   - Then: 127.0.0.1:port and localhost:port pass; the wrong port, no Host and a

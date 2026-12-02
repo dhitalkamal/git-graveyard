@@ -1,4 +1,4 @@
-import { scan } from './scan.js';
+import { scan as scanRepo } from './scan.js';
 import { toJson } from './format.js';
 
 export function sendJson(res, status, body) {
@@ -6,7 +6,7 @@ export function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-async function listGraves(res, { dir, now }) {
+async function listGraves(res, { dir, now, scan = scanRepo }) {
   const at = now();
   const graves = await scan(dir, { now: at, warn() {} });
   sendJson(res, 200, { generatedAt: at, graves: toJson(graves) });

@@ -2,10 +2,15 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { route, sendJson } from './ui-routes.js';
 import { hasStatic, sendStatic } from './ui-static.js';
+import { checkHost } from './ui-guard.js';
 
 const INDEX = new URL('./ui/index.html', import.meta.url);
 
 async function handle(req, res, ctx) {
+  if (!checkHost(req.headers.host, ctx.port)) {
+    sendJson(res, 403, { error: 'bad host. Open http://127.0.0.1:<port>/ in your own browser.' });
+    return;
+  }
   if (await route(req, res, ctx)) return;
   const path = req.url.split('?')[0];
   if (req.method === 'GET' && hasStatic(path)) return sendStatic(path, res);
@@ -17,8 +22,8 @@ async function handle(req, res, ctx) {
   sendJson(res, 404, { error: 'not found. Open the page at /.' });
 }
 
-export function startServer({ dir = process.cwd(), port = 0, now = Date.now } = {}) {
-  const ctx = { dir, now };
+export function startServer({ dir = process.cwd(), port = 0, now = Date.now, scan } = {}) {
+  const ctx = { dir, now, scan, port: 0 };
   const server = createServer((req, res) => {
     handle(req, res, ctx).catch(() => {
       sendJson(res, 500, { error: 'server error. Run graveyard ui again.' });
@@ -27,9 +32,10 @@ export function startServer({ dir = process.cwd(), port = 0, now = Date.now } = 
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, '127.0.0.1', () => {
+      ctx.port = server.address().port;
       resolve({
         server,
-        port: server.address().port,
+        port: ctx.port,
         close: () => new Promise((done) => { server.close(() => done()); server.closeAllConnections(); }),
       });
     });
