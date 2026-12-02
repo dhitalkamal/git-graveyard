@@ -110,7 +110,7 @@ All guards come before any POST route.
 
 ## 4. Detail and revive routes
 
-- [ ] 4.1 GET /api/graves/<id> answers one grave with its files
+- [x] 4.1 GET /api/graves/<id> answers one grave with its files
   - Covers: R3.2, R3.3, R3.7. Design: Routes
   - First failing test: test/ui-detail.test.js "returns files with unified diffs
     for a lost commits grave"
