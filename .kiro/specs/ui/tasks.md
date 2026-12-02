@@ -149,7 +149,7 @@ Pure files under src/ui/, no three, no DOM.
     lines is 0.8, then rising, then 3.2"
   - Then: the five kinds give the five shapes; ward sets shield true
   - Property: more lines never give a shorter stone; the five shapes are distinct
-- [ ] 5.2 visual.js crack, lean, pulse, tint
+- [x] 5.2 visual.js crack, lean, pulse, tint
   - Covers: R9.4, R9.5. Design: visualFor
   - First failing test: test/ui-visual.test.js "null time left gives crack 0 and
     lean 0; 0 left gives crack 1 and the max lean"

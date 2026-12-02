@@ -16,7 +16,7 @@ export const UI_FILES = {
 };
 
 // shared pure files that the page imports from src
-const SHARED = { 'duration.js': new URL('duration.js', SRC) };
+const SHARED = { 'duration.js': new URL('duration.js', SRC), 'sort.js': new URL('sort.js', SRC) };
 
 // three's exports map hides package.json; its main file sits in build/
 const THREE = new URL('../', pathToFileURL(createRequire(import.meta.url).resolve('three')));
