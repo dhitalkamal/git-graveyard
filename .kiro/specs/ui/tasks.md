@@ -100,7 +100,7 @@ All guards come before any POST route.
   - First failing test: test/ui-static.test.js "OrbitControls.js has no bare
     import of three after the rewrite"
   - Then: three.module.js and three.core.js answer 200 with javascript
-- [ ] 3.5 CSP headers, token meta tag, no inline code, no remote address
+- [x] 3.5 CSP headers, token meta tag, no inline code, no remote address
   - Covers: R2.7, R2.8. Design: Server security
   - First failing test: test/ui-server.test.js "[R2.8] every answer has the
     Content-Security-Policy header with default-src 'self'"

@@ -7,7 +7,15 @@ import { checkRequest } from './ui-guard.js';
 
 const INDEX = new URL('./ui/index.html', import.meta.url);
 
+const SAFE = {
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+    + "connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+};
+
 async function handle(req, res, ctx) {
+  for (const [k, v] of Object.entries(SAFE)) res.setHeader(k, v);
   const path = req.url.split('?')[0];
   const refused = checkRequest({
     method: req.method, path, host: req.headers.host, origin: req.headers.origin, token: req.headers['x-graveyard-token'],
@@ -21,7 +29,7 @@ async function handle(req, res, ctx) {
   if (req.method === 'GET' && staticFor(path)) return sendStatic(path, res);
   if (req.method === 'GET' && req.url === '/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(await readFile(INDEX));
+    res.end((await readFile(INDEX, 'utf8')).replace('__GRAVEYARD_TOKEN__', ctx.token));
     return;
   }
   sendJson(res, 404, { error: 'not found. Open the page at /.' });
