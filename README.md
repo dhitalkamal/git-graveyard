@@ -13,7 +13,7 @@ graveyard lists them, shows what they hold, and raises them on a new branch.
 
 ## Try it in 60 seconds
 
-Demo: DEMO_LINK_PLACEHOLDER (added in prompt 16)
+Demo: https://youtu.be/OsZQa3Y7cMY
 
     git clone https://github.com/dhitalkamal/git-graveyard
     cd git-graveyard
@@ -29,7 +29,7 @@ http://127.0.0.1:4747/. Add `--no-open` to skip the browser.
 
 Without a clone, from inside any repo:
 
-    npx github:dhitalkamal/git-graveyard scan
+    npx -y github:dhitalkamal/git-graveyard scan
 
 Needs Node 18 or newer and git. The only runtime dependency is three.js.
 
