@@ -13,7 +13,7 @@ graveyard lists them, shows what they hold, and raises them on a new branch.
 
 ## Try it in 60 seconds
 
-Demo: DEMO_LINK_PLACEHOLDER (added in prompt 16)
+Demo: https://youtu.be/OsZQa3Y7cMY
 
     git clone https://github.com/dhitalkamal/git-graveyard
     cd git-graveyard

@@ -103,7 +103,7 @@ URLs:
 - Repo: https://github.com/dhitalkamal/git-graveyard
 - Release: https://github.com/dhitalkamal/git-graveyard/releases/tag/v0.1.0
 - Old build, renamed and archived, not deleted: https://github.com/dhitalkamal/git-graveyard-v0
-- Demo video: not given yet. README line 16 still says DEMO_LINK_PLACEHOLDER.
+- Demo video: https://youtu.be/OsZQa3Y7cMY (README line 16)
 
 | Step | Result |
 |------|--------|
